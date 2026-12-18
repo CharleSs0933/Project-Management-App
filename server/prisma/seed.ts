@@ -7,6 +7,7 @@ import { hashPassword } from "../src/services/authService";
 import { createTicket, moveTicket, updateTicket } from "../src/services/ticketService";
 import { completeSprint, createSprint, startSprint } from "../src/services/sprintService";
 import { addComment } from "../src/services/commentService";
+import { createWbsNode, linkTicket } from "../src/services/wbsService";
 import { toPublicUser } from "../src/dto/user";
 import type { TicketDTO } from "../src/dto/ticket";
 
@@ -211,6 +212,65 @@ export async function seedComments(users: User[], seeded: SeededTickets): Promis
   return COMMENTS.length;
 }
 
+type SeedWbs = { name: string; owner?: number; estimate?: number; description?: string; tickets?: number[]; children?: SeedWbs[] };
+
+/** owner = chỉ số trong USERS; tickets = chỉ số trong TICKETS. */
+const WBS: SeedWbs[] = [
+  {
+    name: "Phân tích yêu cầu", owner: 2, estimate: 24,
+    description: "Thu thập và chốt yêu cầu với khách hàng.\n\n- Phỏng vấn người dùng\n- Viết user story",
+    children: [
+      { name: "Đặc tả tài khoản", owner: 2, estimate: 8, description: "Luồng **đăng ký / đăng nhập / quên mật khẩu**.", tickets: [0, 1, 2] },
+      { name: "Đặc tả giỏ hàng", owner: 3, estimate: 8, description: "Quy tắc tính tổng tiền, mã giảm giá.", tickets: [4, 5, 7] },
+      { name: "Đặc tả thanh toán", owner: 4, estimate: 8, description: "Các cổng thanh toán hỗ trợ: thẻ, ví điện tử.", tickets: [9, 10] },
+    ],
+  },
+  {
+    name: "Thiết kế", owner: 3, estimate: 32,
+    description: "Thiết kế giao diện và kiến trúc.",
+    children: [
+      { name: "Wireframe màn hình chính", owner: 3, estimate: 12, tickets: [8, 12] },
+      {
+        name: "Thiết kế API", owner: 5, estimate: 20,
+        description: "REST, JSON. Tài liệu ở dạng OpenAPI.",
+        children: [
+          { name: "API giỏ hàng", owner: 7, estimate: 8, tickets: [4, 5, 6] },
+          { name: "API thanh toán", owner: 6, estimate: 12, tickets: [11, 14] },
+        ],
+      },
+    ],
+  },
+  {
+    name: "Triển khai", owner: 0, estimate: 80,
+    description: "Phát triển theo 3 epic.",
+    children: [
+      { name: "Đăng ký & đăng nhập", owner: 5, estimate: 24, tickets: [0, 1, 3] },
+      { name: "Giỏ hàng", owner: 7, estimate: 24, tickets: [4, 5, 7] },
+      { name: "Thanh toán", owner: 6, estimate: 32, tickets: [9, 12, 13] },
+    ],
+  },
+];
+
+export async function seedWbs(users: User[], seeded: SeededTickets): Promise<number> {
+  let count = 0;
+  const walk = async (nodes: SeedWbs[], parentId: number | null) => {
+    for (const n of nodes) {
+      const created = await createWbsNode({
+        parentId,
+        name: n.name,
+        description: n.description,
+        ownerId: n.owner === undefined ? undefined : users[n.owner].id,
+        estimate: n.estimate,
+      });
+      count += 1;
+      for (const ti of n.tickets ?? []) await linkTicket(created.id, { ticketKey: seeded.tickets[ti].key });
+      await walk(n.children ?? [], created.id);
+    }
+  };
+  await walk(WBS, null);
+  return count;
+}
+
 async function main() {
   await truncateAll();
   const users = await seedUsers();
@@ -218,8 +278,9 @@ async function main() {
   const seeded = await seedTickets(users);
   await seedSprints(users, seeded);
   await seedComments(users, seeded);
+  const wbsCount = await seedWbs(users, seeded);
   const count = seeded.epics.length + seeded.tickets.length + seeded.subtasks.length;
-  console.log(`Seed: ${users.length} users, project ${project.key}, ${count} tickets`);
+  console.log(`Seed: ${users.length} users, project ${project.key}, ${count} tickets, ${wbsCount} WBS nodes`);
 }
 
 main()
