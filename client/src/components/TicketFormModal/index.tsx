@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Modal from "@/components/Modal";
 import { btnPrimary, errorMessage, inputClass } from "@/lib/ui";
 import { PRIORITY_LABEL, PRIORITY_ORDER, SEVERITIES, SEVERITY_LABEL, TYPE_LABEL } from "@/lib/labels";
@@ -50,12 +50,15 @@ const TicketFormModal = ({ isOpen, onClose, defaults, onCreated }: Props) => {
     { skip: !isOpen || form.type !== "SUBTASK" },
   );
 
+  // Chỉ đặt lại form khi modal vừa mở (defaults thường là object inline, đổi mỗi lần render).
+  const defaultsRef = useRef(defaults);
+  defaultsRef.current = defaults;
   useEffect(() => {
     if (isOpen) {
-      setForm(empty(defaults));
+      setForm(empty(defaultsRef.current));
       setError(null);
     }
-  }, [isOpen, defaults]);
+  }, [isOpen]);
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
