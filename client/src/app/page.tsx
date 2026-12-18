@@ -1,5 +1,5 @@
-import HomePage from "./home/page";
+import ComingSoon from "@/components/ComingSoon";
 
 export default function Home() {
-  return <HomePage />;
+  return <ComingSoon title="Việc của tôi" />;
 }

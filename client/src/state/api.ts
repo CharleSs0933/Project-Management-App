@@ -1,149 +1,117 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import {
+  BaseQueryFn,
+  createApi,
+  FetchArgs,
+  fetchBaseQuery,
+  FetchBaseQueryError,
+} from "@reduxjs/toolkit/query/react";
+
+export type Role = "PO" | "BA" | "DEV";
+
+export const ROLE_LABEL: Record<Role, string> = { PO: "PO", BA: "BA", DEV: "Dev" };
+
+export interface User {
+  id: number;
+  username: string;
+  displayName: string;
+  role: Role;
+  profilePictureUrl: string | null;
+  isActive: boolean;
+}
+
+export type UserRef = Pick<User, "id" | "username" | "displayName" | "profilePictureUrl">;
 
 export interface Project {
   id: number;
+  key: string;
   name: string;
-  description: string;
-  startDate: string;
-  endDate: string;
+  description: string | null;
 }
 
-export enum Status {
-  ToDo = "To Do",
-  WorkInProgress = "Work In Progress",
-  UnderReview = "Under Review",
-  Completed = "Completed",
-}
+const rawBaseQuery = fetchBaseQuery({ baseUrl: "/api", credentials: "include" });
 
-export enum Priority {
-  Urgent = "Urgent",
-  High = "High",
-  Medium = "Medium",
-  Low = "Low",
-  Backlog = "Backlog",
-}
-
-export interface User {
-  userId?: number;
-  username: string;
-  email: string;
-  profilePictureUrl?: string;
-  cognitoId?: string;
-  teamId?: number;
-}
-
-export interface Attachment {
-  id: number;
-  fileURL: string;
-  fileName: string;
-  taskId: number;
-  uploadedById: number;
-}
-
-export interface Task {
-  id: number;
-  title: string;
-  description?: string;
-  status?: Status;
-  priority?: Priority;
-  tags?: string;
-  startDate?: string;
-  dueDate?: string;
-  points?: number;
-  projectId: number;
-  authorUserId?: number;
-  assignedUserId?: number;
-
-  author?: User;
-  assignee?: User;
-  comments?: Comment[];
-  attachments?: Attachment[];
-}
-
-export interface SearchResults {
-  tasks?: Task[];
-  projects?: Project[];
-  users?: User[];
-}
-
-export interface Team {
-  id: number;
-  teamName: string;
-  productOwnerUserId?: number;
-  projectManagerUserId?: number;
-}
+const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (
+  args,
+  api,
+  extra,
+) => {
+  const result = await rawBaseQuery(args, api, extra);
+  const url = typeof args === "string" ? args : args.url;
+  if (
+    result.error?.status === 401 &&
+    !url.startsWith("auth/login") &&
+    !url.startsWith("auth/me") &&
+    typeof window !== "undefined"
+  ) {
+    window.location.href = "/login";
+  }
+  return result;
+};
 
 export const api = createApi({
-  baseQuery: fetchBaseQuery({ baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL }),
+  baseQuery,
   reducerPath: "api",
-  tagTypes: ["Projects", "Tasks", "Users", "Teams"],
+  tagTypes: ["Me", "Users", "Project"],
   endpoints: (build) => ({
-    getProjects: build.query<Project[], void>({
-      query: () => "projects",
-      providesTags: ["Projects"],
+    me: build.query<{ user: User }, void>({
+      query: () => "auth/me",
+      providesTags: ["Me"],
     }),
-    createProject: build.mutation<Project, Partial<Project>>({
-      query: (project) => ({
-        url: "projects",
-        method: "POST",
-        body: project,
-      }),
-      invalidatesTags: ["Projects"],
+    login: build.mutation<{ user: User }, { username: string; password: string }>({
+      query: (body) => ({ url: "auth/login", method: "POST", body }),
+      invalidatesTags: ["Me"],
     }),
-    getTasks: build.query<Task[], { projectId: number }>({
-      query: ({ projectId }) => `tasks?projectId=${projectId}`,
-      providesTags: (result) =>
-        result
-          ? result.map(({ id }) => ({ type: "Tasks" as const, id }))
-          : [{ type: "Tasks" as const }],
+    logout: build.mutation<void, void>({
+      query: () => ({ url: "auth/logout", method: "POST" }),
     }),
-    getTasksByUser: build.query<Task[], number>({
-      query: (userId) => `tasks/user/${userId}`,
-      providesTags: (result, error, userId) =>
-        result
-          ? result.map(({ id }) => ({ type: "Tasks", id }))
-          : [{ type: "Tasks", id: userId }],
-    }),
-    createTask: build.mutation<Task, Partial<Task>>({
-      query: (task) => ({
-        url: "tasks",
-        method: "POST",
-        body: task,
-      }),
-      invalidatesTags: ["Tasks"],
-    }),
-    updateTaskStatus: build.mutation<Task, { taskId: number; status: string }>({
-      query: ({ taskId, status }) => ({
-        url: `tasks/${taskId}/status`,
-        method: "PATCH",
-        body: { status },
-      }),
-      invalidatesTags: (result, error, { taskId }) => [
-        { type: "Tasks", id: taskId },
-      ],
+    changePassword: build.mutation<void, { currentPassword: string; newPassword: string }>({
+      query: (body) => ({ url: "auth/change-password", method: "POST", body }),
     }),
     getUsers: build.query<User[], void>({
       query: () => "users",
       providesTags: ["Users"],
     }),
-    getTeams: build.query<Team[], void>({
-      query: () => "teams",
-      providesTags: ["Teams"],
+    createUser: build.mutation<
+      User,
+      { username: string; displayName: string; role: Role; password: string }
+    >({
+      query: (body) => ({ url: "users", method: "POST", body }),
+      invalidatesTags: ["Users"],
     }),
-    search: build.query<SearchResults, string>({
-      query: (query) => `search?query=${query}`,
+    updateUser: build.mutation<
+      User,
+      { id: number; displayName?: string; role?: Role; isActive?: boolean }
+    >({
+      query: ({ id, ...body }) => ({ url: `users/${id}`, method: "PATCH", body }),
+      invalidatesTags: ["Users", "Me"],
+    }),
+    resetPassword: build.mutation<void, { id: number; password: string }>({
+      query: ({ id, password }) => ({
+        url: `users/${id}/reset-password`,
+        method: "POST",
+        body: { password },
+      }),
+    }),
+    getProject: build.query<Project, void>({
+      query: () => "project",
+      providesTags: ["Project"],
+    }),
+    updateProject: build.mutation<Project, Partial<Omit<Project, "id">>>({
+      query: (body) => ({ url: "project", method: "PATCH", body }),
+      invalidatesTags: ["Project"],
     }),
   }),
 });
 
 export const {
-  useGetProjectsQuery,
-  useCreateProjectMutation,
-  useCreateTaskMutation,
-  useGetTasksQuery,
-  useUpdateTaskStatusMutation,
+  useMeQuery,
+  useLoginMutation,
+  useLogoutMutation,
+  useChangePasswordMutation,
   useGetUsersQuery,
-  useSearchQuery,
-  useGetTeamsQuery,
-  useGetTasksByUserQuery,
+  useCreateUserMutation,
+  useUpdateUserMutation,
+  useResetPasswordMutation,
+  useGetProjectQuery,
+  useUpdateProjectMutation,
 } = api;

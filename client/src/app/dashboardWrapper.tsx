@@ -4,11 +4,10 @@ import Navbar from "@/components/Navbar";
 import Sidebar from "@/components/Sidebar";
 import StoreProvider, { useAppSelector } from "./redux";
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
-  const { isSidebarCollapsed, isDarkMode } = useAppSelector(
-    (state) => state.global,
-  );
+  const { isSidebarCollapsed, isDarkMode } = useAppSelector((state) => state.global);
 
   useEffect(() => {
     if (isDarkMode) {
@@ -20,12 +19,10 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <div className="flex min-h-screen w-full bg-gray-50 text-gray-900">
-      {/* Sidebar */}
       <Sidebar />
       <main
-        className={`flex w-full flex-col bg-gray-50 dark:bg-dark-bg ${isSidebarCollapsed ? "" : "md:pl-64"}`}
+        className={`flex w-full min-w-0 flex-col bg-gray-50 dark:bg-dark-bg ${isSidebarCollapsed ? "" : "md:pl-64"}`}
       >
-        {/* Navbar */}
         <Navbar />
         {children}
       </main>
@@ -34,9 +31,10 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
 };
 
 const DashboardWrapper = ({ children }: { children: React.ReactNode }) => {
+  const pathname = usePathname();
   return (
     <StoreProvider>
-      <DashboardLayout>{children}</DashboardLayout>
+      {pathname === "/login" ? children : <DashboardLayout>{children}</DashboardLayout>}
     </StoreProvider>
   );
 };
