@@ -8,7 +8,8 @@ import { ticketInclude, toTicketDTO, type TicketDTO } from "../dto/ticket";
 import type { Tx } from "../lib/tx";
 import { getProject } from "./projectService";
 import { findTicketByKey } from "./ticketService";
-import { parseTicketKey } from "../domain/ticketKey";
+import { formatTicketKey, parseTicketKey } from "../domain/ticketKey";
+import { toCsv } from "../domain/csv";
 
 export type WbsNodeDTO = {
   id: number;
@@ -228,4 +229,33 @@ export async function listTicketWbs(ticketKey: string): Promise<{ id: number; co
   return flatten(await loadTree())
     .filter((n) => linked.has(n.id))
     .map((n) => ({ id: n.id, code: n.code, name: n.name }));
+}
+
+export const WBS_CSV_HEADER = ["Mã", "Tên", "Người phụ trách", "Ước lượng (giờ)", "Ticket liên kết", "Tiến độ"];
+
+export async function exportWbsCsv(): Promise<string> {
+  const project = await getProject();
+  const rows = await prisma.wbsNode.findMany({
+    where: { projectId: project.id },
+    include: {
+      owner: true,
+      links: {
+        where: { ticket: { deletedAt: null } },
+        include: { ticket: { select: { status: true, number: true } } },
+      },
+    },
+  });
+  const body = flatten(buildTree(rows)).map((n) => {
+    const nums = n.links.map((l) => l.ticket.number).sort((a, b) => a - b);
+    const done = n.links.filter((l) => l.ticket.status === "DONE").length;
+    return [
+      n.code,
+      n.name,
+      n.owner?.displayName ?? null,
+      n.estimate === null ? null : Number(n.estimate),
+      nums.map((x) => formatTicketKey(project.key, x)).join(", "),
+      `${done}/${n.links.length}`,
+    ];
+  });
+  return "\uFEFF" + toCsv([WBS_CSV_HEADER, ...body]);
 }

@@ -3,6 +3,7 @@ import { asyncHandler } from "../lib/errors";
 import {
   createWbsNode,
   deleteWbsNode,
+  exportWbsCsv,
   getWbsNode,
   getWbsTree,
   linkTicket,
@@ -15,6 +16,12 @@ const router = Router();
 
 router.get("/", asyncHandler(async (_req, res) => {
   res.json(await getWbsTree());
+}));
+
+router.get("/export.csv", asyncHandler(async (_req, res) => {
+  res.setHeader("Content-Type", "text/csv; charset=utf-8");
+  res.setHeader("Content-Disposition", 'attachment; filename="wbs.csv"');
+  res.send(await exportWbsCsv());
 }));
 
 router.post("/", asyncHandler(async (req, res) => {
