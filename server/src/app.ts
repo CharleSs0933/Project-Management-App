@@ -3,6 +3,8 @@ import helmet from "helmet";
 import morgan from "morgan";
 import cookieParser from "cookie-parser";
 import { errorHandler } from "./lib/errors";
+import { requireAuth } from "./middleware/auth";
+import authRoutes from "./routes/authRoutes";
 
 export function createApp(): express.Express {
   const app = express();
@@ -15,11 +17,16 @@ export function createApp(): express.Express {
     res.json({ ok: true });
   });
 
+  app.use("/auth", authRoutes);
+
   if (process.env.NODE_ENV === "test") {
     app.get("/__boom", () => {
       throw new Error("boom");
     });
   }
+
+  // Mọi route bên dưới yêu cầu đăng nhập.
+  app.use(requireAuth);
 
   app.use(errorHandler);
   return app;
