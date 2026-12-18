@@ -53,3 +53,19 @@ export async function createTicket(agent: request.Agent, body: Record<string, un
   if (res.status !== 201) throw new Error(`create ticket failed: ${res.status} ${JSON.stringify(res.body)}`);
   return res.body;
 }
+
+export async function createSprint(
+  p: Partial<{ name: string; state: "PLANNED" | "ACTIVE" | "COMPLETED"; startDate: Date; endDate: Date }> = {},
+) {
+  const project = await prisma.project.findFirstOrThrow({ orderBy: { id: "asc" } });
+  const start = p.startDate ?? new Date();
+  return prisma.sprint.create({
+    data: {
+      projectId: project.id,
+      name: p.name ?? "Sprint 1",
+      state: p.state ?? "PLANNED",
+      startDate: start,
+      endDate: p.endDate ?? new Date(start.getTime() + 14 * 86_400_000),
+    },
+  });
+}

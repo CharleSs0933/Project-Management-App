@@ -109,12 +109,13 @@ export async function createTicket(body: Record<string, unknown>, actor: PublicU
   const id = await prisma.$transaction(async (tx) => {
     let epicId = input.epicId ?? null;
     let parentId = input.parentId ?? null;
+    let sprintId: number | null = null;
     if (input.type === "EPIC") {
       if (epicId || parentId) bad("Epic không thể thuộc epic khác hoặc có ticket cha");
     } else if (input.type === "SUBTASK") {
       if (!parentId) bad("Sub-task phải có ticket cha");
       if (epicId) bad("Sub-task không gắn trực tiếp vào epic");
-      await loadParent(tx, parentId);
+      sprintId = (await loadParent(tx, parentId)).sprintId;
     } else {
       if (parentId) bad("Chỉ sub-task mới có ticket cha");
       await assertEpic(tx, epicId);
@@ -139,6 +140,7 @@ export async function createTicket(body: Record<string, unknown>, actor: PublicU
         storyPoints: input.storyPoints ?? null,
         epicId,
         parentId,
+        sprintId,
         assigneeId: input.assigneeId ?? null,
         backlogRank: await nextRank(tx),
         severity: isBug ? input.severity ?? null : null,
@@ -239,7 +241,18 @@ export async function updateTicket(key: string, body: Record<string, unknown>, a
       await assertEpic(tx, epicId);
       data.epicId = epicId;
     }
-    if (newType === "EPIC") data.epicId = null;
+    if (newType === "EPIC") {
+      data.epicId = null;
+      data.sprintId = null;
+    }
+
+    const sprintId = optId(body.sprintId, "Sprint");
+    if (sprintId !== undefined && sprintId !== before.sprintId) {
+      if (newType === "EPIC" || newType === "SUBTASK") bad("Epic và sub-task không chọn sprint riêng");
+      await assertTargetSprint(tx, sprintId);
+      data.sprintId = sprintId;
+      data.backlogRank = await nextRank(tx);
+    }
 
     if (body.severity !== undefined) {
       data.severity = body.severity === null ? null : (enumValue(body.severity, SEVERITIES, "Mức độ nghiêm trọng") as Severity);
@@ -253,6 +266,10 @@ export async function updateTicket(key: string, body: Record<string, unknown>, a
     const after = await tx.ticket.findUniqueOrThrow({ where: { id: before.id }, include: ticketInclude });
     for (const c of diffTicket(before, after, project.key)) {
       await recordActivity(tx, { ticketId: before.id, actorId: actor.id, kind: "FIELD_CHANGED", ...c });
+    }
+    if (after.sprintId !== before.sprintId && after.type !== "EPIC") {
+      const names = { from: before.sprint?.name ?? "Backlog", to: after.sprint?.name ?? "Backlog" };
+      await syncSubtaskSprint(tx, before.id, after.sprintId, names, actor.id);
     }
     return before.id;
   });
@@ -361,6 +378,8 @@ export function buildTicketWhere(f: TicketFilter): Prisma.TicketWhereInput {
   if (f.assigneeId === "none") where.assigneeId = null;
   else if (f.assigneeId !== undefined) where.assigneeId = f.assigneeId;
   if (f.epicId !== undefined) where.epicId = f.epicId;
+  if (f.sprint === "backlog") where.sprintId = null;
+  else if (f.sprint !== undefined) where.sprintId = f.sprint;
   if (f.q) {
     const n = parseTicketKey(f.q);
     if (n !== null) where.number = n;
@@ -397,4 +416,106 @@ export async function listEpics(): Promise<EpicDTO[]> {
     ...toTicketDTO(e, project.key),
     progress: computeProgress(children.filter((c) => c.epicId === e.id)),
   }));
+}
+
+// ---------- Sprint của ticket và kéo thả ----------
+
+/** Sprint đích hợp lệ (tồn tại, chưa Completed); null = backlog. */
+export async function assertTargetSprint(tx: Tx, sprintId: number | null) {
+  if (sprintId === null) return null;
+  const s = await tx.sprint.findUnique({ where: { id: sprintId } });
+  if (!s || s.state === "COMPLETED") bad("Sprint không hợp lệ");
+  return s;
+}
+
+/** Đưa mọi sub-task (chưa xóa) theo sprint của cha, ghi Activity cho từng sub-task. */
+export async function syncSubtaskSprint(
+  tx: Tx,
+  parentId: number,
+  sprintId: number | null,
+  names: { from: string; to: string },
+  actorId: number,
+): Promise<void> {
+  const subs = await tx.ticket.findMany({ where: { parentId, deletedAt: null } });
+  for (const s of subs) {
+    if (s.sprintId === sprintId) continue;
+    await tx.ticket.update({ where: { id: s.id }, data: { sprintId } });
+    await recordActivity(tx, {
+      ticketId: s.id,
+      actorId,
+      kind: "FIELD_CHANGED",
+      field: "sprint",
+      oldValue: names.from,
+      newValue: names.to,
+    });
+  }
+}
+
+export async function moveTicket(key: string, body: Record<string, unknown>, actor: PublicUser): Promise<TicketDTO> {
+  const project = await getProject();
+  const sprintInput = optId(body.sprintId, "Sprint");
+  const priority = optEnum(body.priority, PRIORITY_ORDER, "Độ ưu tiên") as Priority | undefined;
+  const beforeId = optId(body.beforeId, "Vị trí");
+  const afterId = optId(body.afterId, "Vị trí");
+
+  const id = await prisma.$transaction(async (tx) => {
+    const t = await findTicketByKey(tx, key);
+    if (t.type === "EPIC" || t.type === "SUBTASK") bad("Không thể kéo epic hoặc sub-task");
+    const sprintId = sprintInput === undefined ? t.sprintId : sprintInput;
+    const target = await assertTargetSprint(tx, sprintId);
+    const lanePriority = priority ?? t.priority;
+
+    // Làn đích (không gồm chính ticket), sắp theo rank.
+    const lane = (
+      await tx.ticket.findMany({
+        where: {
+          projectId: project.id,
+          deletedAt: null,
+          sprintId,
+          type: { notIn: ["EPIC", "SUBTASK"] },
+          id: { not: t.id },
+          ...(sprintId === null ? { priority: lanePriority } : {}),
+        },
+        select: { id: true, backlogRank: true },
+      })
+    ).sort((a, b) => compareRank(a.backlogRank, b.backlogRank));
+
+    const invalid = () => bad("Vị trí không hợp lệ");
+    const idx = (nid: number | null | undefined) => {
+      if (nid == null) return -1;
+      const i = lane.findIndex((x) => x.id === nid);
+      if (i < 0) invalid();
+      return i;
+    };
+    const bi = idx(beforeId);
+    const ai = idx(afterId);
+    let before: { backlogRank: string } | null = null;
+    let after: { backlogRank: string } | null = null;
+    if (beforeId != null && afterId != null) {
+      if (bi >= ai) invalid();
+      before = lane[bi];
+      after = lane[ai];
+    } else if (beforeId != null) {
+      before = lane[bi];
+      after = lane[bi + 1] ?? null;
+    } else if (afterId != null) {
+      after = lane[ai];
+      before = lane[ai - 1] ?? null;
+    }
+    const backlogRank = before || after ? rankBetween(before?.backlogRank ?? null, after?.backlogRank ?? null) : await nextRank(tx);
+
+    await tx.ticket.update({
+      where: { id: t.id },
+      data: { backlogRank, sprintId, ...(priority ? { priority } : {}) },
+    });
+    const updated = await tx.ticket.findUniqueOrThrow({ where: { id: t.id }, include: ticketInclude });
+    for (const c of diffTicket(t, updated, project.key)) {
+      await recordActivity(tx, { ticketId: t.id, actorId: actor.id, kind: "FIELD_CHANGED", ...c });
+    }
+    if (t.sprintId !== sprintId) {
+      await syncSubtaskSprint(tx, t.id, sprintId, { from: t.sprint?.name ?? "Backlog", to: target?.name ?? "Backlog" }, actor.id);
+    }
+    return t.id;
+  });
+  return getTicketDTO(id);
 }

@@ -6,6 +6,7 @@ import {
   getTicketDetail,
   listActivities,
   listTickets,
+  moveTicket,
   parseTicketFilter,
   updateTicket,
 } from "../services/ticketService";
@@ -31,6 +32,10 @@ router.patch("/:key", asyncHandler(async (req, res) => {
 router.delete("/:key", asyncHandler(async (req, res) => {
   await deleteTicket(req.params.key, req.user!);
   res.status(204).end();
+}));
+
+router.post("/:key/move", asyncHandler(async (req, res) => {
+  res.json(await moveTicket(req.params.key, req.body ?? {}, req.user!));
 }));
 
 router.get("/:key/activities", asyncHandler(async (req, res) => {
