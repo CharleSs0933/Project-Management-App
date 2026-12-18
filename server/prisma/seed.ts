@@ -6,6 +6,7 @@ import { truncateAll } from "../src/lib/db";
 import { hashPassword } from "../src/services/authService";
 import { createTicket, moveTicket, updateTicket } from "../src/services/ticketService";
 import { completeSprint, createSprint, startSprint } from "../src/services/sprintService";
+import { addComment } from "../src/services/commentService";
 import { toPublicUser } from "../src/dto/user";
 import type { TicketDTO } from "../src/dto/ticket";
 
@@ -183,12 +184,40 @@ export async function seedSprints(users: User[], seeded: SeededTickets): Promise
   await move(SPRINT3, s3.id);
 }
 
+/** [chỉ số ticket trong TICKETS, chỉ số user viết, nội dung]; {u:N} = mention user N. */
+const COMMENTS: [number, number, string][] = [
+  [9, 0, "{u:6} nhớ kiểm tra trường hợp thẻ hết hạn nhé."],
+  [9, 6, "Đã thêm test cho thẻ hết hạn, nhờ {u:2} review giúp."],
+  [9, 2, "Review xong, còn thiếu thông báo lỗi tiếng Việt."],
+  [5, 8, "Đang làm phần cập nhật số lượng, dự kiến xong mai."],
+  [5, 1, "{u:8} số lượng tối đa mỗi sản phẩm là 99."],
+  [3, 5, "Đã tìm ra nguyên nhân: cấu hình SMTP sai trên production."],
+  [3, 0, "Cảm ơn {u:5}, ưu tiên sửa trong hôm nay."],
+  [7, 3, "Lỗi tái hiện được với mã GIAM0, {u:9} xem giúp."],
+  [7, 9, "OK, mình nhận."],
+  [1, 6, "Cần client id Google từ {u:1}."],
+  [1, 1, "Đã gửi client id qua email."],
+  [21, 5, "Server đang dùng UTC, cần đổi sang Asia/Ho_Chi_Minh khi hiển thị."],
+  [22, 6, "Đã nâng cấp 3/5 thư viện."],
+  [12, 8, "Chưa có máy iPhone SE để test, {u:4} có không?"],
+  [12, 4, "Mình có, chiều nay test giúp."],
+];
+
+export async function seedComments(users: User[], seeded: SeededTickets): Promise<number> {
+  for (const [ti, ui, text] of COMMENTS) {
+    const body = text.replace(/\{u:(\d+)\}/g, (_m, n) => `@[${users[Number(n)].displayName}](${users[Number(n)].id})`);
+    await addComment(seeded.tickets[ti].key, body, toPublicUser(users[ui]));
+  }
+  return COMMENTS.length;
+}
+
 async function main() {
   await truncateAll();
   const users = await seedUsers();
   const project = await seedProject();
   const seeded = await seedTickets(users);
   await seedSprints(users, seeded);
+  await seedComments(users, seeded);
   const count = seeded.epics.length + seeded.tickets.length + seeded.subtasks.length;
   console.log(`Seed: ${users.length} users, project ${project.key}, ${count} tickets`);
 }
