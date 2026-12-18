@@ -4,4 +4,5 @@ client/dist/
 server/dist/
 client/.env
 server/.env
-client/.next/.superpowers/
+client/.next
+.superpowers/
