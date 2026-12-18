@@ -24,9 +24,12 @@ model User {
   isActive          Boolean  @default(true)
   createdAt         DateTime @default(now())
 
-  reportedTickets Ticket[]   @relation("Reporter")
-  assignedTickets Ticket[]   @relation("Assignee")
+  reportedTickets Ticket[]       @relation("Reporter")
+  assignedTickets Ticket[]       @relation("Assignee")
   activities      Activity[]
+  comments        Comment[]
+  notifications   Notification[] @relation("NotifUser")
+  actedNotifs     Notification[] @relation("NotifActor")
 }
 
 model Project {
@@ -78,24 +81,24 @@ enum ActivityKind {
 }
 
 model Ticket {
-  id               Int          @id @default(autoincrement())
+  id               Int            @id @default(autoincrement())
   projectId        Int
-  project          Project      @relation(fields: [projectId], references: [id])
+  project          Project        @relation(fields: [projectId], references: [id])
   number           Int
   type             TicketType
   title            String
   description      String?
-  status           TicketStatus @default(TODO)
-  priority         Priority     @default(MEDIUM)
+  status           TicketStatus   @default(TODO)
+  priority         Priority       @default(MEDIUM)
   storyPoints      Int?
   epicId           Int?
-  epic             Ticket?      @relation("EpicChildren", fields: [epicId], references: [id])
-  epicChildren     Ticket[]     @relation("EpicChildren")
+  epic             Ticket?        @relation("EpicChildren", fields: [epicId], references: [id])
+  epicChildren     Ticket[]       @relation("EpicChildren")
   parentId         Int?
-  parent           Ticket?      @relation("Subtasks", fields: [parentId], references: [id])
-  subtasks         Ticket[]     @relation("Subtasks")
+  parent           Ticket?        @relation("Subtasks", fields: [parentId], references: [id])
+  subtasks         Ticket[]       @relation("Subtasks")
   sprintId         Int?
-  sprint           Sprint?      @relation(fields: [sprintId], references: [id])
+  sprint           Sprint?        @relation(fields: [sprintId], references: [id])
   backlogRank      String
   severity         Severity?
   stepsToReproduce String?
@@ -104,13 +107,15 @@ model Ticket {
   dueDate          DateTime?
   tags             String?
   reporterId       Int
-  reporter         User         @relation("Reporter", fields: [reporterId], references: [id])
+  reporter         User           @relation("Reporter", fields: [reporterId], references: [id])
   assigneeId       Int?
-  assignee         User?        @relation("Assignee", fields: [assigneeId], references: [id])
-  createdAt        DateTime     @default(now())
-  updatedAt        DateTime     @updatedAt
+  assignee         User?          @relation("Assignee", fields: [assigneeId], references: [id])
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
   deletedAt        DateTime?
   activities       Activity[]
+  comments         Comment[]
+  notifications    Notification[]
 
   @@unique([projectId, number])
 }
@@ -148,4 +153,41 @@ model Sprint {
   startedAt   DateTime?
   completedAt DateTime?
   tickets     Ticket[]
+}
+
+enum NotificationKind {
+  MENTION
+  ASSIGNED
+}
+
+model Comment {
+  id            Int            @id @default(autoincrement())
+  ticketId      Int
+  ticket        Ticket         @relation(fields: [ticketId], references: [id])
+  authorId      Int
+  author        User           @relation(fields: [authorId], references: [id])
+  body          String
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  editedAt      DateTime?
+  notifications Notification[]
+
+  @@index([ticketId, createdAt])
+}
+
+model Notification {
+  id        Int              @id @default(autoincrement())
+  userId    Int
+  user      User             @relation("NotifUser", fields: [userId], references: [id])
+  actorId   Int
+  actor     User             @relation("NotifActor", fields: [actorId], references: [id])
+  kind      NotificationKind
+  ticketId  Int
+  ticket    Ticket           @relation(fields: [ticketId], references: [id])
+  commentId Int?
+  comment   Comment?         @relation(fields: [commentId], references: [id], onDelete: SetNull)
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([userId, readAt])
 }
