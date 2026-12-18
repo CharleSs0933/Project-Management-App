@@ -4,7 +4,8 @@ import type { Project, Role, User } from "@prisma/client";
 import { prisma } from "../src/lib/prisma";
 import { truncateAll } from "../src/lib/db";
 import { hashPassword } from "../src/services/authService";
-import { createTicket, updateTicket } from "../src/services/ticketService";
+import { createTicket, moveTicket, updateTicket } from "../src/services/ticketService";
+import { completeSprint, createSprint, startSprint } from "../src/services/sprintService";
 import { toPublicUser } from "../src/dto/user";
 import type { TicketDTO } from "../src/dto/ticket";
 
@@ -150,11 +151,44 @@ export async function seedTickets(users: User[]): Promise<SeededTickets> {
   return { epics, tickets, subtasks };
 }
 
+const DAY = 86_400_000;
+const isoDay = (offset: number) => new Date(Date.now() + offset * DAY).toISOString().slice(0, 10);
+
+/** Chỉ số trong TICKETS cho từng sprint. */
+const SPRINT1 = [0, 4, 11, 15];
+const SPRINT2 = [1, 3, 5, 7, 9, 12, 16, 21, 22, 20];
+const SPRINT3 = [2, 6, 10, 18];
+
+export async function seedSprints(users: User[], seeded: SeededTickets): Promise<void> {
+  const po = toPublicUser(users[0]);
+  const move = async (idx: number[], sprintId: number) => {
+    for (const i of idx) await moveTicket(seeded.tickets[i].key, { sprintId }, po);
+  };
+
+  const s1 = await createSprint({ name: "Sprint 1", goal: "Nền tảng đăng ký và CI", startDate: isoDay(-26), endDate: isoDay(-12) });
+  await move(SPRINT1, s1.id);
+  await startSprint(s1.id);
+  await completeSprint(s1.id, "backlog", po);
+  await prisma.sprint.update({
+    where: { id: s1.id },
+    data: { startedAt: new Date(Date.now() - 26 * DAY), completedAt: new Date(Date.now() - 12 * DAY) },
+  });
+
+  const s2 = await createSprint({ name: "Sprint 2", goal: "Giỏ hàng và thanh toán thẻ", startDate: isoDay(-5), endDate: isoDay(9) });
+  await move(SPRINT2, s2.id);
+  await startSprint(s2.id);
+  await prisma.sprint.update({ where: { id: s2.id }, data: { startedAt: new Date(Date.now() - 5 * DAY) } });
+
+  const s3 = await createSprint({ name: "Sprint 3", goal: "Ví điện tử, lịch sử đơn hàng", startDate: isoDay(9), endDate: isoDay(23) });
+  await move(SPRINT3, s3.id);
+}
+
 async function main() {
   await truncateAll();
   const users = await seedUsers();
   const project = await seedProject();
   const seeded = await seedTickets(users);
+  await seedSprints(users, seeded);
   const count = seeded.epics.length + seeded.tickets.length + seeded.subtasks.length;
   console.log(`Seed: ${users.length} users, project ${project.key}, ${count} tickets`);
 }
