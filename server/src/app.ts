@@ -5,6 +5,8 @@ import cookieParser from "cookie-parser";
 import { errorHandler } from "./lib/errors";
 import { requireAuth } from "./middleware/auth";
 import authRoutes from "./routes/authRoutes";
+import userRoutes from "./routes/userRoutes";
+import projectRoutes from "./routes/projectRoutes";
 
 export function createApp(): express.Express {
   const app = express();
@@ -27,6 +29,8 @@ export function createApp(): express.Express {
 
   // Mọi route bên dưới yêu cầu đăng nhập.
   app.use(requireAuth);
+  app.use("/users", userRoutes);
+  app.use("/project", projectRoutes);
 
   app.use(errorHandler);
   return app;
