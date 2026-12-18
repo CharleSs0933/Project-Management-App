@@ -23,12 +23,106 @@ model User {
   profilePictureUrl String?
   isActive          Boolean  @default(true)
   createdAt         DateTime @default(now())
+
+  reportedTickets Ticket[]   @relation("Reporter")
+  assignedTickets Ticket[]   @relation("Assignee")
+  activities      Activity[]
 }
 
 model Project {
-  id               Int     @id @default(autoincrement())
-  key              String  @unique
+  id               Int      @id @default(autoincrement())
+  key              String   @unique
   name             String
   description      String?
-  nextTicketNumber Int     @default(1)
+  nextTicketNumber Int      @default(1)
+  tickets          Ticket[]
+}
+
+enum TicketType {
+  EPIC
+  STORY
+  TASK
+  BUG
+  SUBTASK
+}
+
+enum TicketStatus {
+  TODO
+  IN_PROGRESS
+  IN_REVIEW
+  DONE
+}
+
+enum Priority {
+  URGENT
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum Severity {
+  CRITICAL
+  MAJOR
+  MINOR
+  TRIVIAL
+}
+
+enum ActivityKind {
+  CREATED
+  FIELD_CHANGED
+  COMMENT_ADDED
+  COMMENT_EDITED
+  COMMENT_DELETED
+  DELETED
+}
+
+model Ticket {
+  id               Int          @id @default(autoincrement())
+  projectId        Int
+  project          Project      @relation(fields: [projectId], references: [id])
+  number           Int
+  type             TicketType
+  title            String
+  description      String?
+  status           TicketStatus @default(TODO)
+  priority         Priority     @default(MEDIUM)
+  storyPoints      Int?
+  epicId           Int?
+  epic             Ticket?      @relation("EpicChildren", fields: [epicId], references: [id])
+  epicChildren     Ticket[]     @relation("EpicChildren")
+  parentId         Int?
+  parent           Ticket?      @relation("Subtasks", fields: [parentId], references: [id])
+  subtasks         Ticket[]     @relation("Subtasks")
+  backlogRank      String
+  severity         Severity?
+  stepsToReproduce String?
+  environment      String?
+  startDate        DateTime?
+  dueDate          DateTime?
+  tags             String?
+  reporterId       Int
+  reporter         User         @relation("Reporter", fields: [reporterId], references: [id])
+  assigneeId       Int?
+  assignee         User?        @relation("Assignee", fields: [assigneeId], references: [id])
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  deletedAt        DateTime?
+  activities       Activity[]
+
+  @@unique([projectId, number])
+}
+
+model Activity {
+  id        Int          @id @default(autoincrement())
+  ticketId  Int
+  ticket    Ticket       @relation(fields: [ticketId], references: [id])
+  actorId   Int
+  actor     User         @relation(fields: [actorId], references: [id])
+  kind      ActivityKind
+  field     String?
+  oldValue  String?
+  newValue  String?
+  createdAt DateTime     @default(now())
+
+  @@index([ticketId, createdAt])
 }
