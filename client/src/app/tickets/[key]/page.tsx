@@ -1,10 +1,35 @@
 "use client";
 
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { inputClass } from "@/lib/ui";
 import { useGetSprintsQuery } from "@/state/sprintsApi";
 import TicketDetailView, { DetailSlots } from "./TicketDetailView";
 import CommentList from "./CommentList";
+import { useGetTicketWbsQuery } from "@/state/wbsApi";
+
+function RelatedWbs({ ticketKey }: { ticketKey: string }) {
+  const { data } = useGetTicketWbsQuery(ticketKey);
+  return (
+    <div className="space-y-2">
+      <h3 className="font-semibold">Tài liệu WBS liên quan</h3>
+      {!data || data.length === 0 ? (
+        <p className="text-sm text-gray-500">Chưa có node WBS nào liên kết tới ticket này.</p>
+      ) : (
+        <ul className="space-y-1 text-sm">
+          {data.map((n) => (
+            <li key={n.id}>
+              <Link href={`/wbs?node=${n.id}`} className="text-blue-primary hover:underline">
+                <span className="mr-2 font-mono text-gray-500">{n.code}</span>
+                {n.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 function SprintSelect({ value, onChange }: { value: number | null; onChange: (v: number | null) => void }) {
   const { data: sprints } = useGetSprintsQuery(["PLANNED", "ACTIVE"]);
@@ -23,6 +48,7 @@ function SprintSelect({ value, onChange }: { value: number | null; onChange: (v:
 
 const slots: DetailSlots = {
   comments: (key) => <CommentList ticketKey={key} />,
+  related: (key) => <RelatedWbs ticketKey={key} />,
   extraFields: [
     {
       label: "Sprint",
