@@ -7,6 +7,8 @@ import { toUserRef, type UserRef } from "../dto/user";
 import { ticketInclude, toTicketDTO, type TicketDTO } from "../dto/ticket";
 import type { Tx } from "../lib/tx";
 import { getProject } from "./projectService";
+import { findTicketByKey } from "./ticketService";
+import { parseTicketKey } from "../domain/ticketKey";
 
 export type WbsNodeDTO = {
   id: number;
@@ -193,4 +195,37 @@ export async function deleteWbsNode(rawId: unknown): Promise<{ deletedCount: num
     await renumber(tx, siblingIds(rows, node.parentId).filter((x) => x !== id));
     return { deletedCount: ids.length };
   });
+}
+
+export async function linkTicket(rawId: unknown, input: Record<string, unknown>): Promise<void> {
+  const node = await findTreeNode(idParam(rawId));
+  const ticket = await findTicketByKey(prisma, reqString(input.ticketKey, "Mã ticket", 30));
+  await prisma.wbsLink.upsert({
+    where: { wbsNodeId_ticketId: { wbsNodeId: node.id, ticketId: ticket.id } },
+    create: { wbsNodeId: node.id, ticketId: ticket.id },
+    update: {},
+  });
+}
+
+/** Bỏ liên kết; vẫn cho phép với ticket đã xóa mềm để dọn dữ liệu. */
+export async function unlinkTicket(rawId: unknown, ticketKey: string): Promise<void> {
+  const node = await findTreeNode(idParam(rawId));
+  const number = parseTicketKey(ticketKey);
+  if (number === null) throw new AppError(404, "Không tìm thấy ticket");
+  const project = await getProject();
+  await prisma.wbsLink.deleteMany({
+    where: { wbsNodeId: node.id, ticket: { projectId: project.id, number } },
+  });
+}
+
+export async function listTicketWbs(ticketKey: string): Promise<{ id: number; code: string; name: string }[]> {
+  const ticket = await findTicketByKey(prisma, ticketKey);
+  const linked = new Set(
+    (await prisma.wbsLink.findMany({ where: { ticketId: ticket.id }, select: { wbsNodeId: true } })).map(
+      (l) => l.wbsNodeId,
+    ),
+  );
+  return flatten(await loadTree())
+    .filter((n) => linked.has(n.id))
+    .map((n) => ({ id: n.id, code: n.code, name: n.name }));
 }

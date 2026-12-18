@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { asyncHandler } from "../lib/errors";
 import { addComment, listComments } from "../services/commentService";
+import { listTicketWbs } from "../services/wbsService";
 import {
   createTicket,
   deleteTicket,
@@ -49,6 +50,10 @@ router.post("/:key/comments", asyncHandler(async (req, res) => {
 
 router.get("/:key/activities", asyncHandler(async (req, res) => {
   res.json(await listActivities(req.params.key));
+}));
+
+router.get("/:key/wbs", asyncHandler(async (req, res) => {
+  res.json(await listTicketWbs(req.params.key));
 }));
 
 export default router;

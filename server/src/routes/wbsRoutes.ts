@@ -5,6 +5,8 @@ import {
   deleteWbsNode,
   getWbsNode,
   getWbsTree,
+  linkTicket,
+  unlinkTicket,
   moveWbsNode,
   updateWbsNode,
 } from "../services/wbsService";
@@ -33,6 +35,16 @@ router.delete("/:id", asyncHandler(async (req, res) => {
 
 router.post("/:id/move", asyncHandler(async (req, res) => {
   res.json(await moveWbsNode(req.params.id, req.body ?? {}));
+}));
+
+router.post("/:id/links", asyncHandler(async (req, res) => {
+  await linkTicket(req.params.id, req.body ?? {});
+  res.status(204).end();
+}));
+
+router.delete("/:id/links/:ticketKey", asyncHandler(async (req, res) => {
+  await unlinkTicket(req.params.id, req.params.ticketKey);
+  res.status(204).end();
 }));
 
 export default router;
