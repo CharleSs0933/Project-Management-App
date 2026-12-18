@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import { inputClass } from "@/lib/ui";
 import { useGetSprintsQuery } from "@/state/sprintsApi";
 import TicketDetailView, { DetailSlots } from "./TicketDetailView";
+import CommentList from "./CommentList";
 
 function SprintSelect({ value, onChange }: { value: number | null; onChange: (v: number | null) => void }) {
   const { data: sprints } = useGetSprintsQuery(["PLANNED", "ACTIVE"]);
@@ -21,6 +22,7 @@ function SprintSelect({ value, onChange }: { value: number | null; onChange: (v:
 }
 
 const slots: DetailSlots = {
+  comments: (key) => <CommentList ticketKey={key} />,
   extraFields: [
     {
       label: "Sprint",
