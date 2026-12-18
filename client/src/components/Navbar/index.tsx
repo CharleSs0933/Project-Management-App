@@ -4,6 +4,7 @@ import { useAppDispatch, useAppSelector } from "@/app/redux";
 import { setIsDarkMode, setIsSidebarCollapsed } from "@/state";
 import { ROLE_LABEL, useLogoutMutation, useMeQuery } from "@/state/api";
 import { LogOut, Menu, Moon, Sun } from "lucide-react";
+import NotificationBell from "@/components/NotificationBell";
 
 const Navbar = () => {
   const dispatch = useAppDispatch();
@@ -30,6 +31,7 @@ const Navbar = () => {
         )}
       </div>
       <div className="flex items-center gap-2">
+        <NotificationBell />
         <button
           onClick={() => dispatch(setIsDarkMode(!isDarkMode))}
           className="rounded p-2 hover:bg-gray-100 dark:hover:bg-gray-700"
