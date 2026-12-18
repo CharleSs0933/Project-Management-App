@@ -8,6 +8,7 @@ import authRoutes from "./routes/authRoutes";
 import userRoutes from "./routes/userRoutes";
 import projectRoutes from "./routes/projectRoutes";
 import ticketRoutes from "./routes/ticketRoutes";
+import epicRoutes from "./routes/epicRoutes";
 
 export function createApp(): express.Express {
   const app = express();
@@ -33,6 +34,7 @@ export function createApp(): express.Express {
   app.use("/users", userRoutes);
   app.use("/project", projectRoutes);
   app.use("/tickets", ticketRoutes);
+  app.use("/epics", epicRoutes);
 
   app.use(errorHandler);
   return app;

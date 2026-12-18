@@ -13,6 +13,7 @@ import { parseTicketKey } from "../domain/ticketKey";
 import { STATUS_ORDER } from "../domain/labels";
 import { diffTicket } from "../domain/diffTicket";
 import { toUserRef, UserRef } from "../dto/user";
+import { computeProgress, Progress } from "../domain/progress";
 
 export type CreateTicketInput = {
   type: TicketType;
@@ -313,5 +314,87 @@ export async function listActivities(key: string): Promise<ActivityDTO[]> {
     newValue: a.newValue,
     actor: toUserRef(a.actor),
     createdAt: a.createdAt,
+  }));
+}
+
+// ---------- Danh sách, lọc, tìm kiếm ----------
+
+export type TicketFilter = {
+  type?: TicketType[];
+  status?: TicketStatus[];
+  priority?: Priority[];
+  assigneeId?: number | "none";
+  epicId?: number;
+  sprint?: number | "backlog";
+  q?: string;
+};
+
+function list<T extends string>(v: unknown, values: readonly T[], label: string): T[] | undefined {
+  if (v === undefined || v === "") return undefined;
+  return String(v)
+    .split(",")
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .map((x) => enumValue(x, values, label));
+}
+
+export function parseTicketFilter(q: Record<string, unknown>): TicketFilter {
+  const f: TicketFilter = {
+    type: list(q.type, TICKET_TYPES, "Loại ticket") as TicketType[] | undefined,
+    status: list(q.status, STATUS_ORDER, "Trạng thái") as TicketStatus[] | undefined,
+    priority: list(q.priority, PRIORITY_ORDER, "Độ ưu tiên") as Priority[] | undefined,
+  };
+  if (q.assigneeId === "none") f.assigneeId = "none";
+  else if (q.assigneeId !== undefined && q.assigneeId !== "") f.assigneeId = optId(q.assigneeId, "Người được giao") ?? undefined;
+  if (q.epicId !== undefined && q.epicId !== "") f.epicId = optId(q.epicId, "Epic") ?? undefined;
+  if (q.sprint === "backlog") f.sprint = "backlog";
+  else if (q.sprint !== undefined && q.sprint !== "") f.sprint = optId(q.sprint, "Sprint") ?? undefined;
+  if (typeof q.q === "string" && q.q.trim()) f.q = q.q.trim();
+  return f;
+}
+
+export function buildTicketWhere(f: TicketFilter): Prisma.TicketWhereInput {
+  const where: Prisma.TicketWhereInput = { deletedAt: null };
+  if (f.type) where.type = { in: f.type };
+  if (f.status) where.status = { in: f.status };
+  if (f.priority) where.priority = { in: f.priority };
+  if (f.assigneeId === "none") where.assigneeId = null;
+  else if (f.assigneeId !== undefined) where.assigneeId = f.assigneeId;
+  if (f.epicId !== undefined) where.epicId = f.epicId;
+  if (f.q) {
+    const n = parseTicketKey(f.q);
+    if (n !== null) where.number = n;
+    // Prisma không escape ký tự đại diện của LIKE với Postgres.
+    else where.title = { contains: f.q.replace(/[\\%_]/g, (c) => `\\${c}`), mode: "insensitive" };
+  }
+  return where;
+}
+
+export async function listTickets(f: TicketFilter): Promise<TicketDTO[]> {
+  const project = await getProject();
+  const rows = await prisma.ticket.findMany({
+    where: { ...buildTicketWhere(f), projectId: project.id },
+    include: ticketInclude,
+    orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+  });
+  return rows.map((t) => toTicketDTO(t, project.key));
+}
+
+export type EpicDTO = TicketDTO & { progress: Progress };
+
+export async function listEpics(): Promise<EpicDTO[]> {
+  const project = await getProject();
+  const epics = await prisma.ticket.findMany({
+    where: { projectId: project.id, type: "EPIC", deletedAt: null },
+    include: ticketInclude,
+    orderBy: { number: "asc" },
+  });
+  const children = await prisma.ticket.findMany({
+    where: { epicId: { in: epics.map((e) => e.id) }, deletedAt: null },
+    select: { epicId: true, type: true, status: true, storyPoints: true },
+  });
+  return epics.map((e) => ({
+    ...toTicketDTO(e, project.key),
+    progress: computeProgress(children.filter((c) => c.epicId === e.id)),
   }));
 }

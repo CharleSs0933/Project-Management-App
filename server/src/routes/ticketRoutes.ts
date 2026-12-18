@@ -5,10 +5,16 @@ import {
   deleteTicket,
   getTicketDetail,
   listActivities,
+  listTickets,
+  parseTicketFilter,
   updateTicket,
 } from "../services/ticketService";
 
 const router = Router();
+
+router.get("/", asyncHandler(async (req, res) => {
+  res.json(await listTickets(parseTicketFilter(req.query as Record<string, unknown>)));
+}));
 
 router.post("/", asyncHandler(async (req, res) => {
   res.status(201).json(await createTicket(req.body ?? {}, req.user!));
