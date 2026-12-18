@@ -4,6 +4,9 @@ import type { Project, Role, User } from "@prisma/client";
 import { prisma } from "../src/lib/prisma";
 import { truncateAll } from "../src/lib/db";
 import { hashPassword } from "../src/services/authService";
+import { createTicket, updateTicket } from "../src/services/ticketService";
+import { toPublicUser } from "../src/dto/user";
+import type { TicketDTO } from "../src/dto/ticket";
 
 export const SEED_PASSWORD = "password123";
 
@@ -35,11 +38,125 @@ export async function seedProject(): Promise<Project> {
   });
 }
 
+type SeedTicket = {
+  type: string;
+  title: string;
+  epic?: number;
+  priority?: string;
+  points?: number;
+  assignee?: number;
+  status?: string;
+  severity?: string;
+  steps?: string;
+  env?: string;
+  description?: string;
+};
+
+/** epic = chỉ số trong EPICS; assignee = chỉ số user (0–9). */
+const EPICS = ["Đăng ký & đăng nhập", "Giỏ hàng", "Thanh toán"];
+
+export const TICKETS: SeedTicket[] = [
+  {
+    type: "STORY", title: "Đăng ký bằng email", epic: 0, priority: "HIGH", points: 5, assignee: 5, status: "DONE",
+    description: "Là khách hàng, tôi muốn **đăng ký bằng email** để mua hàng.\n\n- Email hợp lệ\n- Mật khẩu tối thiểu 8 ký tự",
+  },
+  { type: "STORY", title: "Đăng nhập bằng Google", epic: 0, priority: "MEDIUM", points: 3, assignee: 6, status: "IN_PROGRESS" },
+  { type: "TASK", title: "Trang quên mật khẩu", epic: 0, priority: "LOW", points: 2, assignee: 7 },
+  {
+    type: "BUG", title: "Không gửi email xác nhận khi đăng ký", epic: 0, priority: "URGENT", points: 2, assignee: 5,
+    status: "IN_REVIEW", severity: "CRITICAL", steps: "1. Đăng ký tài khoản mới\n2. Kiểm tra hộp thư", env: "Production",
+  },
+  { type: "STORY", title: "Thêm sản phẩm vào giỏ", epic: 1, priority: "HIGH", points: 5, assignee: 8, status: "DONE" },
+  { type: "STORY", title: "Sửa số lượng trong giỏ", epic: 1, priority: "HIGH", points: 3, assignee: 8, status: "IN_PROGRESS" },
+  { type: "TASK", title: "Lưu giỏ hàng khi đăng xuất", epic: 1, priority: "MEDIUM", points: 3, assignee: 9 },
+  {
+    type: "BUG", title: "Tổng tiền sai khi áp mã giảm 0%", epic: 1, priority: "HIGH", points: 1, assignee: 9,
+    severity: "MAJOR", steps: "1. Thêm 2 sản phẩm\n2. Nhập mã GIAM0", env: "Staging, Chrome 120",
+  },
+  { type: "STORY", title: "Hiển thị gợi ý sản phẩm trong giỏ", epic: 1, priority: "LOW", points: 8 },
+  { type: "STORY", title: "Thanh toán qua thẻ", epic: 2, priority: "URGENT", points: 8, assignee: 6, status: "IN_REVIEW" },
+  { type: "STORY", title: "Thanh toán qua ví điện tử", epic: 2, priority: "HIGH", points: 5, assignee: 7 },
+  { type: "TASK", title: "Tích hợp sandbox cổng thanh toán", epic: 2, priority: "HIGH", points: 3, assignee: 7, status: "DONE" },
+  {
+    type: "BUG", title: "Nút Thanh toán bị ẩn trên iPhone SE", epic: 2, priority: "MEDIUM", points: 1, assignee: 8,
+    severity: "MINOR", steps: "Mở trang giỏ trên iPhone SE", env: "iOS 17 Safari",
+  },
+  { type: "STORY", title: "Email hóa đơn sau thanh toán", epic: 2, priority: "MEDIUM", points: 3 },
+  { type: "TASK", title: "Ghi log giao dịch thất bại", epic: 2, priority: "LOW", points: 2 },
+  { type: "TASK", title: "Thiết lập CI chạy test", priority: "HIGH", points: 3, assignee: 5, status: "DONE" },
+  { type: "TASK", title: "Cấu hình môi trường staging", priority: "MEDIUM", points: 2, assignee: 6 },
+  { type: "BUG", title: "Ảnh sản phẩm tải chậm", priority: "LOW", points: 2, severity: "TRIVIAL", env: "Production" },
+  { type: "STORY", title: "Trang lịch sử đơn hàng", priority: "MEDIUM", points: 5, assignee: 9 },
+  { type: "TASK", title: "Viết tài liệu API", priority: "LOW", points: 1, assignee: 2 },
+  { type: "STORY", title: "Tìm kiếm sản phẩm", priority: "HIGH", points: 8, assignee: 3 },
+  {
+    type: "BUG", title: "Sai múi giờ ở ngày đặt hàng", priority: "MEDIUM", points: 1, assignee: 5, status: "IN_PROGRESS",
+    severity: "MAJOR", steps: "Đặt hàng lúc 23h", env: "Production",
+  },
+  { type: "TASK", title: "Nâng cấp thư viện bảo mật", priority: "URGENT", points: 2, assignee: 6 },
+  { type: "STORY", title: "Đánh giá sản phẩm", priority: "LOW", points: 5 },
+];
+
+/** parent = chỉ số trong TICKETS. */
+const SUBTASKS: { parent: number; title: string; assignee?: number; status?: string }[] = [
+  { parent: 1, title: "Nút đăng nhập Google trên UI", assignee: 6, status: "DONE" },
+  { parent: 1, title: "Xử lý callback OAuth", assignee: 6, status: "IN_PROGRESS" },
+  { parent: 5, title: "API cập nhật số lượng", assignee: 8, status: "DONE" },
+  { parent: 5, title: "Ô nhập số lượng", assignee: 8 },
+  { parent: 9, title: "Form nhập thẻ", assignee: 6, status: "DONE" },
+  { parent: 9, title: "Xác thực 3-D Secure", assignee: 7, status: "IN_REVIEW" },
+];
+
+export type SeededTickets = { epics: TicketDTO[]; tickets: TicketDTO[]; subtasks: TicketDTO[] };
+
+export async function seedTickets(users: User[]): Promise<SeededTickets> {
+  const actor = (i: number) => toPublicUser(users[i % users.length]);
+  const epics: TicketDTO[] = [];
+  for (const [i, title] of EPICS.entries()) {
+    epics.push(await createTicket({ type: "EPIC", title, priority: "HIGH" }, actor(i % 2)));
+  }
+  const tickets: TicketDTO[] = [];
+  for (const [i, t] of TICKETS.entries()) {
+    const created = await createTicket(
+      {
+        type: t.type,
+        title: t.title,
+        description: t.description,
+        priority: t.priority,
+        storyPoints: t.points,
+        epicId: t.epic === undefined ? undefined : epics[t.epic].id,
+        assigneeId: t.assignee === undefined ? undefined : users[t.assignee].id,
+        severity: t.severity,
+        stepsToReproduce: t.steps,
+        environment: t.env,
+      },
+      actor(i % 5),
+    );
+    tickets.push(t.status ? await updateTicket(created.key, { status: t.status }, actor(t.assignee ?? 0)) : created);
+  }
+  const subtasks: TicketDTO[] = [];
+  for (const s of SUBTASKS) {
+    const created = await createTicket(
+      {
+        type: "SUBTASK",
+        title: s.title,
+        parentId: tickets[s.parent].id,
+        assigneeId: s.assignee === undefined ? undefined : users[s.assignee].id,
+      },
+      actor(2),
+    );
+    subtasks.push(s.status ? await updateTicket(created.key, { status: s.status }, actor(s.assignee ?? 0)) : created);
+  }
+  return { epics, tickets, subtasks };
+}
+
 async function main() {
   await truncateAll();
   const users = await seedUsers();
   const project = await seedProject();
-  console.log(`Seed: ${users.length} users, project ${project.key}`);
+  const seeded = await seedTickets(users);
+  const count = seeded.epics.length + seeded.tickets.length + seeded.subtasks.length;
+  console.log(`Seed: ${users.length} users, project ${project.key}, ${count} tickets`);
 }
 
 main()
