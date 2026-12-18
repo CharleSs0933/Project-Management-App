@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { asyncHandler } from "../lib/errors";
+import { addComment, listComments } from "../services/commentService";
 import {
   createTicket,
   deleteTicket,
@@ -36,6 +37,14 @@ router.delete("/:key", asyncHandler(async (req, res) => {
 
 router.post("/:key/move", asyncHandler(async (req, res) => {
   res.json(await moveTicket(req.params.key, req.body ?? {}, req.user!));
+}));
+
+router.get("/:key/comments", asyncHandler(async (req, res) => {
+  res.json(await listComments(req.params.key));
+}));
+
+router.post("/:key/comments", asyncHandler(async (req, res) => {
+  res.status(201).json(await addComment(req.params.key, req.body?.body, req.user!));
 }));
 
 router.get("/:key/activities", asyncHandler(async (req, res) => {
