@@ -36,6 +36,7 @@ model Project {
   description      String?
   nextTicketNumber Int      @default(1)
   tickets          Ticket[]
+  sprints          Sprint[]
 }
 
 enum TicketType {
@@ -93,6 +94,8 @@ model Ticket {
   parentId         Int?
   parent           Ticket?      @relation("Subtasks", fields: [parentId], references: [id])
   subtasks         Ticket[]     @relation("Subtasks")
+  sprintId         Int?
+  sprint           Sprint?      @relation(fields: [sprintId], references: [id])
   backlogRank      String
   severity         Severity?
   stepsToReproduce String?
@@ -125,4 +128,24 @@ model Activity {
   createdAt DateTime     @default(now())
 
   @@index([ticketId, createdAt])
+}
+
+enum SprintState {
+  PLANNED
+  ACTIVE
+  COMPLETED
+}
+
+model Sprint {
+  id          Int         @id @default(autoincrement())
+  projectId   Int
+  project     Project     @relation(fields: [projectId], references: [id])
+  name        String
+  goal        String?
+  startDate   DateTime
+  endDate     DateTime
+  state       SprintState @default(PLANNED)
+  startedAt   DateTime?
+  completedAt DateTime?
+  tickets     Ticket[]
 }

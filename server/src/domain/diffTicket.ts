@@ -24,6 +24,7 @@ export function diffTicket(before: TicketWithRefs, after: TicketWithRefs, projec
   push("assignee", before.assignee?.displayName ?? null, after.assignee?.displayName ?? null);
   push("epic", key(before.epic), key(after.epic));
   push("parent", key(before.parent), key(after.parent));
+  push("sprint", before.sprint?.name ?? "Backlog", after.sprint?.name ?? "Backlog");
   push(
     "storyPoints",
     before.storyPoints === null ? null : String(before.storyPoints),

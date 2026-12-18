@@ -7,6 +7,7 @@ export const ticketInclude = {
   assignee: true,
   epic: { select: { number: true } },
   parent: { select: { number: true } },
+  sprint: { select: { name: true } },
   _count: { select: { subtasks: { where: { deletedAt: null } } } },
 } satisfies Prisma.TicketInclude;
 
@@ -27,6 +28,7 @@ export type TicketDTO = {
   parentId: number | null;
   parentKey: string | null;
   sprintId: number | null;
+  sprintName: string | null;
   backlogRank: string;
   severity: TicketWithRefs["severity"];
   stepsToReproduce: string | null;
@@ -56,7 +58,8 @@ export function toTicketDTO(t: TicketWithRefs, projectKey: string): TicketDTO {
     epicKey: t.epic ? formatTicketKey(projectKey, t.epic.number) : null,
     parentId: t.parentId,
     parentKey: t.parent ? formatTicketKey(projectKey, t.parent.number) : null,
-    sprintId: null,
+    sprintId: t.sprintId,
+    sprintName: t.sprint?.name ?? null,
     backlogRank: t.backlogRank,
     severity: t.severity,
     stepsToReproduce: t.stepsToReproduce,
