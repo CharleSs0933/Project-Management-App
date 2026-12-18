@@ -1,0 +1,141 @@
+"use client";
+
+import { Suspense, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { DataGrid, GridColDef } from "@mui/x-data-grid";
+import { format } from "date-fns";
+import Header from "@/components/Header";
+import UserAvatar from "@/components/UserAvatar";
+import TicketFormModal from "@/components/TicketFormModal";
+import { PriorityBadge, StatusBadge, TypeBadge } from "@/components/TicketBadges";
+import { useAppSelector } from "@/app/redux";
+import { dataGridClassNames, dataGridSxStyles } from "@/lib/utils";
+import { btnPrimary } from "@/lib/ui";
+import { filterToQuery, Ticket, TicketFilter, useGetTicketsQuery } from "@/state/ticketsApi";
+import TicketFilters from "./TicketFilters";
+
+function parseFilter(sp: URLSearchParams): TicketFilter {
+  const arr = (k: string) => (sp.get(k) ? (sp.get(k)!.split(",") as never) : undefined);
+  const num = (k: string) => (sp.get(k) ? Number(sp.get(k)) : undefined);
+  const assignee = sp.get("assigneeId");
+  const sprint = sp.get("sprint");
+  return {
+    type: arr("type"),
+    status: arr("status"),
+    priority: arr("priority"),
+    assigneeId: assignee === "none" ? "none" : assignee ? Number(assignee) : undefined,
+    epicId: num("epicId"),
+    sprint: sprint === "backlog" ? "backlog" : sprint ? Number(sprint) : undefined,
+    q: sp.get("q") ?? undefined,
+  };
+}
+
+export const ticketColumns: GridColDef<Ticket>[] = [
+  {
+    field: "key",
+    headerName: "Mã",
+    width: 100,
+    renderCell: (p) => (
+      <Link href={`/tickets/${p.row.key}`} className="font-medium text-blue-primary hover:underline">
+        {p.row.key}
+      </Link>
+    ),
+  },
+  { field: "type", headerName: "Loại", width: 100, renderCell: (p) => <TypeBadge type={p.row.type} /> },
+  {
+    field: "title",
+    headerName: "Tiêu đề",
+    flex: 1,
+    minWidth: 220,
+    renderCell: (p) => (
+      <Link href={`/tickets/${p.row.key}`} className="hover:underline">
+        {p.row.title}
+      </Link>
+    ),
+  },
+  { field: "status", headerName: "Trạng thái", width: 120, renderCell: (p) => <StatusBadge status={p.row.status} /> },
+  { field: "priority", headerName: "Độ ưu tiên", width: 110, renderCell: (p) => <PriorityBadge priority={p.row.priority} /> },
+  {
+    field: "assignee",
+    headerName: "Người được giao",
+    width: 170,
+    sortable: false,
+    renderCell: (p) =>
+      p.row.assignee ? (
+        <div className="flex h-full items-center gap-2">
+          <UserAvatar user={p.row.assignee} size={24} />
+          <span>{p.row.assignee.displayName}</span>
+        </div>
+      ) : (
+        <span className="text-gray-500">Chưa giao</span>
+      ),
+  },
+  { field: "epicKey", headerName: "Epic", width: 90 },
+  { field: "storyPoints", headerName: "Point", width: 70 },
+  {
+    field: "updatedAt",
+    headerName: "Cập nhật",
+    width: 130,
+    valueFormatter: (v: string) => format(new Date(v), "HH:mm dd/MM"),
+  },
+];
+
+function TicketsInner({ extraColumns, sprintOptions }: { extraColumns?: GridColDef<Ticket>[]; sprintOptions?: { value: string; label: string }[] }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const sp = useSearchParams();
+  const isDarkMode = useAppSelector((s) => s.global.isDarkMode);
+  const [filter, setFilter] = useState<TicketFilter>(() => parseFilter(new URLSearchParams(sp.toString())));
+  const [debounced, setDebounced] = useState(filter);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebounced(filter), 250);
+    return () => clearTimeout(t);
+  }, [filter]);
+
+  useEffect(() => {
+    const qs = filterToQuery(debounced);
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }, [debounced, pathname, router]);
+
+  const { data, isFetching } = useGetTicketsQuery(debounced);
+  const columns = useMemo(() => [...ticketColumns, ...(extraColumns ?? [])], [extraColumns]);
+
+  return (
+    <div className="flex w-full flex-col gap-4 p-8">
+      <Header
+        name="Tickets"
+        buttonComponent={
+          <button className={btnPrimary} onClick={() => setIsModalOpen(true)}>
+            Tạo ticket
+          </button>
+        }
+      />
+      <TicketFilters value={filter} onChange={setFilter} sprintOptions={sprintOptions} />
+      <div style={{ height: 640, width: "100%" }}>
+        <DataGrid
+          rows={data ?? []}
+          columns={columns}
+          loading={isFetching}
+          getRowId={(r) => r.id}
+          className={dataGridClassNames}
+          sx={dataGridSxStyles(isDarkMode)}
+          initialState={{ pagination: { paginationModel: { pageSize: 25 } } }}
+          pageSizeOptions={[25, 50, 100]}
+        />
+      </div>
+      <TicketFormModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+    </div>
+  );
+}
+
+export function TicketsPageBody(props: { extraColumns?: GridColDef<Ticket>[]; sprintOptions?: { value: string; label: string }[] }) {
+  return (
+    <Suspense>
+      <TicketsInner {...props} />
+    </Suspense>
+  );
+}
+

@@ -1,5 +1,5 @@
-import ComingSoon from "@/components/ComingSoon";
+import { TicketsPageBody } from "./TicketsView";
 
-export default function Page() {
-  return <ComingSoon title="Tickets" />;
+export default function TicketsPage() {
+  return <TicketsPageBody />;
 }
