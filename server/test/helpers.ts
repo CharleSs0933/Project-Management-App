@@ -38,3 +38,18 @@ export async function loginAs(user: { username: string }, password = "password12
   if (res.status !== 200) throw new Error(`login failed: ${res.status} ${JSON.stringify(res.body)}`);
   return agent;
 }
+
+/** Tạo dự án PRJ + một user đã đăng nhập. */
+export async function setupProject(role: Role = "PO") {
+  const project = await createProject();
+  const me = await createUser({ role, displayName: "Tôi" });
+  const agent = await loginAs(me);
+  return { project, me, agent };
+}
+
+/** Tạo ticket qua API, ném lỗi nếu không 201. */
+export async function createTicket(agent: request.Agent, body: Record<string, unknown>) {
+  const res = await agent.post("/tickets").send(body);
+  if (res.status !== 201) throw new Error(`create ticket failed: ${res.status} ${JSON.stringify(res.body)}`);
+  return res.body;
+}
