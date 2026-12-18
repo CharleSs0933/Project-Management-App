@@ -1,11 +1,13 @@
-import { Prisma, Sprint, SprintState } from "@prisma/client";
+import { Prisma, Sprint, SprintState, TicketStatus } from "@prisma/client";
+import { computeProgress, Progress } from "../domain/progress";
+import { PublicUser, toUserRef, UserRef } from "../dto/user";
 import { prisma } from "../lib/prisma";
 import { AppError } from "../lib/errors";
 import { bad, enumValue, idParam, optString, reqString } from "../lib/validate";
 import { compareRank } from "../domain/rank";
 import { ticketInclude, TicketDTO, toTicketDTO } from "../dto/ticket";
 import { SprintDTO, toSprintDTO } from "../dto/sprint";
-import type { PublicUser } from "../dto/user";
+
 import { getProject } from "./projectService";
 import { recordActivity } from "./activityService";
 import { nextRank, parseDate, syncSubtaskSprint } from "./ticketService";
@@ -175,4 +177,39 @@ export async function getActiveSprint(): Promise<(SprintDTO & { tickets: TicketD
     .map((t) => toTicketDTO(t, project.key))
     .sort((a, b) => compareRank(a.backlogRank, b.backlogRank));
   return { ...toSprintDTO(s), tickets };
+}
+
+export type SprintProgressDTO = {
+  sprint: SprintDTO;
+  daysLeft: number;
+  progress: Progress;
+  byStatus: Record<TicketStatus, number>;
+  byAssignee: { user: UserRef | null; done: number; total: number }[];
+};
+
+export async function getActiveProgress(): Promise<SprintProgressDTO | null> {
+  const project = await getProject();
+  const s = await prisma.sprint.findFirst({ where: { projectId: project.id, state: "ACTIVE" } });
+  if (!s) return null;
+  const tickets = await prisma.ticket.findMany({
+    where: { sprintId: s.id, deletedAt: null, type: { in: ["STORY", "TASK", "BUG"] } },
+    include: { assignee: true },
+  });
+  const byStatus: Record<TicketStatus, number> = { TODO: 0, IN_PROGRESS: 0, IN_REVIEW: 0, DONE: 0 };
+  const people = new Map<number | null, { user: UserRef | null; done: number; total: number }>();
+  for (const t of tickets) {
+    byStatus[t.status]++;
+    const k = t.assigneeId;
+    const row = people.get(k) ?? { user: t.assignee ? toUserRef(t.assignee) : null, done: 0, total: 0 };
+    row.total++;
+    if (t.status === "DONE") row.done++;
+    people.set(k, row);
+  }
+  return {
+    sprint: toSprintDTO(s),
+    daysLeft: Math.max(0, Math.ceil((s.endDate.getTime() - Date.now()) / 86_400_000)),
+    progress: computeProgress(tickets),
+    byStatus,
+    byAssignee: [...people.values()].sort((a, b) => b.total - a.total),
+  };
 }

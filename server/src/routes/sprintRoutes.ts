@@ -4,6 +4,7 @@ import {
   completeSprint,
   createSprint,
   deleteSprint,
+  getActiveProgress,
   getActiveSprint,
   listSprints,
   startSprint,
@@ -14,6 +15,10 @@ const router = Router();
 
 router.get("/", asyncHandler(async (req, res) => {
   res.json(await listSprints(req.query.state));
+}));
+
+router.get("/active/progress", asyncHandler(async (_req, res) => {
+  res.json(await getActiveProgress());
 }));
 
 router.get("/active", asyncHandler(async (_req, res) => {

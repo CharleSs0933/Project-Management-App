@@ -11,6 +11,7 @@ import ticketRoutes from "./routes/ticketRoutes";
 import epicRoutes from "./routes/epicRoutes";
 import backlogRoutes from "./routes/backlogRoutes";
 import sprintRoutes from "./routes/sprintRoutes";
+import meRoutes from "./routes/meRoutes";
 
 export function createApp(): express.Express {
   const app = express();
@@ -39,6 +40,7 @@ export function createApp(): express.Express {
   app.use("/epics", epicRoutes);
   app.use("/backlog", backlogRoutes);
   app.use("/sprints", sprintRoutes);
+  app.use("/me", meRoutes);
 
   app.use(errorHandler);
   return app;

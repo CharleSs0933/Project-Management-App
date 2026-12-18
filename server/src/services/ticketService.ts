@@ -519,3 +519,20 @@ export async function moveTicket(key: string, body: Record<string, unknown>, act
   });
   return getTicketDTO(id);
 }
+
+/** Ticket được giao cho tôi, chưa Done, không phải epic; theo trạng thái rồi độ ưu tiên. */
+export async function listMyTickets(userId: number): Promise<TicketDTO[]> {
+  const project = await getProject();
+  const rows = await prisma.ticket.findMany({
+    where: { projectId: project.id, assigneeId: userId, deletedAt: null, status: { not: "DONE" }, type: { not: "EPIC" } },
+    include: ticketInclude,
+  });
+  return rows
+    .map((t) => toTicketDTO(t, project.key))
+    .sort(
+      (a, b) =>
+        STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status) ||
+        PRIORITY_ORDER.indexOf(a.priority) - PRIORITY_ORDER.indexOf(b.priority) ||
+        a.number - b.number,
+    );
+}
