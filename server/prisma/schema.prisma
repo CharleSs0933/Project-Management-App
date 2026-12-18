@@ -30,16 +30,18 @@ model User {
   comments        Comment[]
   notifications   Notification[] @relation("NotifUser")
   actedNotifs     Notification[] @relation("NotifActor")
+  wbsNodes        WbsNode[]
 }
 
 model Project {
-  id               Int      @id @default(autoincrement())
-  key              String   @unique
+  id               Int       @id @default(autoincrement())
+  key              String    @unique
   name             String
   description      String?
-  nextTicketNumber Int      @default(1)
+  nextTicketNumber Int       @default(1)
   tickets          Ticket[]
   sprints          Sprint[]
+  wbsNodes         WbsNode[]
 }
 
 enum TicketType {
@@ -116,6 +118,7 @@ model Ticket {
   activities       Activity[]
   comments         Comment[]
   notifications    Notification[]
+  wbsLinks         WbsLink[]
 
   @@unique([projectId, number])
 }
@@ -190,4 +193,31 @@ model Notification {
   createdAt DateTime         @default(now())
 
   @@index([userId, readAt])
+}
+
+model WbsNode {
+  id          Int       @id @default(autoincrement())
+  projectId   Int
+  project     Project   @relation(fields: [projectId], references: [id])
+  parentId    Int?
+  parent      WbsNode?  @relation("WbsTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children    WbsNode[] @relation("WbsTree")
+  position    Int
+  name        String
+  description String?
+  ownerId     Int?
+  owner       User?     @relation(fields: [ownerId], references: [id])
+  estimate    Decimal?  @db.Decimal(8, 2)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  links       WbsLink[]
+}
+
+model WbsLink {
+  wbsNodeId Int
+  node      WbsNode @relation(fields: [wbsNodeId], references: [id], onDelete: Cascade)
+  ticketId  Int
+  ticket    Ticket  @relation(fields: [ticketId], references: [id])
+
+  @@id([wbsNodeId, ticketId])
 }
