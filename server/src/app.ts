@@ -13,6 +13,7 @@ import backlogRoutes from "./routes/backlogRoutes";
 import sprintRoutes from "./routes/sprintRoutes";
 import meRoutes from "./routes/meRoutes";
 import commentRoutes from "./routes/commentRoutes";
+import notificationRoutes from "./routes/notificationRoutes";
 
 export function createApp(): express.Express {
   const app = express();
@@ -43,6 +44,7 @@ export function createApp(): express.Express {
   app.use("/sprints", sprintRoutes);
   app.use("/me", meRoutes);
   app.use("/comments", commentRoutes);
+  app.use("/notifications", notificationRoutes);
 
   app.use(errorHandler);
   return app;

@@ -8,6 +8,7 @@ import { ticketInclude, TicketDTO, toTicketDTO } from "../dto/ticket";
 import type { PublicUser } from "../dto/user";
 import { getProject } from "./projectService";
 import { recordActivity } from "./activityService";
+import { notify } from "./notificationService";
 import { AppError } from "../lib/errors";
 import { parseTicketKey } from "../domain/ticketKey";
 import { STATUS_ORDER } from "../domain/labels";
@@ -152,6 +153,9 @@ export async function createTicket(body: Record<string, unknown>, actor: PublicU
       },
     });
     await recordActivity(tx, { ticketId: ticket.id, actorId: actor.id, kind: "CREATED" });
+    if (ticket.assigneeId) {
+      await notify(tx, { userIds: [ticket.assigneeId], kind: "ASSIGNED", actorId: actor.id, ticketId: ticket.id });
+    }
     return ticket.id;
   });
 
@@ -266,6 +270,9 @@ export async function updateTicket(key: string, body: Record<string, unknown>, a
     const after = await tx.ticket.findUniqueOrThrow({ where: { id: before.id }, include: ticketInclude });
     for (const c of diffTicket(before, after, project.key)) {
       await recordActivity(tx, { ticketId: before.id, actorId: actor.id, kind: "FIELD_CHANGED", ...c });
+    }
+    if (after.assigneeId && after.assigneeId !== before.assigneeId) {
+      await notify(tx, { userIds: [after.assigneeId], kind: "ASSIGNED", actorId: actor.id, ticketId: before.id });
     }
     if (after.sprintId !== before.sprintId && after.type !== "EPIC") {
       const names = { from: before.sprint?.name ?? "Backlog", to: after.sprint?.name ?? "Backlog" };
