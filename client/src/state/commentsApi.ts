@@ -1,4 +1,5 @@
 import { api, UserRef } from "./api";
+import type { Attachment } from "./attachmentsApi";
 
 export interface Comment {
   id: number;
@@ -7,6 +8,7 @@ export interface Comment {
   createdAt: string;
   updatedAt: string;
   editedAt: string | null;
+  attachments: Attachment[];
 }
 
 export interface Notification {

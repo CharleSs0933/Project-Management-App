@@ -22,6 +22,7 @@ import {
 } from "@/state/ticketsApi";
 import TicketFields, { ExtraField } from "./TicketFields";
 import ActivityList from "./ActivityList";
+import TicketAttachments from "./TicketAttachments";
 
 /** Ô văn bản nhiều dòng: xem (Markdown hoặc văn bản thường), bấm Sửa để chỉnh. */
 function EditableBlock({
@@ -189,6 +190,9 @@ const TicketDetailView = ({ ticketKey, slots }: { ticketKey: string; slots?: Det
           {msg && <p className="mt-2 text-sm text-red-600">{msg}</p>}
           <div className="mt-4">
             <EditableBlock label="Mô tả" value={ticket.description} markdown onSave={(v) => save({ description: v })} />
+          </div>
+          <div className="mt-4">
+            <TicketAttachments ticketKey={ticket.key} items={ticket.attachments} />
           </div>
         </div>
 

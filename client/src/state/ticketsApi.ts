@@ -1,4 +1,5 @@
 import { api, UserRef } from "./api";
+import type { Attachment } from "./attachmentsApi";
 
 export type TicketType = "EPIC" | "STORY" | "TASK" | "BUG" | "SUBTASK";
 export type TicketStatus = "TODO" | "IN_PROGRESS" | "IN_REVIEW" | "DONE";
@@ -37,11 +38,12 @@ export interface Ticket {
 
 export interface TicketDetail extends Ticket {
   subtasks: Ticket[];
+  attachments: Attachment[];
 }
 
 export interface Activity {
   id: number;
-  kind: "CREATED" | "FIELD_CHANGED" | "COMMENT_ADDED" | "COMMENT_EDITED" | "COMMENT_DELETED" | "DELETED";
+  kind: "CREATED" | "FIELD_CHANGED" | "COMMENT_ADDED" | "COMMENT_EDITED" | "COMMENT_DELETED" | "DELETED" | "ATTACHMENT_ADDED" | "ATTACHMENT_DELETED";
   field: string | null;
   oldValue: string | null;
   newValue: string | null;
