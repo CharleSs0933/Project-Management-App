@@ -19,6 +19,8 @@ body .bn-root[data-color-scheme] {
   --bn-colors-border: rgb(var(--line));
   --bn-colors-shadow: rgb(15 23 42 / 0.12);
   --bn-colors-side-menu: rgb(var(--muted));
+  /* Menu nổi phải nằm trên hộp thoại (Modal dùng z-50). */
+  --bn-ui-base-z-index: 60;
 }
 
 .block-editor .bn-editor {

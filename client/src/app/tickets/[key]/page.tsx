@@ -19,7 +19,7 @@ function RelatedWbs({ ticketKey }: { ticketKey: string }) {
         <ul className="space-y-1 text-sm">
           {data.map((n) => (
             <li key={n.id}>
-              <Link href={`/wbs?node=${n.id}`} className="text-link hover:underline">
+              <Link href={`/wbs/${n.id}`} className="text-link hover:underline">
                 <span className="mr-2 font-mono text-muted">{n.code}</span>
                 {n.name}
               </Link>

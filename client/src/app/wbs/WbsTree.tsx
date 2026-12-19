@@ -1,9 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { useDrag, useDrop } from "react-dnd";
-import { ChevronDown, ChevronRight, Plus } from "lucide-react";
+import { ChevronDown, ChevronRight, GripVertical, Pencil, Plus } from "lucide-react";
+import UserAvatar from "@/components/UserAvatar";
 import type { WbsNode } from "@/state/wbsApi";
+import { contains, findNode } from "./wbsUtils";
 
 export const DND_WBS = "wbs-node";
 type DragNode = { id: number };
@@ -20,25 +23,15 @@ export function computeMove(tree: WbsNode[], dragId: number, target: WbsNode, pl
   return { id: dragId, parentId: target.parentId, position: place === "before" ? idx : idx + 1 };
 }
 
-export function findNode(tree: WbsNode[], id: number): WbsNode | undefined {
-  for (const n of tree) {
-    if (n.id === id) return n;
-    const found = findNode(n.children, id);
-    if (found) return found;
-  }
-  return undefined;
-}
-
-const contains = (node: WbsNode, id: number): boolean =>
-  node.id === id || node.children.some((c) => contains(c, id));
-
 type RowProps = {
   node: WbsNode;
+  depth: number;
   tree: WbsNode[];
-  selectedId: number | null;
+  /** Node vừa tạo: tô nổi để người dùng thấy nó nằm đâu. */
+  highlightId: number | null;
   collapsed: Set<number>;
   onToggle: (id: number) => void;
-  onSelect: (id: number) => void;
+  onOpen: (id: number) => void;
   onAddChild: (parent: WbsNode) => void;
   onMove: (m: MoveRequest) => void;
 };
@@ -50,32 +43,48 @@ function placeFor(el: HTMLElement | null, y: number | undefined): DropPlace {
   return rel < 0.25 ? "before" : rel > 0.75 ? "after" : "inside";
 }
 
+/** Lưới cột dùng chung cho tiêu đề và từng dòng; màn hình nhỏ chỉ còn tên + thao tác. */
+const WBS_GRID = "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 md:grid-cols-[minmax(0,1fr)_170px_80px_120px_64px]";
+
+const rowAction =
+  "flex h-7 w-7 items-center justify-center rounded text-muted opacity-0 transition-opacity hover:bg-line hover:text-ink focus-visible:opacity-100 group-hover:opacity-100";
+
 function Row(props: RowProps) {
-  const { node, tree, selectedId, collapsed, onToggle, onSelect, onAddChild, onMove } = props;
+  const { node, depth, tree, highlightId, collapsed, onToggle, onOpen, onAddChild, onMove } = props;
   const ref = useRef<HTMLDivElement | null>(null);
   const [place, setPlace] = useState<DropPlace | null>(null);
-  const [{ isDragging }, drag] = useDrag(() => ({
-    type: DND_WBS,
-    item: { id: node.id } as DragNode,
-    collect: (m) => ({ isDragging: m.isDragging() }),
-  }), [node.id]);
-  const [{ isOver, canDrop }, drop] = useDrop(() => ({
-    accept: DND_WBS,
-    canDrop: (item: DragNode) => {
-      const dragged = findNode(tree, item.id);
-      return !!dragged && !contains(dragged, node.id);
-    },
-    hover: (_item, m) => setPlace(placeFor(ref.current, m.getClientOffset()?.y)),
-    drop: (item: DragNode, m) => {
-      if (m.didDrop()) return;
-      onMove(computeMove(tree, item.id, node, placeFor(ref.current, m.getClientOffset()?.y)));
-    },
-    collect: (m) => ({ isOver: m.isOver({ shallow: true }), canDrop: m.canDrop() }),
-  }), [node, tree, onMove]);
+  const [{ isDragging }, drag] = useDrag(
+    () => ({
+      type: DND_WBS,
+      item: { id: node.id } as DragNode,
+      collect: (m) => ({ isDragging: m.isDragging() }),
+    }),
+    [node.id],
+  );
+  const [{ isOver, canDrop }, drop] = useDrop(
+    () => ({
+      accept: DND_WBS,
+      canDrop: (item: DragNode) => {
+        const dragged = findNode(tree, item.id);
+        return !!dragged && !contains(dragged, node.id);
+      },
+      hover: (_item, m) => setPlace(placeFor(ref.current, m.getClientOffset()?.y)),
+      drop: (item: DragNode, m) => {
+        if (m.didDrop()) return;
+        onMove(computeMove(tree, item.id, node, placeFor(ref.current, m.getClientOffset()?.y)));
+      },
+      collect: (m) => ({ isOver: m.isOver({ shallow: true }), canDrop: m.canDrop() }),
+    }),
+    [node, tree, onMove],
+  );
 
   const isCollapsed = collapsed.has(node.id);
   const active = isOver && canDrop ? place : null;
   const { done, total } = node.progress;
+  const stop = (fn: () => void) => (e: React.MouseEvent) => {
+    e.stopPropagation();
+    fn();
+  };
 
   return (
     <li>
@@ -84,52 +93,85 @@ function Row(props: RowProps) {
           ref.current = el;
           drag(drop(el));
         }}
-        onClick={() => onSelect(node.id)}
-        className={`group flex min-h-[36px] cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors ${
-          selectedId === node.id ? "bg-primary-soft font-medium text-link" : "hover:bg-subtle"
+        onClick={() => onOpen(node.id)}
+        className={`group ${WBS_GRID} min-h-[44px] cursor-pointer rounded-md px-2 py-1.5 text-sm transition-colors hover:bg-subtle ${
+          highlightId === node.id ? "bg-primary-soft" : ""
         } ${isDragging ? "opacity-40" : ""} ${active === "before" ? "border-t-2 border-primary" : ""} ${
           active === "after" ? "border-b-2 border-primary" : ""
         } ${active === "inside" ? "ring-2 ring-primary" : ""}`}
       >
-        <button
-          type="button"
-          className={`flex h-5 w-5 items-center justify-center rounded text-muted hover:bg-line hover:text-ink ${node.children.length === 0 ? "invisible" : ""}`}
-          onClick={(e) => {
-            e.stopPropagation();
-            onToggle(node.id);
-          }}
-          aria-label={isCollapsed ? "Mở" : "Thu gọn"}
-        >
-          {isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-        </button>
-        <span className="w-14 shrink-0 font-mono text-xs text-muted tabular-nums">{node.code}</span>
-        <span className="min-w-0 flex-1 truncate">{node.name}</span>
-        {total > 0 && (
-          <span
-            className={`shrink-0 rounded-md px-1.5 py-0.5 text-xs font-medium tabular-nums ${
-              done === total ? "bg-success-soft text-success" : "bg-subtle text-ink-2"
+        <div className="flex min-w-0 items-center gap-1.5" style={{ paddingLeft: depth * 20 }}>
+          <GripVertical className="h-4 w-4 shrink-0 cursor-grab text-muted opacity-0 group-hover:opacity-100" aria-hidden />
+          <button
+            type="button"
+            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted hover:bg-line hover:text-ink ${
+              node.children.length === 0 ? "invisible" : ""
             }`}
+            onClick={stop(() => onToggle(node.id))}
+            aria-label={isCollapsed ? `Mở ${node.code}` : `Thu gọn ${node.code}`}
+            aria-expanded={!isCollapsed}
           >
-            {done}/{total} Done
-          </span>
-        )}
-        <button
-          type="button"
-          title="Thêm node con"
-          aria-label={`Thêm node con cho ${node.code}`}
-          className="invisible flex h-6 w-6 items-center justify-center rounded text-muted hover:bg-line hover:text-ink focus-visible:visible group-hover:visible"
-          onClick={(e) => {
-            e.stopPropagation();
-            onAddChild(node);
-          }}
-        >
-          <Plus className="h-4 w-4" />
-        </button>
+            {isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+          </button>
+          <span className="shrink-0 font-mono text-xs text-muted tabular-nums">{node.code}</span>
+          <Link
+            href={`/wbs/${node.id}`}
+            onClick={(e) => e.stopPropagation()}
+            className={`min-w-0 truncate text-ink hover:text-link hover:underline ${depth === 0 ? "font-semibold" : ""}`}
+          >
+            {node.name}
+          </Link>
+          {node.children.length > 0 && isCollapsed && (
+            <span className="shrink-0 rounded bg-subtle px-1.5 text-xs text-muted">+{node.children.length}</span>
+          )}
+        </div>
+
+        <div className="hidden min-w-0 items-center gap-2 md:flex">
+          {node.owner ? (
+            <>
+              <UserAvatar user={node.owner} size={22} />
+              <span className="truncate text-ink-2">{node.owner.displayName}</span>
+            </>
+          ) : (
+            <span className="text-muted">—</span>
+          )}
+        </div>
+        <span className="hidden text-right tabular-nums text-ink-2 md:block">
+          {node.estimate === null ? "—" : `${node.estimate}h`}
+        </span>
+        <span className="hidden md:block">
+          {total > 0 ? (
+            <span
+              className={`rounded-md px-1.5 py-0.5 text-xs font-medium tabular-nums ${
+                done === total ? "bg-success-soft text-success" : "bg-subtle text-ink-2"
+              }`}
+            >
+              {done}/{total} Done
+            </span>
+          ) : (
+            <span className="text-xs text-muted">Chưa có ticket</span>
+          )}
+        </span>
+
+        <div className="flex justify-end gap-0.5">
+          <button
+            type="button"
+            title="Thêm node con"
+            aria-label={`Thêm node con cho ${node.code}`}
+            className={rowAction}
+            onClick={stop(() => onAddChild(node))}
+          >
+            <Plus className="h-4 w-4" />
+          </button>
+          <button type="button" title="Sửa node" aria-label={`Sửa ${node.code}`} className={rowAction} onClick={stop(() => onOpen(node.id))}>
+            <Pencil className="h-4 w-4" />
+          </button>
+        </div>
       </div>
       {!isCollapsed && node.children.length > 0 && (
-        <ul className="ml-4 border-l border-line pl-2">
+        <ul>
           {node.children.map((c) => (
-            <Row key={c.id} {...props} node={c} />
+            <Row key={c.id} {...props} node={c} depth={depth + 1} />
           ))}
         </ul>
       )}
@@ -137,7 +179,7 @@ function Row(props: RowProps) {
   );
 }
 
-type Props = Omit<RowProps, "node" | "collapsed" | "onToggle">;
+type Props = Omit<RowProps, "node" | "depth" | "collapsed" | "onToggle">;
 
 const WbsTree = (props: Props) => {
   const [collapsed, setCollapsed] = useState<Set<number>>(new Set());
@@ -149,11 +191,20 @@ const WbsTree = (props: Props) => {
       return next;
     });
   return (
-    <ul>
-      {props.tree.map((n) => (
-        <Row key={n.id} {...props} node={n} collapsed={collapsed} onToggle={onToggle} />
-      ))}
-    </ul>
+    <div>
+      <div className={`${WBS_GRID} border-b border-line px-2 pb-2 text-xs font-semibold uppercase tracking-wider text-muted`}>
+        <span className="pl-12">Hạng mục</span>
+        <span className="hidden md:block">Phụ trách</span>
+        <span className="hidden text-right md:block">Ước lượng</span>
+        <span className="hidden md:block">Tiến độ</span>
+        <span className="sr-only">Thao tác</span>
+      </div>
+      <ul className="mt-1">
+        {props.tree.map((n) => (
+          <Row key={n.id} {...props} node={n} depth={0} collapsed={collapsed} onToggle={onToggle} />
+        ))}
+      </ul>
+    </div>
   );
 };
 

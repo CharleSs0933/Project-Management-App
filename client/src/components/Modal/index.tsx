@@ -14,7 +14,12 @@ const Modal = ({ children, isOpen, name, onClose }: Props) => {
   // Esc để đóng, khóa cuộn trang nền khi mở.
   useEffect(() => {
     if (!isOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      // Esc trong trình soạn thảo (vd. đóng slash menu của BlockNote) không được đóng luôn hộp thoại.
+      if ((e.target as HTMLElement | null)?.closest?.("[contenteditable=true], .bn-root")) return;
+      onClose();
+    };
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
