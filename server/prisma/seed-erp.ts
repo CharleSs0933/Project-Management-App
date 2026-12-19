@@ -8,6 +8,8 @@
  * - Story point = ngày công lý tưởng của người được giao. Năng lực mỗi người ~8 điểm / sprint 2 tuần.
  * - Ticket có tiền tố [KH] là việc của khách hàng: không tính điểm, giao cho PO theo dõi, tag "khach-hang".
  * - Ticket có tag "cong" là cổng kiểm soát (gate) G1…G6.
+ * - Người review: dev1 ↔ dev2 review chéo, việc của BA do PO review, việc của PO do BA review;
+ *   việc của khách hàng không cần review. Ghi đè từng ticket bằng trường `r`.
  */
 import dotenv from "dotenv";
 dotenv.config();
@@ -89,12 +91,16 @@ const EPICS: Record<string, { title: string; description: string }> = {
   SAU: { title: "Giai đoạn sau (ngoài phạm vi 6 tháng)", description: "Các hạng mục đã thống nhất để sau nghiệm thu: HRM, hóa đơn điện tử qua API, CRM-2, ngoại tệ…" },
 };
 
+/** Người review mặc định theo người làm (xem quy ước ở đầu file). */
+const REVIEWER_OF: Record<Who, Who> = { dev1: "dev2", dev2: "dev1", ba: "po", po: "ba" };
+
 type Prio = "URGENT" | "HIGH" | "MEDIUM" | "LOW";
 
 type PlanTicket = {
   s: number | null; // sprint
   e: keyof typeof EPICS;
   a?: Who; // mặc định po cho việc KH
+  r?: Who | null; // người review; mặc định theo reviewerOf(), null = không cần review
   t: string;
   p?: number;
   pr?: Prio;
@@ -437,6 +443,7 @@ async function main() {
   const byWbs = new Map<string, TicketDTO[]>();
   let ticketCount = 0;
   let subCount = 0;
+  let reviewedCount = 0;
   for (const t of T) {
     const owner: Who = t.a ?? "po";
     const sp = t.s === null ? null : sprintIds.get(t.s)!;
@@ -468,6 +475,12 @@ async function main() {
       await createTicket({ type: "SUBTASK", title, parentId: created.id, assigneeId: users.get(owner)!.id, dueDate: t.due ? day(t.due) : sp?.end }, po);
       subCount++;
     }
+    // Kế hoạch nhập một lần: gán thẳng người review, không tạo hàng trăm thông báo "nhờ review" cho việc còn ở tương lai.
+    const reviewer = t.r !== undefined ? t.r : t.kh ? null : REVIEWER_OF[owner];
+    if (reviewer) {
+      await prisma.ticket.update({ where: { id: created.id }, data: { reviewerId: users.get(reviewer)!.id } });
+      reviewedCount++;
+    }
     byWbs.set(t.w, [...(byWbs.get(t.w) ?? []), created]);
   }
 
@@ -496,7 +509,7 @@ async function main() {
   const total = T.reduce((a, t) => a + (t.p ?? 0), 0);
   console.log(
     `Seed ERP: ${users.size} users, project ${PROJECT.key}, ${SPRINTS.length} sprints, ${epicIds.size} epics, ` +
-      `${ticketCount} tickets (+${subCount} sub-task), ${wbsCount} WBS nodes, ${total} ngày công đã giao`,
+      `${ticketCount} tickets (+${subCount} sub-task, ${reviewedCount} có người review), ${wbsCount} WBS nodes, ${total} ngày công đã giao`,
   );
   console.log(load);
 }

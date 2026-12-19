@@ -49,6 +49,7 @@ type SeedTicket = {
   priority?: string;
   points?: number;
   assignee?: number;
+  reviewer?: number;
   status?: string;
   severity?: string;
   steps?: string;
@@ -56,21 +57,21 @@ type SeedTicket = {
   description?: string;
 };
 
-/** epic = chỉ số trong EPICS; assignee = chỉ số user (0–9). */
+/** epic = chỉ số trong EPICS; assignee, reviewer = chỉ số user (0–9). */
 const EPICS = ["Đăng ký & đăng nhập", "Giỏ hàng", "Thanh toán"];
 
 export const TICKETS: SeedTicket[] = [
   {
-    type: "STORY", title: "Đăng ký bằng email", epic: 0, priority: "HIGH", points: 5, assignee: 5, status: "DONE",
+    type: "STORY", title: "Đăng ký bằng email", epic: 0, priority: "HIGH", points: 5, assignee: 5, reviewer: 6, status: "DONE",
     description: "Là khách hàng, tôi muốn **đăng ký bằng email** để mua hàng.\n\n- Email hợp lệ\n- Mật khẩu tối thiểu 8 ký tự",
   },
-  { type: "STORY", title: "Đăng nhập bằng Google", epic: 0, priority: "MEDIUM", points: 3, assignee: 6, status: "IN_PROGRESS" },
+  { type: "STORY", title: "Đăng nhập bằng Google", epic: 0, priority: "MEDIUM", points: 3, assignee: 6, reviewer: 5, status: "IN_PROGRESS" },
   { type: "TASK", title: "Trang quên mật khẩu", epic: 0, priority: "LOW", points: 2, assignee: 7 },
   {
-    type: "BUG", title: "Không gửi email xác nhận khi đăng ký", epic: 0, priority: "URGENT", points: 2, assignee: 5,
+    type: "BUG", title: "Không gửi email xác nhận khi đăng ký", epic: 0, priority: "URGENT", points: 2, assignee: 5, reviewer: 8,
     status: "IN_REVIEW", severity: "CRITICAL", steps: "1. Đăng ký tài khoản mới\n2. Kiểm tra hộp thư", env: "Production",
   },
-  { type: "STORY", title: "Thêm sản phẩm vào giỏ", epic: 1, priority: "HIGH", points: 5, assignee: 8, status: "DONE" },
+  { type: "STORY", title: "Thêm sản phẩm vào giỏ", epic: 1, priority: "HIGH", points: 5, assignee: 8, reviewer: 9, status: "DONE" },
   { type: "STORY", title: "Sửa số lượng trong giỏ", epic: 1, priority: "HIGH", points: 3, assignee: 8, status: "IN_PROGRESS" },
   { type: "TASK", title: "Lưu giỏ hàng khi đăng xuất", epic: 1, priority: "MEDIUM", points: 3, assignee: 9 },
   {
@@ -78,23 +79,23 @@ export const TICKETS: SeedTicket[] = [
     severity: "MAJOR", steps: "1. Thêm 2 sản phẩm\n2. Nhập mã GIAM0", env: "Staging, Chrome 120",
   },
   { type: "STORY", title: "Hiển thị gợi ý sản phẩm trong giỏ", epic: 1, priority: "LOW", points: 8 },
-  { type: "STORY", title: "Thanh toán qua thẻ", epic: 2, priority: "URGENT", points: 8, assignee: 6, status: "IN_REVIEW" },
+  { type: "STORY", title: "Thanh toán qua thẻ", epic: 2, priority: "URGENT", points: 8, assignee: 6, reviewer: 7, status: "IN_REVIEW" },
   { type: "STORY", title: "Thanh toán qua ví điện tử", epic: 2, priority: "HIGH", points: 5, assignee: 7 },
-  { type: "TASK", title: "Tích hợp sandbox cổng thanh toán", epic: 2, priority: "HIGH", points: 3, assignee: 7, status: "DONE" },
+  { type: "TASK", title: "Tích hợp sandbox cổng thanh toán", epic: 2, priority: "HIGH", points: 3, assignee: 7, reviewer: 6, status: "DONE" },
   {
     type: "BUG", title: "Nút Thanh toán bị ẩn trên iPhone SE", epic: 2, priority: "MEDIUM", points: 1, assignee: 8,
     severity: "MINOR", steps: "Mở trang giỏ trên iPhone SE", env: "iOS 17 Safari",
   },
   { type: "STORY", title: "Email hóa đơn sau thanh toán", epic: 2, priority: "MEDIUM", points: 3 },
   { type: "TASK", title: "Ghi log giao dịch thất bại", epic: 2, priority: "LOW", points: 2 },
-  { type: "TASK", title: "Thiết lập CI chạy test", priority: "HIGH", points: 3, assignee: 5, status: "DONE" },
+  { type: "TASK", title: "Thiết lập CI chạy test", priority: "HIGH", points: 3, assignee: 5, reviewer: 6, status: "DONE" },
   { type: "TASK", title: "Cấu hình môi trường staging", priority: "MEDIUM", points: 2, assignee: 6 },
   { type: "BUG", title: "Ảnh sản phẩm tải chậm", priority: "LOW", points: 2, severity: "TRIVIAL", env: "Production" },
   { type: "STORY", title: "Trang lịch sử đơn hàng", priority: "MEDIUM", points: 5, assignee: 9 },
   { type: "TASK", title: "Viết tài liệu API", priority: "LOW", points: 1, assignee: 2 },
-  { type: "STORY", title: "Tìm kiếm sản phẩm", priority: "HIGH", points: 8, assignee: 3 },
+  { type: "STORY", title: "Tìm kiếm sản phẩm", priority: "HIGH", points: 8, assignee: 3, reviewer: 2 },
   {
-    type: "BUG", title: "Sai múi giờ ở ngày đặt hàng", priority: "MEDIUM", points: 1, assignee: 5, status: "IN_PROGRESS",
+    type: "BUG", title: "Sai múi giờ ở ngày đặt hàng", priority: "MEDIUM", points: 1, assignee: 5, reviewer: 9, status: "IN_PROGRESS",
     severity: "MAJOR", steps: "Đặt hàng lúc 23h", env: "Production",
   },
   { type: "TASK", title: "Nâng cấp thư viện bảo mật", priority: "URGENT", points: 2, assignee: 6 },
@@ -102,13 +103,13 @@ export const TICKETS: SeedTicket[] = [
 ];
 
 /** parent = chỉ số trong TICKETS. */
-const SUBTASKS: { parent: number; title: string; assignee?: number; status?: string }[] = [
+const SUBTASKS: { parent: number; title: string; assignee?: number; reviewer?: number; status?: string }[] = [
   { parent: 1, title: "Nút đăng nhập Google trên UI", assignee: 6, status: "DONE" },
   { parent: 1, title: "Xử lý callback OAuth", assignee: 6, status: "IN_PROGRESS" },
   { parent: 5, title: "API cập nhật số lượng", assignee: 8, status: "DONE" },
   { parent: 5, title: "Ô nhập số lượng", assignee: 8 },
   { parent: 9, title: "Form nhập thẻ", assignee: 6, status: "DONE" },
-  { parent: 9, title: "Xác thực 3-D Secure", assignee: 7, status: "IN_REVIEW" },
+  { parent: 9, title: "Xác thực 3-D Secure", assignee: 7, reviewer: 6, status: "IN_REVIEW" },
 ];
 
 export type SeededTickets = { epics: TicketDTO[]; tickets: TicketDTO[]; subtasks: TicketDTO[] };
@@ -130,6 +131,7 @@ export async function seedTickets(users: User[]): Promise<SeededTickets> {
         storyPoints: t.points,
         epicId: t.epic === undefined ? undefined : epics[t.epic].id,
         assigneeId: t.assignee === undefined ? undefined : users[t.assignee].id,
+        reviewerId: t.reviewer === undefined ? undefined : users[t.reviewer].id,
         severity: t.severity,
         stepsToReproduce: t.steps,
         environment: t.env,
@@ -146,6 +148,7 @@ export async function seedTickets(users: User[]): Promise<SeededTickets> {
         title: s.title,
         parentId: tickets[s.parent].id,
         assigneeId: s.assignee === undefined ? undefined : users[s.assignee].id,
+        reviewerId: s.reviewer === undefined ? undefined : users[s.reviewer].id,
       },
       actor(2),
     );
