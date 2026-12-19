@@ -8,6 +8,7 @@
     "start": "npm run build && node dist/index.js",
     "dev": "npm run build && concurrently \"npx tsc -w\" \"nodemon --exec ts-node src/index.ts\"",
     "seed": "ts-node prisma/seed.ts",
+    "seed:erp": "ts-node prisma/seed-erp.ts",
     "test:watch": "vitest",
     "db:up": "docker compose -f ../docker-compose.yml up -d --wait"
   },
@@ -22,6 +23,7 @@
     "@types/express": "^5.0.0",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/morgan": "^1.9.9",
+    "@types/multer": "^2.3.0",
     "@types/node": "^22.9.0",
     "@types/supertest": "^7.2.1",
     "concurrently": "^9.1.0",
@@ -43,6 +45,7 @@
     "helmet": "^8.0.0",
     "jsonwebtoken": "^9.0.3",
     "morgan": "^1.10.0",
+    "multer": "^1.4.5-lts.1",
     "prisma": "^5.22.0"
   },
   "prisma": {

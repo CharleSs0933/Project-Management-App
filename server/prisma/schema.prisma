@@ -31,6 +31,7 @@ model User {
   notifications   Notification[] @relation("NotifUser")
   actedNotifs     Notification[] @relation("NotifActor")
   wbsNodes        WbsNode[]
+  attachments     Attachment[]
 }
 
 model Project {
@@ -80,6 +81,8 @@ enum ActivityKind {
   COMMENT_EDITED
   COMMENT_DELETED
   DELETED
+  ATTACHMENT_ADDED
+  ATTACHMENT_DELETED
 }
 
 model Ticket {
@@ -119,6 +122,7 @@ model Ticket {
   comments         Comment[]
   notifications    Notification[]
   wbsLinks         WbsLink[]
+  attachments      Attachment[]
 
   @@unique([projectId, number])
 }
@@ -174,6 +178,7 @@ model Comment {
   updatedAt     DateTime       @updatedAt
   editedAt      DateTime?
   notifications Notification[]
+  attachments   Attachment[]
 
   @@index([ticketId, createdAt])
 }
@@ -220,4 +225,22 @@ model WbsLink {
   ticket    Ticket  @relation(fields: [ticketId], references: [id])
 
   @@id([wbsNodeId, ticketId])
+}
+
+model Attachment {
+  id         Int      @id @default(autoincrement())
+  ticketId   Int
+  ticket     Ticket   @relation(fields: [ticketId], references: [id])
+  commentId  Int?
+  comment    Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  uploaderId Int
+  uploader   User     @relation(fields: [uploaderId], references: [id])
+  fileName   String
+  storedName String   @unique
+  mimeType   String
+  size       Int
+  createdAt  DateTime @default(now())
+
+  @@index([ticketId])
+  @@index([commentId])
 }

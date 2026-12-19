@@ -6,3 +6,5 @@ client/.env
 server/.env
 client/.next
 .superpowers/
+server/uploads/
+server/uploads-test/

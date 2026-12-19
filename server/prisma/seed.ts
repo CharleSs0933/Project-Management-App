@@ -3,6 +3,7 @@ dotenv.config();
 import type { Project, Role, User } from "@prisma/client";
 import { prisma } from "../src/lib/prisma";
 import { truncateAll } from "../src/lib/db";
+import { clearUploads } from "../src/lib/uploads";
 import { hashPassword } from "../src/services/authService";
 import { createTicket, moveTicket, updateTicket } from "../src/services/ticketService";
 import { completeSprint, createSprint, startSprint } from "../src/services/sprintService";
@@ -273,6 +274,7 @@ export async function seedWbs(users: User[], seeded: SeededTickets): Promise<num
 
 async function main() {
   await truncateAll();
+  await clearUploads();
   const users = await seedUsers();
   const project = await seedProject();
   const seeded = await seedTickets(users);

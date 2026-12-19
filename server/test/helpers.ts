@@ -1,8 +1,10 @@
 import { prisma } from "../src/lib/prisma";
 import { truncateAll } from "../src/lib/db";
+import { clearUploads } from "../src/lib/uploads";
 
 export async function resetDb(): Promise<void> {
   await truncateAll();
+  await clearUploads();
 }
 
 import request from "supertest";
