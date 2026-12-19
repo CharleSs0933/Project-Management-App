@@ -2,6 +2,8 @@ import { Router } from "express";
 import { asyncHandler } from "../lib/errors";
 import { addComment, listComments } from "../services/commentService";
 import { listTicketWbs } from "../services/wbsService";
+import { addTicketAttachments } from "../services/attachmentService";
+import { uploadImages } from "../lib/uploads";
 import {
   createTicket,
   deleteTicket,
@@ -46,6 +48,10 @@ router.get("/:key/comments", asyncHandler(async (req, res) => {
 
 router.post("/:key/comments", asyncHandler(async (req, res) => {
   res.status(201).json(await addComment(req.params.key, req.body?.body, req.user!));
+}));
+
+router.post("/:key/attachments", uploadImages, asyncHandler(async (req, res) => {
+  res.status(201).json(await addTicketAttachments(req.params.key, req.files as Express.Multer.File[] | undefined, req.user!));
 }));
 
 router.get("/:key/activities", asyncHandler(async (req, res) => {

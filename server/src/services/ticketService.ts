@@ -15,6 +15,8 @@ import { STATUS_ORDER } from "../domain/labels";
 import { diffTicket } from "../domain/diffTicket";
 import { toUserRef, UserRef } from "../dto/user";
 import { computeProgress, Progress } from "../domain/progress";
+import type { AttachmentDTO } from "../dto/attachment";
+import { listTicketAttachments } from "./attachmentService";
 
 export type CreateTicketInput = {
   type: TicketType;
@@ -187,7 +189,7 @@ export async function findTicketByKey(db: Db, key: string) {
   return t;
 }
 
-export type TicketDetailDTO = TicketDTO & { subtasks: TicketDTO[] };
+export type TicketDetailDTO = TicketDTO & { subtasks: TicketDTO[]; attachments: AttachmentDTO[] };
 
 export async function getTicketDetail(key: string): Promise<TicketDetailDTO> {
   const project = await getProject();
@@ -197,7 +199,11 @@ export async function getTicketDetail(key: string): Promise<TicketDetailDTO> {
     include: ticketInclude,
     orderBy: { number: "asc" },
   });
-  return { ...toTicketDTO(t, project.key), subtasks: subs.map((s) => toTicketDTO(s, project.key)) };
+  return {
+    ...toTicketDTO(t, project.key),
+    subtasks: subs.map((s) => toTicketDTO(s, project.key)),
+    attachments: await listTicketAttachments(t.id),
+  };
 }
 
 export async function updateTicket(key: string, body: Record<string, unknown>, actor: PublicUser): Promise<TicketDTO> {

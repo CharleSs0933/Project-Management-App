@@ -15,6 +15,7 @@ import meRoutes from "./routes/meRoutes";
 import commentRoutes from "./routes/commentRoutes";
 import notificationRoutes from "./routes/notificationRoutes";
 import wbsRoutes from "./routes/wbsRoutes";
+import attachmentRoutes from "./routes/attachmentRoutes";
 
 export function createApp(): express.Express {
   const app = express();
@@ -47,6 +48,7 @@ export function createApp(): express.Express {
   app.use("/comments", commentRoutes);
   app.use("/notifications", notificationRoutes);
   app.use("/wbs", wbsRoutes);
+  app.use("/attachments", attachmentRoutes);
 
   app.use(errorHandler);
   return app;
