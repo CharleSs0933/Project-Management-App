@@ -1,15 +1,23 @@
 import { Router } from "express";
-import { asyncHandler } from "../lib/errors";
+import { AppError, asyncHandler } from "../lib/errors";
 import { deleteAttachment, getAttachmentFile } from "../services/attachmentService";
 
 const router = Router();
 
 router.get("/:id/file", asyncHandler(async (req, res) => {
   const f = await getAttachmentFile(req.params.id);
-  res.setHeader("Content-Type", f.mimeType);
-  res.setHeader("Content-Disposition", `inline; filename*=UTF-8''${encodeURIComponent(f.fileName)}`);
-  res.setHeader("Cache-Control", "private, max-age=31536000, immutable");
-  await new Promise<void>((resolve, reject) => res.sendFile(f.path, { cacheControl: false }, (err) => (err ? reject(err) : resolve())));
+  // Header chỉ được đặt khi file thực sự bắt đầu gửi, để response lỗi vẫn là JSON.
+  const headers = {
+    "Content-Type": f.mimeType,
+    "Content-Disposition": `inline; filename*=UTF-8''${encodeURIComponent(f.fileName)}`,
+    "Cache-Control": "private, max-age=31536000, immutable",
+  };
+  await new Promise<void>((resolve, reject) =>
+    res.sendFile(f.path, { cacheControl: false, headers }, (err?: NodeJS.ErrnoException) => {
+      if (!err || res.headersSent) return resolve();
+      reject(err.code === "ENOENT" ? new AppError(404, "Không tìm thấy ảnh") : err);
+    }),
+  );
 }));
 
 router.delete("/:id", asyncHandler(async (req, res) => {

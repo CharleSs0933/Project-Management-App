@@ -42,7 +42,9 @@ export default function ImagePicker({ onFiles, pasteTarget = "self", disabled, c
   useEffect(() => {
     if (pasteTarget !== "window") return;
     const onPaste = (e: ClipboardEvent) => {
-      if (isTyping(e.target)) return;
+      // Đã có picker khác (vd. ô comment) xử lý, hoặc đang ở trong modal: bỏ qua.
+      if (e.defaultPrevented || isTyping(e.target)) return;
+      if ((e.target as HTMLElement | null)?.closest?.("[role=dialog]")) return;
       const files = filesFromClipboard(e);
       if (files.length === 0) return;
       e.preventDefault();

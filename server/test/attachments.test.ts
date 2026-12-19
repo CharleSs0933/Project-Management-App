@@ -209,3 +209,36 @@ describe("ảnh của comment", () => {
     expect((await agent.post("/comments/999/attachments").attach("files", png, "c.png")).status).toBe(404);
   });
 });
+
+describe("gửi file bị gián đoạn", () => {
+  it("errorHandler không ghi response lần hai khi headers đã gửi", async () => {
+    const { errorHandler } = await import("../src/lib/errors");
+    const res: any = { headersSent: true, status: vi.fn(() => res), json: vi.fn() };
+    const next = vi.fn();
+    errorHandler(new Error("ECONNABORTED"), {} as any, res, next);
+    expect(res.status).not.toHaveBeenCalled();
+    expect(res.json).not.toHaveBeenCalled();
+  });
+
+  it("file biến mất ngay trước sendFile (ENOENT) → 404", async () => {
+    const { agent } = await ctx();
+    const [a] = (await agent.post("/tickets/PRJ-1/attachments").attach("files", png, "a.png")).body;
+    const row = await prisma.attachment.findUniqueOrThrow({ where: { id: a.id } });
+    const realExists = fs.existsSync;
+    const spy = vi.spyOn(fs, "existsSync").mockImplementation((p) => {
+      if (String(p).endsWith(row.storedName)) {
+        const ok = realExists(p);
+        fs.rmSync(p, { force: true }); // xóa sau khi kiểm tra: mô phỏng race
+        return ok;
+      }
+      return realExists(p);
+    });
+    try {
+      const res = await agent.get(`/attachments/${a.id}/file`);
+      expect(res.status).toBe(404);
+      expect(res.body.message).toBe("Không tìm thấy ảnh");
+    } finally {
+      spy.mockRestore();
+    }
+  });
+});

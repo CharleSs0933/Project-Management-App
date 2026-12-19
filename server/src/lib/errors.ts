@@ -17,6 +17,8 @@ export const asyncHandler =
   };
 
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
+  // Đã gửi một phần response (vd. client hủy giữa lúc tải ảnh): không thể trả lỗi nữa.
+  if (res.headersSent) return;
   if (err instanceof AppError) {
     res.status(err.status).json({ message: err.message });
     return;
