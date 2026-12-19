@@ -19,12 +19,14 @@ function parseFilter(sp: URLSearchParams): TicketFilter {
   const arr = (k: string) => (sp.get(k) ? (sp.get(k)!.split(",") as never) : undefined);
   const num = (k: string) => (sp.get(k) ? Number(sp.get(k)) : undefined);
   const assignee = sp.get("assigneeId");
+  const reviewer = sp.get("reviewerId");
   const sprint = sp.get("sprint");
   return {
     type: arr("type"),
     status: arr("status"),
     priority: arr("priority"),
     assigneeId: assignee === "none" ? "none" : assignee ? Number(assignee) : undefined,
+    reviewerId: reviewer === "none" ? "none" : reviewer ? Number(reviewer) : undefined,
     epicId: num("epicId"),
     sprint: sprint === "backlog" ? "backlog" : sprint ? Number(sprint) : undefined,
     q: sp.get("q") ?? undefined,
@@ -69,6 +71,21 @@ export const ticketColumns: GridColDef<Ticket>[] = [
         </div>
       ) : (
         <span className="text-muted">Chưa giao</span>
+      ),
+  },
+  {
+    field: "reviewer",
+    headerName: "Người review",
+    width: 170,
+    sortable: false,
+    renderCell: (p) =>
+      p.row.reviewer ? (
+        <div className="flex h-full items-center gap-2">
+          <UserAvatar user={p.row.reviewer} size={24} />
+          <span>{p.row.reviewer.displayName}</span>
+        </div>
+      ) : (
+        <span className="text-muted">—</span>
       ),
   },
   { field: "epicKey", headerName: "Epic", width: 90 },

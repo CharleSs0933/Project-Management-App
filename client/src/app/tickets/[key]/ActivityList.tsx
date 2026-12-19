@@ -8,6 +8,7 @@ const FIELD_LABEL: Record<string, string> = {
   status: "Trạng thái",
   priority: "Độ ưu tiên",
   assignee: "Người được giao",
+  reviewer: "Người review",
   epic: "Epic",
   parent: "Ticket cha",
   sprint: "Sprint",

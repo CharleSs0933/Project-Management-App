@@ -5,6 +5,7 @@ import { toUserRef, UserRef } from "./user";
 export const ticketInclude = {
   reporter: true,
   assignee: true,
+  reviewer: true,
   epic: { select: { number: true } },
   parent: { select: { number: true } },
   sprint: { select: { name: true } },
@@ -38,6 +39,7 @@ export type TicketDTO = {
   tags: string | null;
   reporter: UserRef;
   assignee: UserRef | null;
+  reviewer: UserRef | null;
   subtaskCount: number;
   createdAt: Date;
   updatedAt: Date;
@@ -69,6 +71,7 @@ export function toTicketDTO(t: TicketWithRefs, projectKey: string): TicketDTO {
     tags: t.tags,
     reporter: toUserRef(t.reporter),
     assignee: t.assignee ? toUserRef(t.assignee) : null,
+    reviewer: t.reviewer ? toUserRef(t.reviewer) : null,
     subtaskCount: t._count.subtasks,
     createdAt: t.createdAt,
     updatedAt: t.updatedAt,

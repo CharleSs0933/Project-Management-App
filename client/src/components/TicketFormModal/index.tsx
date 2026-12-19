@@ -33,6 +33,7 @@ const empty = (d?: TicketInput) => ({
   epicId: d?.epicId ? String(d.epicId) : "",
   parentId: d?.parentId ? String(d.parentId) : "",
   assigneeId: "",
+  reviewerId: "",
   severity: "" as Severity | "",
   stepsToReproduce: "",
   environment: "",
@@ -73,6 +74,7 @@ const TicketFormModal = ({ isOpen, onClose, defaults, onCreated }: Props) => {
       priority: form.priority,
       storyPoints: form.storyPoints === "" ? null : Number(form.storyPoints),
       assigneeId: form.assigneeId ? Number(form.assigneeId) : null,
+      reviewerId: form.reviewerId ? Number(form.reviewerId) : null,
       dueDate: form.dueDate || null,
     };
     if (form.type === "SUBTASK") body.parentId = form.parentId ? Number(form.parentId) : null;
@@ -152,11 +154,24 @@ const TicketFormModal = ({ isOpen, onClose, defaults, onCreated }: Props) => {
             </select>
           </label>
         )}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className={label}>
             Người được giao
             <select className={`${inputClass} mt-1`} value={form.assigneeId} onChange={set("assigneeId")}>
               <option value="">— Chưa giao —</option>
+              {users
+                ?.filter((u) => u.isActive)
+                .map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.displayName}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <label className={label}>
+            Người review
+            <select className={`${inputClass} mt-1`} value={form.reviewerId} onChange={set("reviewerId")}>
+              <option value="">— Chưa chọn —</option>
               {users
                 ?.filter((u) => u.isActive)
                 .map((u) => (

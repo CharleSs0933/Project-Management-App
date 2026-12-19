@@ -8,11 +8,20 @@ import { vi } from "date-fns/locale";
 import UserAvatar from "@/components/UserAvatar";
 import { iconBtn, popoverClass } from "@/lib/ui";
 import {
+  type Notification,
   useGetNotificationsQuery,
   useGetUnreadCountQuery,
   useMarkAllNotificationsReadMutation,
   useMarkNotificationReadMutation,
 } from "@/state/commentsApi";
+
+/** Câu thông báo: phần trước và sau mã ticket. */
+const NOTIF_TEXT: Record<Notification["kind"], [string, string]> = {
+  MENTION: ["đã nhắc đến bạn trong", ""],
+  ASSIGNED: ["đã giao", " cho bạn"],
+  REVIEW_REQUESTED: ["nhờ bạn review", ""],
+  READY_FOR_REVIEW: ["đã chuyển", " sang In Review, chờ bạn review"],
+};
 
 const NotificationBell = () => {
   const router = useRouter();
@@ -79,9 +88,8 @@ const NotificationBell = () => {
                 <UserAvatar user={n.actor} size={28} />
                 <div className="min-w-0">
                   <p>
-                    <strong>{n.actor.displayName}</strong>{" "}
-                    {n.kind === "MENTION" ? "đã nhắc đến bạn trong" : "đã giao"} <strong>{n.ticket.key}</strong>
-                    {n.kind === "ASSIGNED" ? " cho bạn" : ""}
+                    <strong>{n.actor.displayName}</strong> {NOTIF_TEXT[n.kind][0]} <strong>{n.ticket.key}</strong>
+                    {NOTIF_TEXT[n.kind][1]}
                   </p>
                   <p className="truncate text-muted">{n.ticket.title}</p>
                   <p className="mt-0.5 text-xs text-muted">{formatDistanceToNow(new Date(n.createdAt), { addSuffix: true, locale: vi })}</p>

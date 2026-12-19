@@ -27,6 +27,7 @@ export type CreateTicketInput = {
   epicId?: number | null;
   parentId?: number | null;
   assigneeId?: number | null;
+  reviewerId?: number | null;
   severity?: Severity | null;
   stepsToReproduce?: string | null;
   environment?: string | null;
@@ -66,11 +67,15 @@ export function parseDate(v: unknown, label: string): Date | null | undefined {
   return d;
 }
 
-export async function assertAssignee(tx: Tx, assigneeId: number | null | undefined): Promise<void> {
-  if (assigneeId == null) return;
-  const u = await tx.user.findUnique({ where: { id: assigneeId } });
-  if (!u || !u.isActive) bad("Người được giao không hợp lệ");
+/** Người được chọn (giao việc / review) phải tồn tại và còn hoạt động. */
+async function assertActiveUser(tx: Tx, userId: number | null | undefined, label: string): Promise<void> {
+  if (userId == null) return;
+  const u = await tx.user.findUnique({ where: { id: userId } });
+  if (!u || !u.isActive) bad(`${label} không hợp lệ`);
 }
+
+export const assertAssignee = (tx: Tx, id: number | null | undefined) => assertActiveUser(tx, id, "Người được giao");
+export const assertReviewer = (tx: Tx, id: number | null | undefined) => assertActiveUser(tx, id, "Người review");
 
 export async function assertEpic(tx: Tx, epicId: number | null | undefined): Promise<void> {
   if (epicId == null) return;
@@ -96,6 +101,7 @@ export function parseCreateInput(body: Record<string, unknown>): CreateTicketInp
     epicId: optId(body.epicId, "Epic"),
     parentId: optId(body.parentId, "Ticket cha"),
     assigneeId: optId(body.assigneeId, "Người được giao"),
+    reviewerId: optId(body.reviewerId, "Người review"),
     severity: body.severity == null ? null : (enumValue(body.severity, SEVERITIES, "Mức độ nghiêm trọng") as Severity),
     stepsToReproduce: optString(body.stepsToReproduce, "Các bước tái hiện"),
     environment: optString(body.environment, "Môi trường", 500),
@@ -124,6 +130,7 @@ export async function createTicket(body: Record<string, unknown>, actor: PublicU
       await assertEpic(tx, epicId);
     }
     await assertAssignee(tx, input.assigneeId);
+    await assertReviewer(tx, input.reviewerId);
     if (input.type !== "SUBTASK") parentId = null;
     if (input.type === "EPIC" || input.type === "SUBTASK") epicId = null;
 
@@ -145,6 +152,7 @@ export async function createTicket(body: Record<string, unknown>, actor: PublicU
         parentId,
         sprintId,
         assigneeId: input.assigneeId ?? null,
+        reviewerId: input.reviewerId ?? null,
         backlogRank: await nextRank(tx),
         severity: isBug ? input.severity ?? null : null,
         stepsToReproduce: isBug ? input.stepsToReproduce ?? null : null,
@@ -157,6 +165,9 @@ export async function createTicket(body: Record<string, unknown>, actor: PublicU
     await recordActivity(tx, { ticketId: ticket.id, actorId: actor.id, kind: "CREATED" });
     if (ticket.assigneeId) {
       await notify(tx, { userIds: [ticket.assigneeId], kind: "ASSIGNED", actorId: actor.id, ticketId: ticket.id });
+    }
+    if (ticket.reviewerId) {
+      await notify(tx, { userIds: [ticket.reviewerId], kind: "REVIEW_REQUESTED", actorId: actor.id, ticketId: ticket.id });
     }
     return ticket.id;
   });
@@ -244,6 +255,11 @@ export async function updateTicket(key: string, body: Record<string, unknown>, a
       await assertAssignee(tx, assigneeId);
       data.assigneeId = assigneeId;
     }
+    const reviewerId = optId(body.reviewerId, "Người review");
+    if (reviewerId !== undefined) {
+      await assertReviewer(tx, reviewerId);
+      data.reviewerId = reviewerId;
+    }
 
     const epicId = optId(body.epicId, "Epic");
     if (epicId !== undefined) {
@@ -279,6 +295,12 @@ export async function updateTicket(key: string, body: Record<string, unknown>, a
     }
     if (after.assigneeId && after.assigneeId !== before.assigneeId) {
       await notify(tx, { userIds: [after.assigneeId], kind: "ASSIGNED", actorId: actor.id, ticketId: before.id });
+    }
+    // Người review mới: báo được nhờ review. Người review cũ: báo khi ticket vừa sang In Review.
+    if (after.reviewerId && after.reviewerId !== before.reviewerId) {
+      await notify(tx, { userIds: [after.reviewerId], kind: "REVIEW_REQUESTED", actorId: actor.id, ticketId: before.id });
+    } else if (after.reviewerId && after.status === "IN_REVIEW" && before.status !== "IN_REVIEW") {
+      await notify(tx, { userIds: [after.reviewerId], kind: "READY_FOR_REVIEW", actorId: actor.id, ticketId: before.id });
     }
     if (after.sprintId !== before.sprintId && after.type !== "EPIC") {
       const names = { from: before.sprint?.name ?? "Backlog", to: after.sprint?.name ?? "Backlog" };
@@ -354,6 +376,7 @@ export type TicketFilter = {
   status?: TicketStatus[];
   priority?: Priority[];
   assigneeId?: number | "none";
+  reviewerId?: number | "none";
   epicId?: number;
   sprint?: number | "backlog";
   q?: string;
@@ -376,6 +399,8 @@ export function parseTicketFilter(q: Record<string, unknown>): TicketFilter {
   };
   if (q.assigneeId === "none") f.assigneeId = "none";
   else if (q.assigneeId !== undefined && q.assigneeId !== "") f.assigneeId = optId(q.assigneeId, "Người được giao") ?? undefined;
+  if (q.reviewerId === "none") f.reviewerId = "none";
+  else if (q.reviewerId !== undefined && q.reviewerId !== "") f.reviewerId = optId(q.reviewerId, "Người review") ?? undefined;
   if (q.epicId !== undefined && q.epicId !== "") f.epicId = optId(q.epicId, "Epic") ?? undefined;
   if (q.sprint === "backlog") f.sprint = "backlog";
   else if (q.sprint !== undefined && q.sprint !== "") f.sprint = optId(q.sprint, "Sprint") ?? undefined;
@@ -390,6 +415,8 @@ export function buildTicketWhere(f: TicketFilter): Prisma.TicketWhereInput {
   if (f.priority) where.priority = { in: f.priority };
   if (f.assigneeId === "none") where.assigneeId = null;
   else if (f.assigneeId !== undefined) where.assigneeId = f.assigneeId;
+  if (f.reviewerId === "none") where.reviewerId = null;
+  else if (f.reviewerId !== undefined) where.reviewerId = f.reviewerId;
   if (f.epicId !== undefined) where.epicId = f.epicId;
   if (f.sprint === "backlog") where.sprintId = null;
   else if (f.sprint !== undefined) where.sprintId = f.sprint;

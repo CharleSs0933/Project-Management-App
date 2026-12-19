@@ -26,6 +26,7 @@ model User {
 
   reportedTickets Ticket[]       @relation("Reporter")
   assignedTickets Ticket[]       @relation("Assignee")
+  reviewTickets   Ticket[]       @relation("Reviewer")
   activities      Activity[]
   comments        Comment[]
   notifications   Notification[] @relation("NotifUser")
@@ -115,6 +116,8 @@ model Ticket {
   reporter         User           @relation("Reporter", fields: [reporterId], references: [id])
   assigneeId       Int?
   assignee         User?          @relation("Assignee", fields: [assigneeId], references: [id])
+  reviewerId       Int?
+  reviewer         User?          @relation("Reviewer", fields: [reviewerId], references: [id])
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
   deletedAt        DateTime?
@@ -165,6 +168,8 @@ model Sprint {
 enum NotificationKind {
   MENTION
   ASSIGNED
+  REVIEW_REQUESTED
+  READY_FOR_REVIEW
 }
 
 model Comment {

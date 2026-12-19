@@ -83,6 +83,22 @@ const TicketFilters = ({ value, onChange, sprintOptions }: Props) => {
           ))}
         </select>
         <select
+          className={`${inputClass} max-w-[200px]`}
+          aria-label="Người review"
+          value={value.reviewerId === undefined ? "" : String(value.reviewerId)}
+          onChange={(e) =>
+            set({ reviewerId: e.target.value === "" ? undefined : e.target.value === "none" ? "none" : Number(e.target.value) })
+          }
+        >
+          <option value="">Mọi người review</option>
+          <option value="none">Chưa có người review</option>
+          {users?.map((u) => (
+            <option key={u.id} value={u.id}>
+              {u.displayName}
+            </option>
+          ))}
+        </select>
+        <select
           className={`${inputClass} max-w-[240px]`}
           aria-label="Epic"
           value={value.epicId ?? ""}

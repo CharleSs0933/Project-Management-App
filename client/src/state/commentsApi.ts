@@ -13,7 +13,7 @@ export interface Comment {
 
 export interface Notification {
   id: number;
-  kind: "MENTION" | "ASSIGNED";
+  kind: "MENTION" | "ASSIGNED" | "REVIEW_REQUESTED" | "READY_FOR_REVIEW";
   actor: UserRef;
   ticket: { key: string; title: string };
   commentId: number | null;

@@ -31,6 +31,7 @@ export interface Ticket {
   tags: string | null;
   reporter: UserRef;
   assignee: UserRef | null;
+  reviewer: UserRef | null;
   subtaskCount: number;
   createdAt: string;
   updatedAt: string;
@@ -71,6 +72,7 @@ export interface TicketFilter {
   status?: TicketStatus[];
   priority?: Priority[];
   assigneeId?: number | "none";
+  reviewerId?: number | "none";
   epicId?: number;
   sprint?: number | "backlog";
   q?: string;
@@ -87,6 +89,7 @@ export type TicketInput = Partial<{
   parentId: number | null;
   sprintId: number | null;
   assigneeId: number | null;
+  reviewerId: number | null;
   severity: Severity | null;
   stepsToReproduce: string | null;
   environment: string | null;

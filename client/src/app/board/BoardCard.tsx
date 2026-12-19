@@ -34,7 +34,18 @@ const BoardCard = ({ ticket }: { ticket: Ticket }) => {
         <Link href={`/tickets/${ticket.key}`} className="text-xs font-medium text-link hover:underline">
           {ticket.key}
         </Link>
-        <UserAvatar user={ticket.assignee} size={24} />
+        <div className="flex items-center gap-1.5">
+          {ticket.status === "IN_REVIEW" && ticket.reviewer && (
+            <span
+              className="flex items-center gap-1 rounded-full bg-warning-soft py-0.5 pl-0.5 pr-2 text-xs font-medium text-warning"
+              title={`Người review: ${ticket.reviewer.displayName}`}
+            >
+              <UserAvatar user={ticket.reviewer} size={20} />
+              Review
+            </span>
+          )}
+          <UserAvatar user={ticket.assignee} size={24} />
+        </div>
       </div>
     </div>
   );

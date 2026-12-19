@@ -83,6 +83,22 @@ const TicketFields = ({ ticket, extra }: { ticket: TicketDetail; extra?: ExtraFi
             ))}
         </select>
       </Row>
+      <Row label="Người review">
+        <select
+          className={sel}
+          value={ticket.reviewer?.id ?? ""}
+          onChange={(e) => save({ reviewerId: e.target.value ? Number(e.target.value) : null })}
+        >
+          <option value="">— Chưa chọn —</option>
+          {users
+            ?.filter((u) => u.isActive || u.id === ticket.reviewer?.id)
+            .map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.displayName}
+              </option>
+            ))}
+        </select>
+      </Row>
       {["STORY", "TASK", "BUG"].includes(ticket.type) && (
         <Row label="Epic">
           <select
