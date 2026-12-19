@@ -155,3 +155,57 @@ it("ticket không tồn tại → 404", async () => {
   const { agent } = await ctx();
   expect((await agent.post("/tickets/PRJ-99/attachments").attach("files", png, "a.png")).status).toBe(404);
 });
+
+describe("ảnh của comment", () => {
+  async function withComment() {
+    const base = await ctx();
+    const c = (await base.agent.post("/tickets/PRJ-1/comments").send({ body: "có ảnh" })).body;
+    return { ...base, c };
+  }
+
+  it("tác giả upload ảnh vào comment → 201; comments có attachments; detail.attachments vẫn rỗng", async () => {
+    const { agent, c } = await withComment();
+    const res = await agent.post(`/comments/${c.id}/attachments`).attach("files", png, "c.png");
+    expect(res.status).toBe(201);
+    expect(res.body[0]).toMatchObject({ commentId: c.id, fileName: "c.png" });
+    const comments = (await agent.get("/tickets/PRJ-1/comments")).body;
+    expect(comments[0].attachments.map((a: any) => a.fileName)).toEqual(["c.png"]);
+    expect((await agent.get("/tickets/PRJ-1")).body.attachments).toHaveLength(0);
+  });
+
+  it("comment mới tạo có attachments rỗng", async () => {
+    const { c } = await withComment();
+    expect(c.attachments).toEqual([]);
+  });
+
+  it("người khác upload vào comment → 403", async () => {
+    const { c } = await withComment();
+    const other = await loginAs(await createUser({ username: "khac" }));
+    const res = await other.post(`/comments/${c.id}/attachments`).attach("files", png, "c.png");
+    expect(res.status).toBe(403);
+    expect(res.body.message).toBe("Bạn chỉ có thể sửa/xóa comment của mình");
+  });
+
+  it("người khác xóa ảnh của comment → 403; tác giả xóa → 204", async () => {
+    const { agent, c } = await withComment();
+    const [a] = (await agent.post(`/comments/${c.id}/attachments`).attach("files", png, "c.png")).body;
+    const other = await loginAs(await createUser({ username: "khac" }));
+    expect((await other.delete(`/attachments/${a.id}`)).status).toBe(403);
+    expect((await agent.delete(`/attachments/${a.id}`)).status).toBe(204);
+    expect(filesOnDisk()).toHaveLength(0);
+  });
+
+  it("xóa comment → bản ghi và file của nó biến mất", async () => {
+    const { agent, c } = await withComment();
+    await agent.post(`/comments/${c.id}/attachments`).attach("files", png, "1.png").attach("files", png, "2.png");
+    expect(filesOnDisk()).toHaveLength(2);
+    expect((await agent.delete(`/comments/${c.id}`)).status).toBe(204);
+    expect(await prisma.attachment.count()).toBe(0);
+    expect(filesOnDisk()).toHaveLength(0);
+  });
+
+  it("comment không tồn tại → 404", async () => {
+    const { agent } = await ctx();
+    expect((await agent.post("/comments/999/attachments").attach("files", png, "c.png")).status).toBe(404);
+  });
+});
