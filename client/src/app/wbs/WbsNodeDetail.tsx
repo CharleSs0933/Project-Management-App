@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
-import Markdown from "@/components/Markdown";
+import BlockEditor from "@/components/BlockEditor";
 import { Loading } from "@/components/PageState";
 import TicketPicker from "@/components/TicketPicker";
 import { StatusBadge, TypeBadge } from "@/components/TicketBadges";
@@ -129,7 +129,8 @@ const WbsNodeDetail = ({ id, descendantCount, onDeleted }: Props) => {
         </div>
         {editingDesc ? (
           <div className="space-y-2">
-            <textarea className={`${inputClass} min-h-40 font-mono text-sm`} value={desc} onChange={(e) => setDesc(e.target.value)} />
+            <BlockEditor key={`edit-${id}`} markdown={node.description ?? ""} editable autoFocus onChange={setDesc} />
+            <p className="text-xs text-muted">Gõ “/” để chèn tiêu đề, danh sách, bảng, khối code… Kéo tay nắm bên trái để sắp xếp block.</p>
             <div className="flex gap-2">
               <button
                 type="button"
@@ -154,7 +155,7 @@ const WbsNodeDetail = ({ id, descendantCount, onDeleted }: Props) => {
             </div>
           </div>
         ) : node.description ? (
-          <Markdown>{node.description}</Markdown>
+          <BlockEditor key={`view-${id}`} markdown={node.description} />
         ) : (
           <p className="text-sm text-muted">Chưa có mô tả.</p>
         )}
