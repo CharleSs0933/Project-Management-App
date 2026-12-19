@@ -11,8 +11,41 @@ export interface Attachment {
   createdAt: string;
 }
 
-export const ACCEPTED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"];
-export const MSG_BAD_TYPE = "Chỉ nhận ảnh PNG, JPG, GIF hoặc WEBP";
+/** Khớp danh sách ở server (server/src/lib/uploads.ts). */
+export const IMAGE_EXTENSIONS = [".png", ".jpg", ".jpeg", ".gif", ".webp"];
+export const ACCEPTED_EXTENSIONS = [
+  ...IMAGE_EXTENSIONS,
+  ".pdf",
+  ".doc",
+  ".docx",
+  ".xls",
+  ".xlsx",
+  ".ppt",
+  ".pptx",
+  ".txt",
+  ".csv",
+  ".zip",
+  ".rar",
+  ".7z",
+];
+export const MAX_FILE_BYTES = 20 * 1024 * 1024;
+export const MSG_BAD_TYPE =
+  "Loại file không được hỗ trợ. Chỉ nhận ảnh, PDF, Word, Excel, PowerPoint, TXT, CSV, ZIP, RAR, 7Z";
+export const MSG_TOO_LARGE = "File vượt quá 20MB";
+
+export function fileExtension(name: string): string {
+  const i = name.lastIndexOf(".");
+  return i < 0 ? "" : name.slice(i).toLowerCase();
+}
+
+export const isImageName = (name: string) => IMAGE_EXTENSIONS.includes(fileExtension(name));
+export const isImage = (a: Pick<Attachment, "mimeType">) => a.mimeType.startsWith("image/");
+
+export function formatBytes(n: number): string {
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${Math.round(n / 1024)} KB`;
+  return `${(n / 1024 / 1024).toFixed(1)} MB`;
+}
 
 export const attachmentUrl = (id: number) => `/api/attachments/${id}/file`;
 

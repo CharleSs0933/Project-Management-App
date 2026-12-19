@@ -34,9 +34,9 @@ export function describeActivity(a: Activity): string {
     case "COMMENT_DELETED":
       return "đã xóa một comment";
     case "ATTACHMENT_ADDED":
-      return `đã đính kèm ảnh: ${a.newValue ?? ""}`;
+      return `đã đính kèm file: ${a.newValue ?? ""}`;
     case "ATTACHMENT_DELETED":
-      return `đã xóa ảnh: ${a.oldValue ?? ""}`;
+      return `đã xóa file: ${a.oldValue ?? ""}`;
     default: {
       const name = FIELD_LABEL[a.field ?? ""] ?? a.field ?? "";
       if (a.oldValue === null && a.newValue === null) return `đã sửa ${name}`;

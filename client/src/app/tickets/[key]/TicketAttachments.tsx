@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import AttachmentGrid from "@/components/Attachments/AttachmentGrid";
-import ImagePicker from "@/components/Attachments/ImagePicker";
+import AttachmentList from "@/components/Attachments/AttachmentList";
+import FilePicker from "@/components/Attachments/FilePicker";
 import { errorMessage } from "@/lib/ui";
 import {
   Attachment,
@@ -35,10 +35,10 @@ export default function TicketAttachments({ ticketKey, items }: { ticketKey: str
 
   return (
     <div>
-      <h3 className="mb-2 text-sm font-semibold">Ảnh đính kèm ({items.length})</h3>
-      <AttachmentGrid items={items} canDelete={() => true} onDelete={remove} />
-      <ImagePicker onFiles={add} pasteTarget="window" disabled={isLoading} />
-      {isLoading && <p className="mt-1 text-sm text-muted">Đang tải ảnh…</p>}
+      <h3 className="mb-2 text-sm font-semibold">File đính kèm ({items.length})</h3>
+      <AttachmentList items={items} canDelete={() => true} onDelete={remove} />
+      <FilePicker onFiles={add} pasteTarget="window" disabled={isLoading} />
+      {isLoading && <p className="mt-1 text-sm text-muted">Đang tải file lên…</p>}
       {error && <p className="mt-1 text-sm text-danger">{error}</p>}
     </div>
   );

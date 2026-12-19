@@ -1,8 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ImagePlus } from "lucide-react";
-import { ACCEPTED_IMAGE_TYPES, MSG_BAD_TYPE } from "@/state/attachmentsApi";
+import { Paperclip } from "lucide-react";
+import {
+  ACCEPTED_EXTENSIONS,
+  fileExtension,
+  MAX_FILE_BYTES,
+  MSG_BAD_TYPE,
+  MSG_TOO_LARGE,
+} from "@/state/attachmentsApi";
 
 type Props = {
   onFiles: (files: File[]) => void;
@@ -17,8 +23,8 @@ function isTyping(el: EventTarget | null): boolean {
   return !!t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable);
 }
 
-/** Nút "Thêm ảnh" + kéo thả + dán ảnh. `children` (nếu có) nằm trong vùng nhận kéo thả / dán. */
-export default function ImagePicker({ onFiles, pasteTarget = "self", disabled, children }: Props) {
+/** Nút "Đính kèm file" + kéo thả + dán. `children` (nếu có) nằm trong vùng nhận kéo thả / dán. */
+export default function FilePicker({ onFiles, pasteTarget = "self", disabled, children }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,8 +32,9 @@ export default function ImagePicker({ onFiles, pasteTarget = "self", disabled, c
   const accept = (list: FileList | File[] | null | undefined) => {
     const all = Array.from(list ?? []);
     if (all.length === 0 || disabled) return;
-    const ok = all.filter((f) => ACCEPTED_IMAGE_TYPES.includes(f.type));
-    setError(ok.length < all.length ? MSG_BAD_TYPE : null);
+    const typed = all.filter((f) => ACCEPTED_EXTENSIONS.includes(fileExtension(f.name)));
+    const ok = typed.filter((f) => f.size <= MAX_FILE_BYTES);
+    setError(typed.length < all.length ? MSG_BAD_TYPE : ok.length < typed.length ? MSG_TOO_LARGE : null);
     if (ok.length > 0) onFiles(ok);
   };
   const acceptRef = useRef(accept);
@@ -88,9 +95,9 @@ export default function ImagePicker({ onFiles, pasteTarget = "self", disabled, c
           onClick={() => input.current?.click()}
           className="inline-flex items-center gap-1 text-sm font-medium text-link hover:underline disabled:opacity-50"
         >
-          <ImagePlus size={16} /> Thêm ảnh
+          <Paperclip size={16} /> Đính kèm file
         </button>
-        <span className="text-xs text-muted">hoặc kéo thả / dán ảnh (Ctrl+V)</span>
+        <span className="text-xs text-muted">hoặc kéo thả / dán (Ctrl+V) · tối đa 20MB mỗi file</span>
       </div>
       {error && <p className="mt-1 text-sm text-danger">{error}</p>}
       <input
@@ -98,7 +105,7 @@ export default function ImagePicker({ onFiles, pasteTarget = "self", disabled, c
         type="file"
         hidden
         multiple
-        accept={ACCEPTED_IMAGE_TYPES.join(",")}
+        accept={ACCEPTED_EXTENSIONS.join(",")}
         onChange={(e) => {
           accept(e.target.files);
           e.target.value = "";

@@ -3,13 +3,13 @@ import { prisma } from "../lib/prisma";
 import { AppError } from "../lib/errors";
 import { can } from "../lib/permissions";
 import { idParam } from "../lib/validate";
-import { removeStoredFiles, storedPath, validateImages, writeImages } from "../lib/uploads";
+import { removeStoredFiles, storedPath, validateFiles, writeFiles } from "../lib/uploads";
 import { attachmentInclude, AttachmentDTO, toAttachmentDTO } from "../dto/attachment";
 import type { PublicUser } from "../dto/user";
 import { recordActivity } from "./activityService";
 import { findTicketByKey } from "./ticketService";
 
-const NOT_FOUND = "Không tìm thấy ảnh";
+export const NOT_FOUND = "Không tìm thấy file";
 const NOT_OWNER = "Bạn chỉ có thể sửa/xóa comment của mình";
 
 type Files = Express.Multer.File[] | undefined;
@@ -21,22 +21,22 @@ async function saveAttachments(
   files: Files,
   actor: PublicUser,
 ): Promise<AttachmentDTO[]> {
-  const imgs = validateImages(files);
-  await writeImages(imgs);
+  const valid = validateFiles(files);
+  await writeFiles(valid);
   try {
     return await prisma.$transaction(async (tx) => {
       const rows = [];
-      for (const img of imgs) {
+      for (const f of valid) {
         rows.push(
           await tx.attachment.create({
             data: {
               ticketId,
               commentId,
               uploaderId: actor.id,
-              fileName: img.fileName,
-              storedName: img.storedName,
-              mimeType: img.mimeType,
-              size: img.size,
+              fileName: f.fileName,
+              storedName: f.storedName,
+              mimeType: f.mimeType,
+              size: f.size,
             },
             include: attachmentInclude,
           }),
@@ -47,13 +47,13 @@ async function saveAttachments(
           ticketId,
           actorId: actor.id,
           kind: "ATTACHMENT_ADDED",
-          newValue: imgs.map((i) => i.fileName).join(", "),
+          newValue: valid.map((f) => f.fileName).join(", "),
         });
       }
       return rows.map(toAttachmentDTO);
     });
   } catch (err) {
-    await removeStoredFiles(imgs.map((i) => i.storedName));
+    await removeStoredFiles(valid.map((f) => f.storedName));
     throw err;
   }
 }

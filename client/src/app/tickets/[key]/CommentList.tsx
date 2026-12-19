@@ -2,9 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
-import AttachmentGrid from "@/components/Attachments/AttachmentGrid";
-import ImagePicker from "@/components/Attachments/ImagePicker";
-import { useDeleteAttachmentMutation, useUploadCommentAttachmentsMutation } from "@/state/attachmentsApi";
+import AttachmentList from "@/components/Attachments/AttachmentList";
+import FileIcon from "@/components/Attachments/FileIcon";
+import FilePicker from "@/components/Attachments/FilePicker";
+import {
+  formatBytes,
+  isImageName,
+  useDeleteAttachmentMutation,
+  useUploadCommentAttachmentsMutation,
+} from "@/state/attachmentsApi";
 import { format } from "date-fns";
 import MentionInput from "@/components/MentionInput";
 import UserAvatar from "@/components/UserAvatar";
@@ -24,7 +30,7 @@ function CommentItem({ c, ticketKey, mine }: { c: Comment; ticketKey: string; mi
   const { data: users } = useGetUsersQuery();
   const [edit, { isLoading }] = useEditCommentMutation();
   const [del] = useDeleteCommentMutation();
-  const [delImage] = useDeleteAttachmentMutation();
+  const [delFile] = useDeleteAttachmentMutation();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(c.body);
   const [error, setError] = useState<string | null>(null);
@@ -79,11 +85,11 @@ function CommentItem({ c, ticketKey, mine }: { c: Comment; ticketKey: string; mi
         )}
         {c.attachments.length > 0 && (
           <div className="mt-2">
-            <AttachmentGrid
+            <AttachmentList
               items={c.attachments}
               canDelete={() => mine}
               onDelete={(a) =>
-                delImage({ id: a.id, key: ticketKey })
+                delFile({ id: a.id, key: ticketKey })
                   .unwrap()
                   .catch((err) => setError(errorMessage(err)))
               }
@@ -96,31 +102,48 @@ function CommentItem({ c, ticketKey, mine }: { c: Comment; ticketKey: string; mi
   );
 }
 
-/** Ảnh chờ gửi: xem trước bằng object URL, thu hồi khi bỏ. */
-function PendingImages({ files, onRemove }: { files: File[]; onRemove: (i: number) => void }) {
-  const [urls, setUrls] = useState<string[]>([]);
+/** File chờ gửi: ảnh xem trước bằng object URL (thu hồi khi bỏ), file khác hiện tên + dung lượng. */
+function PendingFiles({ files, onRemove }: { files: File[]; onRemove: (i: number) => void }) {
+  const [urls, setUrls] = useState<(string | null)[]>([]);
   useEffect(() => {
-    const next = files.map((f) => URL.createObjectURL(f));
+    const next = files.map((f) => (isImageName(f.name) ? URL.createObjectURL(f) : null));
     setUrls(next);
-    return () => next.forEach((u) => URL.revokeObjectURL(u));
+    return () => next.forEach((u) => u && URL.revokeObjectURL(u));
   }, [files]);
   if (files.length === 0) return null;
+  const removeBtn = (i: number, name: string) => (
+    <button
+      type="button"
+      aria-label={`Bỏ ${name}`}
+      onClick={() => onRemove(i)}
+      className="absolute right-0.5 top-0.5 rounded bg-surface/90 p-0.5 text-ink-2 shadow hover:text-danger"
+    >
+      <X size={12} />
+    </button>
+  );
   return (
     <ul className="flex flex-wrap gap-2">
-      {urls.map((u, i) => (
-        <li key={u} className="relative h-16 w-16 overflow-hidden rounded border border-line">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={u} alt={files[i]?.name ?? ""} className="h-full w-full object-cover" />
-          <button
-            type="button"
-            aria-label="Bỏ ảnh"
-            onClick={() => onRemove(i)}
-            className="absolute right-0.5 top-0.5 rounded bg-surface/90 p-0.5 text-ink-2 shadow hover:text-danger"
-          >
-            <X size={12} />
-          </button>
-        </li>
-      ))}
+      {files.map((f, i) => {
+        const url = urls[i];
+        return url ? (
+          <li key={url} className="relative h-16 w-16 overflow-hidden rounded border border-line">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={url} alt={f.name} className="h-full w-full object-cover" />
+            {removeBtn(i, f.name)}
+          </li>
+        ) : (
+          <li key={`${i}-${f.name}`} className="relative flex h-16 max-w-[14rem] items-center gap-2 rounded border border-line bg-surface py-2 pl-2 pr-6">
+            <FileIcon name={f.name} size={16} />
+            <span className="min-w-0">
+              <span className="block truncate text-xs font-medium text-ink" title={f.name}>
+                {f.name}
+              </span>
+              <span className="block text-xs text-muted">{formatBytes(f.size)}</span>
+            </span>
+            {removeBtn(i, f.name)}
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -130,10 +153,10 @@ const CommentList = ({ ticketKey }: { ticketKey: string }) => {
   const { data: me } = useMeQuery();
   const { data: users } = useGetUsersQuery();
   const [add, { isLoading: adding }] = useAddCommentMutation();
-  const [uploadImages, { isLoading: uploading }] = useUploadCommentAttachmentsMutation();
+  const [uploadFiles, { isLoading: uploading }] = useUploadCommentAttachmentsMutation();
   const [body, setBody] = useState("");
   const [pending, setPending] = useState<File[]>([]);
-  // Comment đã tạo nhưng tải ảnh lỗi: lần Gửi sau chỉ tải lại ảnh vào comment này.
+  // Comment đã tạo nhưng tải file lỗi: lần Gửi sau chỉ tải lại file vào comment này.
   const [retryCommentId, setRetryCommentId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const sending = adding || uploading;
@@ -152,13 +175,13 @@ const CommentList = ({ ticketKey }: { ticketKey: string }) => {
     }
     if (pending.length === 0) return;
     try {
-      await uploadImages({ commentId, key: ticketKey, files: pending }).unwrap();
+      await uploadFiles({ commentId, key: ticketKey, files: pending }).unwrap();
       setPending([]);
       setRetryCommentId(null);
       setError(null);
     } catch (err) {
       setRetryCommentId(commentId);
-      setError(`Comment đã gửi nhưng chưa tải được ảnh: ${errorMessage(err)}. Bấm "Tải lại ảnh" để thử lại.`);
+      setError(`Comment đã gửi nhưng chưa tải được file: ${errorMessage(err)}. Bấm "Tải lại file" để thử lại.`);
     }
   };
 
@@ -172,12 +195,12 @@ const CommentList = ({ ticketKey }: { ticketKey: string }) => {
         ))}
       </ul>
       <div className="space-y-2 border-t border-line pt-4">
-        <ImagePicker onFiles={(files) => setPending((p) => [...p, ...files])} disabled={sending}>
+        <FilePicker onFiles={(files) => setPending((p) => [...p, ...files])} disabled={sending}>
           {retryCommentId === null && (
             <MentionInput value={body} onChange={setBody} users={users ?? []} placeholder="Viết comment... gõ @ để nhắc tên" />
           )}
-        </ImagePicker>
-        <PendingImages files={pending} onRemove={(i) => setPending((p) => p.filter((_, j) => j !== i))} />
+        </FilePicker>
+        <PendingFiles files={pending} onRemove={(i) => setPending((p) => p.filter((_, j) => j !== i))} />
         {error && <p className="text-sm text-danger">{error}</p>}
         {retryCommentId === null ? (
           <button className={btnPrimary} onClick={send} disabled={sending || !body.trim()}>
@@ -186,7 +209,7 @@ const CommentList = ({ ticketKey }: { ticketKey: string }) => {
         ) : (
           <div className="flex gap-2">
             <button className={btnPrimary} onClick={send} disabled={sending || pending.length === 0}>
-              Tải lại ảnh
+              Tải lại file
             </button>
             <button
               className={btnSecondary}

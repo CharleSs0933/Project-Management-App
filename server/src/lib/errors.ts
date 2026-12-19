@@ -1,5 +1,6 @@
 import { ErrorRequestHandler, NextFunction, Request, RequestHandler, Response } from "express";
 import { MulterError } from "multer";
+import { MSG_TOO_LARGE, MSG_TOO_MANY } from "./uploads";
 
 export class AppError extends Error {
   constructor(
@@ -17,14 +18,14 @@ export const asyncHandler =
   };
 
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
-  // Đã gửi một phần response (vd. client hủy giữa lúc tải ảnh): không thể trả lỗi nữa.
+  // Đã gửi một phần response (vd. client hủy giữa lúc tải file): không thể trả lỗi nữa.
   if (res.headersSent) return;
   if (err instanceof AppError) {
     res.status(err.status).json({ message: err.message });
     return;
   }
   if (err instanceof MulterError) {
-    const message = err.code === "LIMIT_FILE_SIZE" ? "Ảnh vượt quá 10MB" : "Tối đa 10 ảnh mỗi lần";
+    const message = err.code === "LIMIT_FILE_SIZE" ? MSG_TOO_LARGE : MSG_TOO_MANY;
     res.status(400).json({ message });
     return;
   }

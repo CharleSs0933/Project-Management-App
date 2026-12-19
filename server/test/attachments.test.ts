@@ -7,6 +7,8 @@ import { createTicket, createUser, loginAs, resetDb, setupProject } from "./help
 
 beforeEach(resetDb);
 
+const MSG_BAD = "Loại file không được hỗ trợ. Chỉ nhận ảnh, PDF, Word, Excel, PowerPoint, TXT, CSV, ZIP, RAR, 7Z";
+
 // PNG 1×1 hợp lệ.
 const png = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
@@ -58,11 +60,50 @@ it("GET file → 200, đúng bytes và content-type", async () => {
   expect(Buffer.compare(res.body, png)).toBe(0);
 });
 
-it("sai loại (.txt) → 400", async () => {
+it("sai loại (.exe, .html) → 400", async () => {
   const { agent } = await ctx();
-  const res = await agent.post("/tickets/PRJ-1/attachments").attach("files", Buffer.from("hi"), "a.txt");
-  expect(res.status).toBe(400);
-  expect(res.body.message).toBe("Chỉ nhận ảnh PNG, JPG, GIF hoặc WEBP");
+  for (const name of ["a.exe", "a.html", "noext"]) {
+    const res = await agent.post("/tickets/PRJ-1/attachments").attach("files", Buffer.from("hi"), name);
+    expect(res.status).toBe(400);
+    expect(res.body.message).toBe(MSG_BAD);
+  }
+});
+
+it("tài liệu: PDF, DOCX, XLSX, CSV, ZIP → 201, MIME chuẩn dù trình duyệt gửi MIME khác", async () => {
+  const { agent } = await ctx();
+  const res = await agent
+    .post("/tickets/PRJ-1/attachments")
+    .attach("files", Buffer.from("%PDF-1.4"), { filename: "Báo cáo.pdf", contentType: "application/pdf" })
+    .attach("files", Buffer.from("PK"), { filename: "spec.docx", contentType: "application/octet-stream" })
+    .attach("files", Buffer.from("PK"), "data.xlsx")
+    .attach("files", Buffer.from("a,b"), { filename: "list.csv", contentType: "application/vnd.ms-excel" })
+    .attach("files", Buffer.from("PK"), { filename: "src.ZIP", contentType: "application/x-zip-compressed" });
+  expect(res.status).toBe(201);
+  expect(res.body.map((a: any) => [a.fileName, a.mimeType])).toEqual([
+    ["Báo cáo.pdf", "application/pdf"],
+    ["spec.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
+    ["data.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"],
+    ["list.csv", "text/csv"],
+    ["src.ZIP", "application/zip"],
+  ]);
+});
+
+it("GET file: ảnh và PDF mở trực tiếp; file khác bị ép tải xuống; luôn có nosniff", async () => {
+  const { agent } = await ctx();
+  const [img, pdf, txt] = (
+    await agent
+      .post("/tickets/PRJ-1/attachments")
+      .attach("files", png, "a.png")
+      .attach("files", Buffer.from("%PDF-1.4"), "b.pdf")
+      .attach("files", Buffer.from("<script>alert(1)</script>"), "c.txt")
+  ).body;
+  const head = async (id: number) => (await agent.get(`/attachments/${id}/file`)).headers;
+  expect((await head(img.id))["content-disposition"]).toMatch(/^inline;/);
+  expect((await head(pdf.id))["content-disposition"]).toMatch(/^inline;/);
+  const t = await head(txt.id);
+  expect(t["content-disposition"]).toMatch(/^attachment;/);
+  expect(t["content-type"]).toMatch(/^text\/plain/);
+  expect(t["x-content-type-options"]).toBe("nosniff");
 });
 
 it("ảnh .svg → 400", async () => {
@@ -71,7 +112,7 @@ it("ảnh .svg → 400", async () => {
     .post("/tickets/PRJ-1/attachments")
     .attach("files", Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'/>"), { filename: "x.svg", contentType: "image/svg+xml" });
   expect(res.status).toBe(400);
-  expect(res.body.message).toBe("Chỉ nhận ảnh PNG, JPG, GIF hoặc WEBP");
+  expect(res.body.message).toBe(MSG_BAD);
 });
 
 it("đuôi .png nhưng MIME text/plain → 400", async () => {
@@ -87,33 +128,35 @@ it("1 ảnh hợp lệ + 1 sai loại → 400, không có bản ghi, thư mục 
   const res = await agent
     .post("/tickets/PRJ-1/attachments")
     .attach("files", png, "a.png")
-    .attach("files", Buffer.from("hi"), "b.txt");
+    .attach("files", Buffer.from("hi"), "b.exe");
   expect(res.status).toBe(400);
   expect(await prisma.attachment.count()).toBe(0);
   expect(filesOnDisk()).toHaveLength(0);
 });
 
-it("quá 10MB → 400", async () => {
+it("quá 20MB → 400; đúng 20MB → 201", async () => {
   const { agent } = await ctx();
-  const res = await agent.post("/tickets/PRJ-1/attachments").attach("files", Buffer.alloc(10 * 1024 * 1024 + 1), "big.png");
+  const res = await agent.post("/tickets/PRJ-1/attachments").attach("files", Buffer.alloc(20 * 1024 * 1024 + 1), "big.zip");
   expect(res.status).toBe(400);
-  expect(res.body.message).toBe("Ảnh vượt quá 10MB");
+  expect(res.body.message).toBe("File vượt quá 20MB");
+  const ok = await agent.post("/tickets/PRJ-1/attachments").attach("files", Buffer.alloc(20 * 1024 * 1024), "max.zip");
+  expect(ok.status).toBe(201);
 });
 
-it("11 ảnh → 400", async () => {
+it("11 file → 400", async () => {
   const { agent } = await ctx();
   let req = agent.post("/tickets/PRJ-1/attachments");
   for (let i = 0; i < 11; i++) req = req.attach("files", png, `${i}.png`);
   const res = await req;
   expect(res.status).toBe(400);
-  expect(res.body.message).toBe("Tối đa 10 ảnh mỗi lần");
+  expect(res.body.message).toBe("Tối đa 10 file mỗi lần");
 });
 
 it("không có file → 400", async () => {
   const { agent } = await ctx();
   const res = await agent.post("/tickets/PRJ-1/attachments").field("x", "1");
   expect(res.status).toBe(400);
-  expect(res.body.message).toBe("Chưa chọn ảnh nào");
+  expect(res.body.message).toBe("Chưa chọn file nào");
 });
 
 it("chưa đăng nhập: POST và GET file → 401", async () => {
@@ -137,7 +180,7 @@ it("file trên ổ bị xóa tay → 404", async () => {
   fs.rmSync(storedPath(row.storedName));
   const res = await agent.get(`/attachments/${a.id}/file`);
   expect(res.status).toBe(404);
-  expect(res.body.message).toBe("Không tìm thấy ảnh");
+  expect(res.body.message).toBe("Không tìm thấy file");
 });
 
 it("người khác xóa ảnh ticket → 204, file biến mất, Activity ATTACHMENT_DELETED", async () => {
@@ -236,7 +279,7 @@ describe("gửi file bị gián đoạn", () => {
     try {
       const res = await agent.get(`/attachments/${a.id}/file`);
       expect(res.status).toBe(404);
-      expect(res.body.message).toBe("Không tìm thấy ảnh");
+      expect(res.body.message).toBe("Không tìm thấy file");
     } finally {
       spy.mockRestore();
     }
