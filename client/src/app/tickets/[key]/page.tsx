@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { inputClass } from "@/lib/ui";
+import { inputClass, sectionTitle } from "@/lib/ui";
 import { useGetSprintsQuery } from "@/state/sprintsApi";
 import TicketDetailView, { DetailSlots } from "./TicketDetailView";
 import CommentList from "./CommentList";
@@ -12,15 +12,15 @@ function RelatedWbs({ ticketKey }: { ticketKey: string }) {
   const { data } = useGetTicketWbsQuery(ticketKey);
   return (
     <div className="space-y-2">
-      <h3 className="font-semibold">Tài liệu WBS liên quan</h3>
+      <h3 className={sectionTitle}>Tài liệu WBS liên quan</h3>
       {!data || data.length === 0 ? (
-        <p className="text-sm text-gray-500">Chưa có node WBS nào liên kết tới ticket này.</p>
+        <p className="text-sm text-muted">Chưa có node WBS nào liên kết tới ticket này.</p>
       ) : (
         <ul className="space-y-1 text-sm">
           {data.map((n) => (
             <li key={n.id}>
-              <Link href={`/wbs?node=${n.id}`} className="text-blue-primary hover:underline">
-                <span className="mr-2 font-mono text-gray-500">{n.code}</span>
+              <Link href={`/wbs?node=${n.id}`} className="text-link hover:underline">
+                <span className="mr-2 font-mono text-muted">{n.code}</span>
                 {n.name}
               </Link>
             </li>
@@ -34,7 +34,7 @@ function RelatedWbs({ ticketKey }: { ticketKey: string }) {
 function SprintSelect({ value, onChange }: { value: number | null; onChange: (v: number | null) => void }) {
   const { data: sprints } = useGetSprintsQuery(["PLANNED", "ACTIVE"]);
   return (
-    <select className={`${inputClass} py-1`} value={value ?? ""} onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}>
+    <select className={`${inputClass} py-1.5`} aria-label="Sprint" value={value ?? ""} onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}>
       <option value="">Backlog</option>
       {sprints?.map((s) => (
         <option key={s.id} value={s.id}>
@@ -54,7 +54,7 @@ const slots: DetailSlots = {
       label: "Sprint",
       render: (t, save) =>
         t.type === "EPIC" ? (
-          <span className="text-gray-500">—</span>
+          <span className="text-muted">—</span>
         ) : t.type === "SUBTASK" ? (
           <span>{t.sprintName ?? "Backlog"} (theo ticket cha)</span>
         ) : (

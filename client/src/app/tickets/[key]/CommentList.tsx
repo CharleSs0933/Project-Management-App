@@ -8,7 +8,8 @@ import { useDeleteAttachmentMutation, useUploadCommentAttachmentsMutation } from
 import { format } from "date-fns";
 import MentionInput from "@/components/MentionInput";
 import UserAvatar from "@/components/UserAvatar";
-import { btnPrimary, btnSecondary, errorMessage } from "@/lib/ui";
+import { Loading } from "@/components/PageState";
+import { btnLink, btnLinkDanger, btnPrimary, btnSecondary, errorMessage } from "@/lib/ui";
 import { renderMentions } from "@/lib/mentions";
 import { useGetUsersQuery, useMeQuery } from "@/state/api";
 import {
@@ -43,16 +44,16 @@ function CommentItem({ c, ticketKey, mine }: { c: Comment; ticketKey: string; mi
       <UserAvatar user={c.author} size={30} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline gap-2 text-sm">
-          <strong className="dark:text-white">{c.author.displayName}</strong>
-          <span className="text-xs text-gray-500">{format(new Date(c.createdAt), "HH:mm dd/MM/yyyy")}</span>
-          {c.editedAt && <span className="text-xs text-gray-500">(đã sửa)</span>}
+          <strong>{c.author.displayName}</strong>
+          <span className="text-xs text-muted">{format(new Date(c.createdAt), "HH:mm dd/MM/yyyy")}</span>
+          {c.editedAt && <span className="text-xs text-muted">(đã sửa)</span>}
           {mine && !editing && (
-            <span className="ml-auto flex gap-3 text-xs">
-              <button className="text-blue-primary hover:underline" onClick={() => { setDraft(c.body); setEditing(true); }}>
+            <span className="ml-auto flex gap-3">
+              <button className={`${btnLink} text-xs`} onClick={() => { setDraft(c.body); setEditing(true); }}>
                 Sửa
               </button>
               <button
-                className="text-red-600 hover:underline"
+                className={`${btnLinkDanger} text-xs`}
                 onClick={() => window.confirm("Xóa comment này?") && del({ id: c.id, key: ticketKey })}
               >
                 Xóa
@@ -63,7 +64,7 @@ function CommentItem({ c, ticketKey, mine }: { c: Comment; ticketKey: string; mi
         {editing ? (
           <div className="mt-1 space-y-2">
             <MentionInput value={draft} onChange={setDraft} users={users ?? []} />
-            {error && <p className="text-sm text-red-600">{error}</p>}
+            {error && <p className="text-sm text-danger">{error}</p>}
             <div className="flex gap-2">
               <button className={btnPrimary} onClick={save} disabled={isLoading || !draft.trim()}>
                 Lưu
@@ -74,7 +75,7 @@ function CommentItem({ c, ticketKey, mine }: { c: Comment; ticketKey: string; mi
             </div>
           </div>
         ) : (
-          <p className="mt-1 whitespace-pre-wrap break-words text-sm dark:text-gray-200">{renderMentions(c.body)}</p>
+          <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-ink">{renderMentions(c.body)}</p>
         )}
         {c.attachments.length > 0 && (
           <div className="mt-2">
@@ -89,7 +90,7 @@ function CommentItem({ c, ticketKey, mine }: { c: Comment; ticketKey: string; mi
             />
           </div>
         )}
-        {!editing && error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+        {!editing && error && <p className="mt-1 text-sm text-danger">{error}</p>}
       </div>
     </li>
   );
@@ -107,14 +108,14 @@ function PendingImages({ files, onRemove }: { files: File[]; onRemove: (i: numbe
   return (
     <ul className="flex flex-wrap gap-2">
       {urls.map((u, i) => (
-        <li key={u} className="relative h-16 w-16 overflow-hidden rounded border border-gray-200 dark:border-dark-tertiary">
+        <li key={u} className="relative h-16 w-16 overflow-hidden rounded border border-line">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={u} alt={files[i]?.name ?? ""} className="h-full w-full object-cover" />
           <button
             type="button"
             aria-label="Bỏ ảnh"
             onClick={() => onRemove(i)}
-            className="absolute right-0.5 top-0.5 rounded bg-white/90 p-0.5 text-gray-700 shadow"
+            className="absolute right-0.5 top-0.5 rounded bg-surface/90 p-0.5 text-ink-2 shadow hover:text-danger"
           >
             <X size={12} />
           </button>
@@ -163,21 +164,21 @@ const CommentList = ({ ticketKey }: { ticketKey: string }) => {
 
   return (
     <div className="space-y-4">
-      {isLoading && <p className="text-sm text-gray-500">Đang tải...</p>}
-      {comments && comments.length === 0 && <p className="text-sm text-gray-500">Chưa có comment</p>}
-      <ul className="space-y-4">
+      {isLoading && <Loading />}
+      {comments && comments.length === 0 && <p className="text-sm text-muted">Chưa có comment</p>}
+      <ul className="space-y-5">
         {comments?.map((c) => (
           <CommentItem key={c.id} c={c} ticketKey={ticketKey} mine={c.author.id === me?.user.id} />
         ))}
       </ul>
-      <div className="space-y-2">
+      <div className="space-y-2 border-t border-line pt-4">
         <ImagePicker onFiles={(files) => setPending((p) => [...p, ...files])} disabled={sending}>
           {retryCommentId === null && (
             <MentionInput value={body} onChange={setBody} users={users ?? []} placeholder="Viết comment... gõ @ để nhắc tên" />
           )}
         </ImagePicker>
         <PendingImages files={pending} onRemove={(i) => setPending((p) => p.filter((_, j) => j !== i))} />
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-danger">{error}</p>}
         {retryCommentId === null ? (
           <button className={btnPrimary} onClick={send} disabled={sending || !body.trim()}>
             {sending ? "Đang gửi…" : "Gửi"}

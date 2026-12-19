@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import UserAvatar from "@/components/UserAvatar";
-import { inputClass } from "@/lib/ui";
+import { inputClass, popoverClass } from "@/lib/ui";
 import { fold } from "@/lib/mentions";
 import type { User } from "@/state/api";
 
@@ -58,6 +58,7 @@ const MentionInput = ({ value, onChange, users, placeholder, rows = 3 }: Props) 
         rows={rows}
         value={value}
         placeholder={placeholder}
+        aria-label={placeholder ?? "Nội dung"}
         onChange={(e) => {
           onChange(e.target.value);
           detect(e.target.value, e.target.selectionStart);
@@ -80,7 +81,7 @@ const MentionInput = ({ value, onChange, users, placeholder, rows = 3 }: Props) 
         onBlur={() => setTimeout(() => setQuery(null), 150)}
       />
       {matches.length > 0 && (
-        <ul className="absolute z-20 mt-1 w-64 rounded border border-gray-200 bg-white shadow-lg dark:border-dark-tertiary dark:bg-dark-secondary">
+        <ul className={`${popoverClass} absolute z-20 mt-1 w-64 overflow-hidden py-1`} role="listbox">
           {matches.map((u, i) => (
             <li
               key={u.id}
@@ -88,13 +89,15 @@ const MentionInput = ({ value, onChange, users, placeholder, rows = 3 }: Props) 
                 e.preventDefault();
                 pick(u);
               }}
-              className={`flex cursor-pointer items-center gap-2 px-3 py-2 text-sm dark:text-gray-200 ${
-                i === active ? "bg-gray-100 dark:bg-dark-tertiary" : ""
+              role="option"
+              aria-selected={i === active}
+              className={`flex cursor-pointer items-center gap-2 px-3 py-2 text-sm ${
+                i === active ? "bg-subtle" : ""
               }`}
             >
               <UserAvatar user={u} size={22} />
               {u.displayName}
-              <span className="text-xs text-gray-500">@{u.username}</span>
+              <span className="text-xs text-muted">@{u.username}</span>
             </li>
           ))}
         </ul>

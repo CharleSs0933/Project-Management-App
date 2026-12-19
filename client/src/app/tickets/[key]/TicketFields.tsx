@@ -10,11 +10,12 @@ import { TicketDetail, TicketInput, TicketType, useGetEpicsQuery, useUpdateTicke
 
 export type ExtraField = { label: string; render: (t: TicketDetail, save: (p: TicketInput) => void) => React.ReactNode };
 
+/** Dùng <label> bao ngoài để trình đọc màn hình gắn nhãn cho ô chọn bên trong. */
 const Row = ({ label, children }: { label: string; children: React.ReactNode }) => (
-  <div className="grid grid-cols-[120px_1fr] items-center gap-2 text-sm dark:text-gray-200">
-    <span className="text-gray-500">{label}</span>
+  <label className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-2 text-sm">
+    <span className="text-muted">{label}</span>
     <div>{children}</div>
-  </div>
+  </label>
 );
 
 const TicketFields = ({ ticket, extra }: { ticket: TicketDetail; extra?: ExtraField[] }) => {
@@ -35,7 +36,7 @@ const TicketFields = ({ ticket, extra }: { ticket: TicketDetail; extra?: ExtraFi
 
   const typeOptions: TicketType[] =
     ticket.type === "SUBTASK" ? ["SUBTASK"] : ticket.type === "EPIC" ? ["EPIC", "STORY", "TASK", "BUG"] : ["STORY", "TASK", "BUG", "EPIC"];
-  const sel = `${inputClass} py-1`;
+  const sel = `${inputClass} py-1.5`;
 
   return (
     <div className="space-y-3">
@@ -131,7 +132,7 @@ const TicketFields = ({ ticket, extra }: { ticket: TicketDetail; extra?: ExtraFi
       </Row>
       <Row label="Ngày tạo">{format(new Date(ticket.createdAt), "HH:mm dd/MM/yyyy")}</Row>
       <Row label="Cập nhật">{format(new Date(ticket.updatedAt), "HH:mm dd/MM/yyyy")}</Row>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
     </div>
   );
 };

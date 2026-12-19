@@ -9,9 +9,9 @@ import Header from "@/components/Header";
 import UserAvatar from "@/components/UserAvatar";
 import TicketFormModal from "@/components/TicketFormModal";
 import { PriorityBadge, StatusBadge, TypeBadge } from "@/components/TicketBadges";
-import { useAppSelector } from "@/app/redux";
-import { dataGridClassNames, dataGridSxStyles } from "@/lib/utils";
-import { btnPrimary } from "@/lib/ui";
+import { Plus } from "lucide-react";
+import { dataGridClassNames, dataGridSx } from "@/lib/utils";
+import { btnPrimary, pageClass } from "@/lib/ui";
 import { filterToQuery, Ticket, TicketFilter, useGetTicketsQuery } from "@/state/ticketsApi";
 import TicketFilters from "./TicketFilters";
 
@@ -37,7 +37,7 @@ export const ticketColumns: GridColDef<Ticket>[] = [
     headerName: "Mã",
     width: 100,
     renderCell: (p) => (
-      <Link href={`/tickets/${p.row.key}`} className="font-medium text-blue-primary hover:underline">
+      <Link href={`/tickets/${p.row.key}`} className="font-medium text-link hover:underline">
         {p.row.key}
       </Link>
     ),
@@ -49,7 +49,7 @@ export const ticketColumns: GridColDef<Ticket>[] = [
     flex: 1,
     minWidth: 220,
     renderCell: (p) => (
-      <Link href={`/tickets/${p.row.key}`} className="hover:underline">
+      <Link href={`/tickets/${p.row.key}`} className="truncate text-ink hover:text-link">
         {p.row.title}
       </Link>
     ),
@@ -68,7 +68,7 @@ export const ticketColumns: GridColDef<Ticket>[] = [
           <span>{p.row.assignee.displayName}</span>
         </div>
       ) : (
-        <span className="text-gray-500">Chưa giao</span>
+        <span className="text-muted">Chưa giao</span>
       ),
   },
   { field: "epicKey", headerName: "Epic", width: 90 },
@@ -85,7 +85,6 @@ function TicketsInner({ extraColumns, sprintOptions }: { extraColumns?: GridColD
   const router = useRouter();
   const pathname = usePathname();
   const sp = useSearchParams();
-  const isDarkMode = useAppSelector((s) => s.global.isDarkMode);
   const [filter, setFilter] = useState<TicketFilter>(() => parseFilter(new URLSearchParams(sp.toString())));
   const [debounced, setDebounced] = useState(filter);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -104,12 +103,13 @@ function TicketsInner({ extraColumns, sprintOptions }: { extraColumns?: GridColD
   const columns = useMemo(() => [...ticketColumns, ...(extraColumns ?? [])], [extraColumns]);
 
   return (
-    <div className="flex w-full flex-col gap-4 p-8">
+    <div className={pageClass}>
       <Header
         name="Tickets"
+        description="Tìm và lọc mọi ticket trong dự án. Bộ lọc được lưu trên URL để chia sẻ."
         buttonComponent={
           <button className={btnPrimary} onClick={() => setIsModalOpen(true)}>
-            Tạo ticket
+            <Plus className="h-4 w-4" aria-hidden /> Tạo ticket
           </button>
         }
       />
@@ -121,7 +121,7 @@ function TicketsInner({ extraColumns, sprintOptions }: { extraColumns?: GridColD
           loading={isFetching}
           getRowId={(r) => r.id}
           className={dataGridClassNames}
-          sx={dataGridSxStyles(isDarkMode)}
+          sx={dataGridSx}
           initialState={{ pagination: { paginationModel: { pageSize: 25 } } }}
           pageSizeOptions={[25, 50, 100]}
         />

@@ -47,16 +47,16 @@ export function describeActivity(a: Activity): string {
 
 const ActivityList = ({ ticketKey }: { ticketKey: string }) => {
   const { data, isLoading } = useGetActivitiesQuery(ticketKey);
-  if (isLoading) return <p className="text-sm text-gray-500">Đang tải...</p>;
-  if (!data?.length) return <p className="text-sm text-gray-500">Chưa có lịch sử</p>;
+  if (isLoading) return <p className="text-sm text-muted">Đang tải...</p>;
+  if (!data?.length) return <p className="text-sm text-muted">Chưa có lịch sử</p>;
   return (
-    <ul className="space-y-3">
+    <ul className="space-y-3.5">
       {data.map((a) => (
-        <li key={a.id} className="flex items-start gap-2 text-sm dark:text-gray-200">
+        <li key={a.id} className="flex items-start gap-2 text-sm">
           <UserAvatar user={a.actor} size={24} />
-          <div>
-            <strong>{a.actor.displayName}</strong> {describeActivity(a)}
-            <span className="ml-2 text-xs text-gray-500">{format(new Date(a.createdAt), "HH:mm dd/MM/yyyy")}</span>
+          <div className="min-w-0 leading-relaxed text-ink-2">
+            <strong className="font-semibold text-ink">{a.actor.displayName}</strong> {describeActivity(a)}
+            <span className="ml-2 text-xs text-muted">{format(new Date(a.createdAt), "HH:mm dd/MM/yyyy")}</span>
           </div>
         </li>
       ))}

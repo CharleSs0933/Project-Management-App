@@ -3,8 +3,10 @@
 import { useAppDispatch, useAppSelector } from "@/app/redux";
 import { setIsDarkMode, setIsSidebarCollapsed } from "@/state";
 import { ROLE_LABEL, useLogoutMutation, useMeQuery } from "@/state/api";
-import { LogOut, Menu, Moon, Sun } from "lucide-react";
+import { LogOut, Moon, PanelLeftOpen, Sun } from "lucide-react";
 import NotificationBell from "@/components/NotificationBell";
+import UserAvatar from "@/components/UserAvatar";
+import { iconBtn } from "@/lib/ui";
 
 const Navbar = () => {
   const dispatch = useAppDispatch();
@@ -22,40 +24,44 @@ const Navbar = () => {
   };
 
   return (
-    <div className="flex items-center justify-between bg-white px-4 py-3 dark:bg-black">
-      <div className="flex items-center gap-8">
+    <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-line bg-surface/90 px-4 backdrop-blur">
+      <div className="flex items-center gap-2">
         {isSidebarCollapsed && (
-          <button onClick={() => dispatch(setIsSidebarCollapsed(false))}>
-            <Menu className="h-8 w-8 dark:text-white" />
+          <button
+            className={iconBtn}
+            onClick={() => dispatch(setIsSidebarCollapsed(false))}
+            aria-label="Mở thanh bên"
+            title="Mở thanh bên"
+          >
+            <PanelLeftOpen className="h-5 w-5" />
           </button>
         )}
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1">
         <NotificationBell />
         <button
           onClick={() => dispatch(setIsDarkMode(!isDarkMode))}
-          className="rounded p-2 hover:bg-gray-100 dark:hover:bg-gray-700"
-          title="Chế độ tối"
+          className={iconBtn}
+          aria-label={isDarkMode ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}
+          title={isDarkMode ? "Giao diện sáng" : "Giao diện tối"}
         >
-          {isDarkMode ? <Sun className="h-6 w-6 dark:text-white" /> : <Moon className="h-6 w-6" />}
+          {isDarkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
         </button>
-        <div className="mx-2 hidden min-h-[2em] w-[0.1rem] bg-gray-200 md:inline-block" />
+        <div className="mx-2 hidden h-6 w-px bg-line md:block" aria-hidden />
         {me && (
-          <span className="text-sm font-medium dark:text-white">
-            {me.displayName}
-            <span className="ml-2 rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-700 dark:bg-dark-tertiary dark:text-gray-200">
-              {ROLE_LABEL[me.role]}
-            </span>
-          </span>
+          <div className="flex items-center gap-2">
+            <UserAvatar user={me} size={30} />
+            <div className="hidden leading-tight md:block">
+              <p className="text-sm font-medium text-ink">{me.displayName}</p>
+              <p className="text-xs text-muted">{ROLE_LABEL[me.role]}</p>
+            </div>
+          </div>
         )}
-        <button
-          onClick={doLogout}
-          className="flex items-center gap-1 rounded p-2 text-sm hover:bg-gray-100 dark:text-white dark:hover:bg-gray-700"
-        >
-          <LogOut className="h-5 w-5" /> Đăng xuất
+        <button onClick={doLogout} className={`${iconBtn} ml-1`} aria-label="Đăng xuất" title="Đăng xuất">
+          <LogOut className="h-5 w-5" />
         </button>
       </div>
-    </div>
+    </header>
   );
 };
 

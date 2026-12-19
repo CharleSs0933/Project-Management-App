@@ -11,7 +11,7 @@ export function renderMentions(body: string): ReactNode[] {
     const start = m.index ?? 0;
     if (start > last) out.push(<Fragment key={k++}>{body.slice(last, start)}</Fragment>);
     out.push(
-      <strong key={k++} className="text-blue-600 dark:text-blue-400">
+      <strong key={k++} className="text-link">
         @{m[1]}
       </strong>,
     );

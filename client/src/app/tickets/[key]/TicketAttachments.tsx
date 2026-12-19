@@ -38,8 +38,8 @@ export default function TicketAttachments({ ticketKey, items }: { ticketKey: str
       <h3 className="mb-2 text-sm font-semibold">Ảnh đính kèm ({items.length})</h3>
       <AttachmentGrid items={items} canDelete={() => true} onDelete={remove} />
       <ImagePicker onFiles={add} pasteTarget="window" disabled={isLoading} />
-      {isLoading && <p className="mt-1 text-sm text-gray-500">Đang tải ảnh…</p>}
-      {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+      {isLoading && <p className="mt-1 text-sm text-muted">Đang tải ảnh…</p>}
+      {error && <p className="mt-1 text-sm text-danger">{error}</p>}
     </div>
   );
 }

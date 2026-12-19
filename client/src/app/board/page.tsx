@@ -5,10 +5,11 @@ import Link from "next/link";
 import { DndProvider, useDrop } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
 import Header from "@/components/Header";
+import { Empty, Loading } from "@/components/PageState";
 import UserAvatar from "@/components/UserAvatar";
 import { DND_TICKET, DragTicket } from "@/lib/dnd";
 import { STATUS_COLOR, STATUS_LABEL, STATUS_ORDER } from "@/lib/labels";
-import { errorMessage } from "@/lib/ui";
+import { chipClass, errorMessage, errorText, pageClass } from "@/lib/ui";
 import { useAppDispatch } from "@/app/redux";
 import { sprintsApi, useGetActiveSprintQuery } from "@/state/sprintsApi";
 import { Ticket, TicketStatus, useUpdateTicketMutation } from "@/state/ticketsApi";
@@ -26,12 +27,12 @@ function Column({ status, tickets, onDrop }: { status: TicketStatus; tickets: Ti
       ref={(el) => {
         drop(el);
       }}
-      className={`flex min-h-[400px] flex-col gap-3 rounded-lg p-2 ${isOver ? "bg-blue-100 dark:bg-dark-tertiary" : "bg-gray-100 dark:bg-black"}`}
+      className={`flex min-h-[420px] flex-col gap-2 rounded-xl border p-2 transition-colors ${isOver ? "border-dashed border-primary bg-primary-soft" : "border-transparent bg-subtle"}`}
     >
-      <div className="flex items-center gap-2 rounded bg-white px-3 py-2 dark:bg-dark-secondary">
-        <span className="h-3 w-3 rounded-full" style={{ backgroundColor: STATUS_COLOR[status] }} />
-        <h3 className="font-semibold dark:text-white">{STATUS_LABEL[status]}</h3>
-        <span className="ml-auto rounded-full bg-gray-200 px-2 text-xs dark:bg-dark-tertiary dark:text-gray-200">
+      <div className="flex items-center gap-2 px-2 py-1.5">
+        <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: STATUS_COLOR[status] }} aria-hidden />
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-2">{STATUS_LABEL[status]}</h3>
+        <span className="ml-auto rounded-full bg-surface px-2 py-0.5 text-xs font-medium tabular-nums text-ink-2">
           {tickets.length}
         </span>
       </div>
@@ -75,17 +76,17 @@ export default function BoardPage() {
     [sprint, dispatch, updateTicket],
   );
 
-  if (isLoading) return <div className="p-8">Đang tải...</div>;
+  if (isLoading) return <div className={pageClass}><Loading /></div>;
   if (!sprint) {
     return (
-      <div className="p-8">
+      <div className={pageClass}>
         <Header name="Board" />
-        <p className="text-gray-600 dark:text-gray-300">
+        <Empty>
           Chưa có sprint đang chạy.{" "}
-          <Link href="/backlog" className="text-blue-primary hover:underline">
+          <Link href="/backlog" className="font-medium text-link hover:underline">
             Vào Backlog để start sprint
           </Link>
-        </p>
+        </Empty>
       </div>
     );
   }
@@ -97,15 +98,16 @@ export default function BoardPage() {
 
   return (
     <DndProvider backend={HTML5Backend}>
-      <div className="space-y-4 p-8">
-        <Header name={`Board · ${sprint.name}`} />
-        <p className="-mt-3 text-sm text-gray-600 dark:text-gray-300">
-          {sprint.goal ? `Mục tiêu: ${sprint.goal} · ` : ""}Còn {daysLeft} ngày
-        </p>
-        <div className="flex flex-wrap items-center gap-2">
+      <div className={pageClass}>
+        <Header
+          name={`Board · ${sprint.name}`}
+          description={`${sprint.goal ? `Mục tiêu: ${sprint.goal} · ` : ""}Còn ${daysLeft} ngày`}
+        />
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Lọc theo người được giao">
           <button
             onClick={() => setAssignee("all")}
-            className={`rounded-full px-3 py-1 text-sm ${assignee === "all" ? "bg-blue-primary text-white" : "bg-white dark:bg-dark-secondary dark:text-white"}`}
+            className={chipClass(assignee === "all")}
+            aria-pressed={assignee === "all"}
           >
             Tất cả
           </button>
@@ -113,20 +115,23 @@ export default function BoardPage() {
             <button
               key={u.id}
               onClick={() => setAssignee(u.id)}
-              className={`rounded-full p-0.5 ${assignee === u.id ? "ring-2 ring-blue-primary" : ""}`}
+              className={`rounded-full p-0.5 ring-offset-2 ring-offset-canvas transition-shadow ${assignee === u.id ? "ring-2 ring-primary" : "hover:ring-2 hover:ring-line-strong"}`}
               title={u.displayName}
+              aria-label={`Chỉ xem việc của ${u.displayName}`}
+              aria-pressed={assignee === u.id}
             >
               <UserAvatar user={u} size={30} />
             </button>
           ))}
           <button
             onClick={() => setAssignee("none")}
-            className={`rounded-full px-3 py-1 text-sm ${assignee === "none" ? "bg-blue-primary text-white" : "bg-white dark:bg-dark-secondary dark:text-white"}`}
+            className={chipClass(assignee === "none")}
+            aria-pressed={assignee === "none"}
           >
             Chưa giao
           </button>
         </div>
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p role="alert" className={errorText}>{error}</p>}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
           {STATUS_ORDER.map((s) => (
             <Column key={s} status={s} tickets={visible.filter((t) => t.status === s)} onDrop={onDrop} />

@@ -1,7 +1,7 @@
 "use client";
 
 import { format } from "date-fns";
-import { btnPrimary, btnSecondary, cardClass } from "@/lib/ui";
+import { btnPrimary, btnSecondary, cardClass, sectionTitle } from "@/lib/ui";
 import type { SprintWithTickets } from "@/state/sprintsApi";
 import Lane from "./Lane";
 
@@ -18,13 +18,13 @@ type Props = {
 const SprintBlock = ({ sprint, hasActive, onStart, onComplete, onEdit, onDelete, onError }: Props) => {
   const points = sprint.tickets.reduce((s, t) => s + (t.storyPoints ?? 0), 0);
   return (
-    <div className={`${cardClass} space-y-2`}>
+    <section className={`${cardClass} space-y-3 ${sprint.state === "ACTIVE" ? "border-l-4 border-l-primary" : ""}`}>
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="text-lg font-semibold">{sprint.name}</h2>
+        <h2 className={sectionTitle}>{sprint.name}</h2>
         {sprint.state === "ACTIVE" && (
-          <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-800">Đang chạy</span>
+          <span className="rounded-md bg-success-soft px-1.5 py-0.5 text-xs font-medium text-success ring-1 ring-inset ring-success/25">Đang chạy</span>
         )}
-        <span className="text-sm text-gray-500">
+        <span className="text-sm text-muted">
           {format(new Date(sprint.startDate), "dd/MM")} – {format(new Date(sprint.endDate), "dd/MM/yyyy")} ·{" "}
           {sprint.tickets.length} ticket · {points} point
         </span>
@@ -54,9 +54,9 @@ const SprintBlock = ({ sprint, hasActive, onStart, onComplete, onEdit, onDelete,
           )}
         </div>
       </div>
-      {sprint.goal && <p className="text-sm text-gray-600 dark:text-gray-300">Mục tiêu: {sprint.goal}</p>}
+      {sprint.goal && <p className="text-sm text-ink-2">Mục tiêu: {sprint.goal}</p>}
       <Lane tickets={sprint.tickets} sprintId={sprint.id} emptyText="Kéo ticket vào đây" onError={onError} />
-    </div>
+    </section>
   );
 };
 

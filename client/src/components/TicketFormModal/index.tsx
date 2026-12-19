@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Modal from "@/components/Modal";
-import { btnPrimary, errorMessage, inputClass } from "@/lib/ui";
+import { btnPrimary, errorMessage, inputClass, labelClass } from "@/lib/ui";
 import { PRIORITY_LABEL, PRIORITY_ORDER, SEVERITIES, SEVERITY_LABEL, TYPE_LABEL } from "@/lib/labels";
 import { useGetUsersQuery } from "@/state/api";
 import {
@@ -91,12 +91,12 @@ const TicketFormModal = ({ isOpen, onClose, defaults, onCreated }: Props) => {
     }
   };
 
-  const label = "block text-sm dark:text-gray-200";
+  const label = labelClass;
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} name="Tạo ticket">
-      <form className="space-y-3" onSubmit={submit}>
-        <div className="grid grid-cols-2 gap-3">
+      <form className="space-y-4" onSubmit={submit}>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className={label}>
             Loại
             <select className={`${inputClass} mt-1`} value={form.type} onChange={set("type")}>
@@ -152,7 +152,7 @@ const TicketFormModal = ({ isOpen, onClose, defaults, onCreated }: Props) => {
             </select>
           </label>
         )}
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <label className={label}>
             Người được giao
             <select className={`${inputClass} mt-1`} value={form.assigneeId} onChange={set("assigneeId")}>
@@ -176,7 +176,8 @@ const TicketFormModal = ({ isOpen, onClose, defaults, onCreated }: Props) => {
           </label>
         </div>
         {form.type === "BUG" && (
-          <div className="space-y-3 rounded border border-red-200 p-3">
+          <fieldset className="space-y-3 rounded-lg border border-danger/30 bg-danger-soft/40 p-4">
+            <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-danger">Thông tin bug</legend>
             <label className={label}>
               Mức độ nghiêm trọng
               <select className={`${inputClass} mt-1`} value={form.severity} onChange={set("severity")}>
@@ -196,9 +197,9 @@ const TicketFormModal = ({ isOpen, onClose, defaults, onCreated }: Props) => {
               Môi trường
               <input className={`${inputClass} mt-1`} value={form.environment} onChange={set("environment")} />
             </label>
-          </div>
+          </fieldset>
         )}
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
         <button type="submit" className={`${btnPrimary} w-full`} disabled={isLoading || !form.title.trim()}>
           Tạo ticket
         </button>

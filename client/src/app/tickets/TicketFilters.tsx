@@ -1,6 +1,7 @@
 "use client";
 
-import { inputClass } from "@/lib/ui";
+import { Search } from "lucide-react";
+import { cardClass, chipClass, inputClass } from "@/lib/ui";
 import { PRIORITY_LABEL, PRIORITY_ORDER, STATUS_LABEL, STATUS_ORDER, TICKET_TYPES, TYPE_LABEL } from "@/lib/labels";
 import { useGetUsersQuery } from "@/state/api";
 import { TicketFilter, useGetEpicsQuery } from "@/state/ticketsApi";
@@ -26,8 +27,8 @@ function Multi<T extends string>({
 }) {
   const sel = selected ?? [];
   return (
-    <div className="flex flex-wrap items-center gap-1 text-sm">
-      <span className="mr-1 text-gray-500">{label}:</span>
+    <div className="flex flex-wrap items-center gap-1.5 text-sm" role="group" aria-label={label}>
+      <span className="w-24 shrink-0 text-xs font-semibold uppercase tracking-wider text-muted">{label}</span>
       {options.map((o) => {
         const on = sel.includes(o);
         return (
@@ -35,11 +36,8 @@ function Multi<T extends string>({
             key={o}
             type="button"
             onClick={() => onChange(on ? sel.filter((x) => x !== o) : [...sel, o])}
-            className={`rounded-full border px-2 py-0.5 ${
-              on
-                ? "border-blue-primary bg-blue-primary text-white"
-                : "border-gray-300 bg-white text-gray-700 dark:border-dark-tertiary dark:bg-dark-secondary dark:text-gray-200"
-            }`}
+            className={chipClass(on)}
+            aria-pressed={on}
           >
             {labels[o]}
           </button>
@@ -55,16 +53,22 @@ const TicketFilters = ({ value, onChange, sprintOptions }: Props) => {
   const set = (patch: Partial<TicketFilter>) => onChange({ ...value, ...patch });
 
   return (
-    <div className="space-y-2 rounded-lg bg-white p-4 shadow dark:bg-dark-secondary">
+    <div className={`${cardClass} space-y-3`}>
       <div className="flex flex-wrap gap-3">
-        <input
-          className={`${inputClass} max-w-xs`}
-          placeholder="Tìm theo mã hoặc tiêu đề..."
-          value={value.q ?? ""}
-          onChange={(e) => set({ q: e.target.value || undefined })}
-        />
+        <div className="relative w-full max-w-xs">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
+          <input
+            className={`${inputClass} pl-9`}
+            placeholder="Tìm theo mã hoặc tiêu đề…"
+            aria-label="Tìm ticket"
+            type="search"
+            value={value.q ?? ""}
+            onChange={(e) => set({ q: e.target.value || undefined })}
+          />
+        </div>
         <select
           className={`${inputClass} max-w-[200px]`}
+          aria-label="Người được giao"
           value={value.assigneeId === undefined ? "" : String(value.assigneeId)}
           onChange={(e) =>
             set({ assigneeId: e.target.value === "" ? undefined : e.target.value === "none" ? "none" : Number(e.target.value) })
@@ -80,6 +84,7 @@ const TicketFilters = ({ value, onChange, sprintOptions }: Props) => {
         </select>
         <select
           className={`${inputClass} max-w-[240px]`}
+          aria-label="Epic"
           value={value.epicId ?? ""}
           onChange={(e) => set({ epicId: e.target.value ? Number(e.target.value) : undefined })}
         >
@@ -93,6 +98,7 @@ const TicketFilters = ({ value, onChange, sprintOptions }: Props) => {
         {sprintOptions && (
           <select
             className={`${inputClass} max-w-[200px]`}
+            aria-label="Sprint"
             value={value.sprint === undefined ? "" : String(value.sprint)}
             onChange={(e) =>
               set({ sprint: e.target.value === "" ? undefined : e.target.value === "backlog" ? "backlog" : Number(e.target.value) })

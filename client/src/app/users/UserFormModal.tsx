@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Modal from "@/components/Modal";
 import { Role, ROLE_LABEL, User, useCreateUserMutation, useUpdateUserMutation } from "@/state/api";
-import { btnPrimary, errorMessage, inputClass } from "@/lib/ui";
+import { btnPrimary, errorMessage, inputClass, labelClass } from "@/lib/ui";
 
 type Props = { isOpen: boolean; onClose: () => void; user?: User | null };
 
@@ -43,16 +43,16 @@ const UserFormModal = ({ isOpen, onClose, user }: Props) => {
     <Modal isOpen={isOpen} onClose={onClose} name={user ? "Sửa người dùng" : "Thêm người dùng"}>
       <form className="space-y-3" onSubmit={submit}>
         {!user && (
-          <label className="block text-sm dark:text-gray-200">
+          <label className={labelClass}>
             Tên đăng nhập
             <input className={`${inputClass} mt-1`} value={username} onChange={(e) => setUsername(e.target.value)} />
           </label>
         )}
-        <label className="block text-sm dark:text-gray-200">
+        <label className={labelClass}>
           Tên hiển thị
           <input className={`${inputClass} mt-1`} value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
         </label>
-        <label className="block text-sm dark:text-gray-200">
+        <label className={labelClass}>
           Vai trò
           <select className={`${inputClass} mt-1`} value={role} onChange={(e) => setRole(e.target.value as Role)}>
             {(Object.keys(ROLE_LABEL) as Role[]).map((r) => (
@@ -63,7 +63,7 @@ const UserFormModal = ({ isOpen, onClose, user }: Props) => {
           </select>
         </label>
         {!user && (
-          <label className="block text-sm dark:text-gray-200">
+          <label className={labelClass}>
             Mật khẩu ban đầu (tối thiểu 8 ký tự)
             <input
               className={`${inputClass} mt-1`}
@@ -73,7 +73,7 @@ const UserFormModal = ({ isOpen, onClose, user }: Props) => {
             />
           </label>
         )}
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-danger">{error}</p>}
         <button type="submit" className={`${btnPrimary} w-full`} disabled={busy}>
           {user ? "Lưu" : "Tạo tài khoản"}
         </button>

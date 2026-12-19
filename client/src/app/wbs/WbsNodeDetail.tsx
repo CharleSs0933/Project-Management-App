@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { X } from "lucide-react";
 import Markdown from "@/components/Markdown";
+import { Loading } from "@/components/PageState";
 import TicketPicker from "@/components/TicketPicker";
 import { StatusBadge, TypeBadge } from "@/components/TicketBadges";
-import { btnDanger, btnPrimary, btnSecondary, cardClass, errorMessage, inputClass } from "@/lib/ui";
+import { btnDanger, btnLink, btnPrimary, btnSecondary, cardClass, errorMessage, errorText, inputClass, labelClass, sectionTitle } from "@/lib/ui";
 import { useGetUsersQuery } from "@/state/api";
 import {
   WbsNodeInput,
@@ -42,8 +44,8 @@ const WbsNodeDetail = ({ id, descendantCount, onDeleted }: Props) => {
     setErr(null);
   }, [id]);
 
-  if (isLoading) return <div className={cardClass}>Đang tải…</div>;
-  if (error || !node) return <div className={cardClass}>Không tìm thấy node.</div>;
+  if (isLoading) return <div className={cardClass}><Loading /></div>;
+  if (error || !node) return <div className={`${cardClass} text-sm text-muted`}>Không tìm thấy node.</div>;
 
   const save = async (patch: WbsNodeInput) => {
     setErr(null);
@@ -69,22 +71,23 @@ const WbsNodeDetail = ({ id, descendantCount, onDeleted }: Props) => {
   };
 
   return (
-    <div className={`${cardClass} space-y-4`}>
+    <div className={`${cardClass} space-y-6`}>
       <div className="flex items-start gap-2">
-        <span className="pt-2 font-mono text-sm text-gray-500">{node.code}</span>
+        <span className="shrink-0 rounded-md bg-subtle px-2 py-1 font-mono text-sm text-ink-2 tabular-nums">{node.code}</span>
         <input
-          className={`${inputClass} text-lg font-semibold`}
+          aria-label="Tên node"
+          className="w-full rounded-md border border-transparent bg-transparent px-2 py-0.5 text-lg font-semibold text-ink transition-colors hover:border-line-strong focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
           value={name}
           onChange={(e) => setName(e.target.value)}
           onBlur={() => name.trim() !== node.name && save({ name })}
           onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
         />
       </div>
-      {err && <p className="text-sm text-red-600">{err}</p>}
+      {err && <p role="alert" className={errorText}>{err}</p>}
 
       <div className="grid grid-cols-2 gap-4 text-sm">
-        <label className="space-y-1">
-          <span className="text-gray-500">Người phụ trách</span>
+        <label className={`${labelClass} space-y-1`}>
+          <span>Người phụ trách</span>
           <select
             className={inputClass}
             value={node.owner?.id ?? ""}
@@ -98,8 +101,8 @@ const WbsNodeDetail = ({ id, descendantCount, onDeleted }: Props) => {
             ))}
           </select>
         </label>
-        <label className="space-y-1">
-          <span className="text-gray-500">Ước lượng (giờ)</span>
+        <label className={`${labelClass} space-y-1`}>
+          <span>Ước lượng (giờ)</span>
           <input
             type="number"
             min={0}
@@ -117,9 +120,9 @@ const WbsNodeDetail = ({ id, descendantCount, onDeleted }: Props) => {
 
       <section className="space-y-2">
         <div className="flex items-center justify-between">
-          <h3 className="font-semibold">Mô tả</h3>
+          <h3 className={sectionTitle}>Mô tả</h3>
           {!editingDesc && (
-            <button type="button" className="text-sm text-blue-primary hover:underline" onClick={() => setEditingDesc(true)}>
+            <button type="button" className={btnLink} onClick={() => setEditingDesc(true)}>
               Sửa
             </button>
           )}
@@ -153,34 +156,35 @@ const WbsNodeDetail = ({ id, descendantCount, onDeleted }: Props) => {
         ) : node.description ? (
           <Markdown>{node.description}</Markdown>
         ) : (
-          <p className="text-sm text-gray-500">Chưa có mô tả.</p>
+          <p className="text-sm text-muted">Chưa có mô tả.</p>
         )}
       </section>
 
       <section className="space-y-2">
-        <h3 className="font-semibold">
+        <h3 className={sectionTitle}>
           Ticket liên kết{" "}
-          <span className="text-sm font-normal text-gray-500">
+          <span className="text-sm font-normal text-muted">
             ({node.progress.done}/{node.progress.total} Done)
           </span>
         </h3>
-        {node.tickets.length === 0 && <p className="text-sm text-gray-500">Chưa liên kết ticket nào.</p>}
-        <ul className="divide-y divide-gray-100 dark:divide-dark-tertiary">
+        {node.tickets.length === 0 && <p className="text-sm text-muted">Chưa liên kết ticket nào.</p>}
+        <ul className="divide-y divide-line">
           {node.tickets.map((t) => (
-            <li key={t.id} className="flex items-center gap-2 py-1.5 text-sm">
+            <li key={t.id} className="flex items-center gap-2 py-2 text-sm">
               <TypeBadge type={t.type} />
-              <Link href={`/tickets/${t.key}`} className="w-16 shrink-0 font-medium text-blue-primary hover:underline">
+              <Link href={`/tickets/${t.key}`} className="w-16 shrink-0 font-medium text-link hover:underline">
                 {t.key}
               </Link>
-              <span className="flex-1 truncate">{t.title}</span>
+              <span className="min-w-0 flex-1 truncate">{t.title}</span>
               <StatusBadge status={t.status} />
               <button
                 type="button"
                 title="Gỡ liên kết"
-                className="rounded px-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600"
+                aria-label={`Gỡ liên kết ${t.key}`}
+                className="flex h-7 w-7 items-center justify-center rounded-md text-muted transition-colors hover:bg-danger-soft hover:text-danger"
                 onClick={() => run(unlink({ id, ticketKey: t.key }).unwrap())}
               >
-                ✕
+                <X className="h-4 w-4" />
               </button>
             </li>
           ))}
@@ -191,7 +195,7 @@ const WbsNodeDetail = ({ id, descendantCount, onDeleted }: Props) => {
         />
       </section>
 
-      <div className="border-t border-gray-100 pt-4 dark:border-dark-tertiary">
+      <div className="flex justify-end border-t border-line pt-4">
         <button type="button" className={btnDanger} disabled={deleting} onClick={onDelete}>
           Xóa node
         </button>

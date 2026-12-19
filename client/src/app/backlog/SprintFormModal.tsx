@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Modal from "@/components/Modal";
-import { btnPrimary, errorMessage, inputClass } from "@/lib/ui";
+import { btnPrimary, errorMessage, inputClass, labelClass } from "@/lib/ui";
 import { Sprint, useCreateSprintMutation, useUpdateSprintMutation } from "@/state/sprintsApi";
 
 const toDay = (d: Date) => d.toISOString().slice(0, 10);
@@ -41,25 +41,25 @@ const SprintFormModal = ({ isOpen, onClose, sprint }: { isOpen: boolean; onClose
   return (
     <Modal isOpen={isOpen} onClose={onClose} name={sprint ? "Sửa sprint" : "Tạo sprint"}>
       <form className="space-y-3" onSubmit={submit}>
-        <label className="block text-sm dark:text-gray-200">
+        <label className={labelClass}>
           Tên sprint
           <input className={`${inputClass} mt-1`} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
         </label>
-        <label className="block text-sm dark:text-gray-200">
+        <label className={labelClass}>
           Mục tiêu
           <textarea className={`${inputClass} mt-1`} rows={2} value={goal} onChange={(e) => setGoal(e.target.value)} />
         </label>
         <div className="grid grid-cols-2 gap-3">
-          <label className="block text-sm dark:text-gray-200">
+          <label className={labelClass}>
             Ngày bắt đầu
             <input className={`${inputClass} mt-1`} type="date" value={startDate} onChange={(e) => setStart(e.target.value)} />
           </label>
-          <label className="block text-sm dark:text-gray-200">
+          <label className={labelClass}>
             Ngày kết thúc
             <input className={`${inputClass} mt-1`} type="date" value={endDate} onChange={(e) => setEnd(e.target.value)} />
           </label>
         </div>
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-danger">{error}</p>}
         <button className={`${btnPrimary} w-full`} disabled={cState.isLoading || uState.isLoading || !name.trim()}>
           {sprint ? "Lưu" : "Tạo sprint"}
         </button>

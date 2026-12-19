@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useDrag, useDrop } from "react-dnd";
+import { ChevronDown, ChevronRight, Plus } from "lucide-react";
 import type { WbsNode } from "@/state/wbsApi";
 
 export const DND_WBS = "wbs-node";
@@ -84,29 +85,29 @@ function Row(props: RowProps) {
           drag(drop(el));
         }}
         onClick={() => onSelect(node.id)}
-        className={`group flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm dark:text-gray-200 ${
-          selectedId === node.id ? "bg-blue-100 dark:bg-dark-tertiary" : "hover:bg-gray-100 dark:hover:bg-dark-tertiary"
-        } ${isDragging ? "opacity-40" : ""} ${active === "before" ? "border-t-2 border-blue-primary" : ""} ${
-          active === "after" ? "border-b-2 border-blue-primary" : ""
-        } ${active === "inside" ? "ring-2 ring-blue-primary" : ""}`}
+        className={`group flex min-h-[36px] cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors ${
+          selectedId === node.id ? "bg-primary-soft font-medium text-link" : "hover:bg-subtle"
+        } ${isDragging ? "opacity-40" : ""} ${active === "before" ? "border-t-2 border-primary" : ""} ${
+          active === "after" ? "border-b-2 border-primary" : ""
+        } ${active === "inside" ? "ring-2 ring-primary" : ""}`}
       >
         <button
           type="button"
-          className={`w-4 text-gray-500 ${node.children.length === 0 ? "invisible" : ""}`}
+          className={`flex h-5 w-5 items-center justify-center rounded text-muted hover:bg-line hover:text-ink ${node.children.length === 0 ? "invisible" : ""}`}
           onClick={(e) => {
             e.stopPropagation();
             onToggle(node.id);
           }}
           aria-label={isCollapsed ? "Mở" : "Thu gọn"}
         >
-          {isCollapsed ? "▸" : "▾"}
+          {isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
         </button>
-        <span className="w-14 shrink-0 font-mono text-xs text-gray-500">{node.code}</span>
-        <span className="flex-1 truncate">{node.name}</span>
+        <span className="w-14 shrink-0 font-mono text-xs text-muted tabular-nums">{node.code}</span>
+        <span className="min-w-0 flex-1 truncate">{node.name}</span>
         {total > 0 && (
           <span
-            className={`rounded-full px-2 text-xs ${
-              done === total ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-700"
+            className={`shrink-0 rounded-md px-1.5 py-0.5 text-xs font-medium tabular-nums ${
+              done === total ? "bg-success-soft text-success" : "bg-subtle text-ink-2"
             }`}
           >
             {done}/{total} Done
@@ -115,17 +116,18 @@ function Row(props: RowProps) {
         <button
           type="button"
           title="Thêm node con"
-          className="invisible rounded px-1.5 text-gray-500 hover:bg-gray-200 group-hover:visible dark:hover:bg-dark-secondary"
+          aria-label={`Thêm node con cho ${node.code}`}
+          className="invisible flex h-6 w-6 items-center justify-center rounded text-muted hover:bg-line hover:text-ink focus-visible:visible group-hover:visible"
           onClick={(e) => {
             e.stopPropagation();
             onAddChild(node);
           }}
         >
-          +
+          <Plus className="h-4 w-4" />
         </button>
       </div>
       {!isCollapsed && node.children.length > 0 && (
-        <ul className="ml-5 border-l border-gray-200 pl-1 dark:border-dark-tertiary">
+        <ul className="ml-4 border-l border-line pl-2">
           {node.children.map((c) => (
             <Row key={c.id} {...props} node={c} />
           ))}

@@ -4,8 +4,10 @@ import { Suspense, useCallback, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { DndProvider } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
+import { Download, Plus } from "lucide-react";
 import Header from "@/components/Header";
-import { btnPrimary, btnSecondary, cardClass, errorMessage } from "@/lib/ui";
+import { Empty, Loading } from "@/components/PageState";
+import { btnPrimary, btnSecondary, cardClass, errorMessage, errorText, pageClass } from "@/lib/ui";
 import {
   WbsNode,
   useCreateWbsNodeMutation,
@@ -60,30 +62,31 @@ function WbsBody() {
   );
 
   return (
-    <div className="p-6">
+    <div className={pageClass}>
       <Header
         name="WBS"
+        description="Cây phân rã công việc, liên kết tới ticket để theo dõi tiến độ."
         buttonComponent={
-          <div className="flex gap-2">
+          <>
             <a href="/api/wbs/export.csv" className={btnSecondary}>
-              Xuất CSV
+              <Download className="h-4 w-4" aria-hidden /> Xuất CSV
             </a>
             <button type="button" className={btnPrimary} onClick={() => addNode(null)}>
-              Thêm node gốc
+              <Plus className="h-4 w-4" aria-hidden /> Thêm node gốc
             </button>
-          </div>
+          </>
         }
       />
-      {err && <p className="mb-3 text-sm text-red-600">{err}</p>}
+      {err && <p role="alert" className={errorText}>{err}</p>}
       <div className="grid gap-4 lg:grid-cols-[minmax(320px,2fr)_3fr]">
-        <div className={cardClass}>
+        <div className={`${cardClass} self-start`}>
           {isLoading ? (
-            <p>Đang tải…</p>
+            <Loading />
           ) : !tree || tree.length === 0 ? (
-            <p className="text-sm text-gray-500">Chưa có node nào. Bấm “Thêm node gốc” để bắt đầu.</p>
+            <Empty>Chưa có node nào. Bấm “Thêm node gốc” để bắt đầu.</Empty>
           ) : (
             <DndProvider backend={HTML5Backend}>
-              <p className="mb-2 text-xs text-gray-500">
+              <p className="mb-3 rounded-md bg-subtle px-3 py-2 text-xs text-muted">
                 Kéo thả để sắp xếp: thả lên mép trên/dưới một dòng để chèn trước/sau, thả vào giữa để thành node con.
               </p>
               <WbsTree tree={tree} selectedId={selectedId} onSelect={select} onAddChild={addNode} onMove={onMove} />
@@ -99,7 +102,7 @@ function WbsBody() {
               onDeleted={() => select(null)}
             />
           ) : (
-            <div className={`${cardClass} text-sm text-gray-500`}>Chọn một node để xem chi tiết.</div>
+            <Empty className="bg-surface">Chọn một node bên trái để xem chi tiết.</Empty>
           )}
         </div>
       </div>

@@ -2,64 +2,101 @@
 @tailwind components;
 @tailwind utilities;
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+/*
+ * Design tokens (kênh RGB để dùng được độ mờ: bg-primary/10).
+ * Thang neutral = slate, primary = blue-600 (bảng "SaaS General" của ui-ux-pro-max).
+ * Mọi cặp chữ/nền dưới đây đạt WCAG AA (>= 4.5:1).
+ */
+@layer base {
+  :root {
+    --canvas: 248 250 252; /* slate-50: nền ứng dụng */
+    --surface: 255 255 255; /* card, modal, input */
+    --subtle: 241 245 249; /* slate-100: hover, vùng phụ */
+    --line: 226 232 240; /* slate-200 */
+    --line-strong: 203 213 225; /* slate-300 */
+    --ink: 15 23 42; /* slate-900 */
+    --ink-2: 51 65 85; /* slate-700 */
+    --muted: 100 116 139; /* slate-500 */
+    --link: 37 99 235;
+    --primary: 37 99 235; /* blue-600 */
+    --primary-hover: 29 78 216; /* blue-700 */
+    --primary-soft: 239 246 255; /* blue-50 */
+    --danger: 220 38 38;
+    --danger-soft: 254 242 242;
+    --success: 21 128 61;
+    --success-soft: 240 253 244;
+    --warning: 180 83 9;
+    --warning-soft: 255 251 235;
+    color-scheme: light;
+  }
+
+  .dark {
+    --canvas: 2 6 23; /* slate-950 */
+    --surface: 15 23 42; /* slate-900 */
+    --subtle: 30 41 59; /* slate-800 */
+    --line: 39 52 73;
+    --line-strong: 71 85 105; /* slate-600 */
+    --ink: 241 245 249; /* slate-100 */
+    --ink-2: 203 213 225; /* slate-300 */
+    --muted: 148 163 184; /* slate-400 */
+    --link: 96 165 250; /* blue-400 */
+    --primary: 37 99 235;
+    --primary-hover: 59 130 246;
+    --primary-soft: 23 37 84;
+    --danger: 248 113 113;
+    --danger-soft: 69 10 10;
+    --success: 74 222 128;
+    --success-soft: 5 46 22;
+    --warning: 251 191 36;
+    --warning-soft: 69 26 3;
+    color-scheme: dark;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    height: 100%;
+    width: 100%;
+    @apply bg-canvas text-sm text-ink antialiased;
+  }
+
+  /* Vòng focus thống nhất cho bàn phím; không hiện khi bấm chuột. */
+  :focus-visible {
+    @apply outline-none ring-2 ring-primary/60 ring-offset-2 ring-offset-surface;
+  }
+
+  ::selection {
+    @apply bg-primary/20;
+  }
 }
 
-html,
-body,
-#root,
-.app {
-  height: 100%;
-  width: 100%;
-  @apply text-sm;
-  @apply bg-white;
-  @apply dark:bg-black;
+/* Thanh cuộn mảnh nhưng vẫn thấy được (trước đây bị ẩn hoàn toàn). */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--line-strong)) transparent;
 }
-
-/* TIMELINE STYLING */
-.timeline ._3_ygE {
-  @apply rounded-tl-md border border-r-0 border-[#e6e4e4] dark:border-stroke-dark;
-}
-.timeline ._2eZzQ {
-  @apply border-[#e6e4e4] dark:border-stroke-dark;
-}
-.timeline ._2dZTy {
-  @apply fill-white dark:fill-dark-secondary;
-}
-.timeline ._2dZTy:nth-child(even) {
-  @apply fill-[#f5f5f5] dark:fill-dark-tertiary;
-}
-.timeline ._35nLX {
-  @apply fill-white stroke-[#e6e4e4] dark:fill-dark-secondary dark:stroke-stroke-dark;
-}
-.timeline ._9w8d5 {
-  @apply fill-[#333] dark:fill-white;
-}
-.timeline ._34SS0 {
-  @apply bg-white dark:bg-dark-secondary;
-}
-.timeline ._34SS0:nth-of-type(even) {
-  @apply bg-[#f5f5f5] dark:bg-dark-tertiary;
-}
-.timeline ._RuwuK,
-.timeline ._3rUKi,
-.timeline ._1rLuZ {
-  @apply stroke-[#e6e4e4] dark:stroke-stroke-dark;
-}
-.timeline ._3ZbQT {
-  @apply border-l-0 border-[#e6e4e4] dark:border-stroke-dark;
-}
-.timeline ._3T42e {
-  @apply bg-white dark:bg-dark-bg;
-}
-.timeline ._29NTg {
-  @apply dark:text-neutral-500;
-}
-
 ::-webkit-scrollbar {
-  width: 0px;
-  height: 0px;
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: rgb(var(--line-strong));
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

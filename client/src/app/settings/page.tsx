@@ -2,13 +2,17 @@
 
 import { useEffect, useState } from "react";
 import Header from "@/components/Header";
-import { btnPrimary, cardClass, errorMessage, inputClass } from "@/lib/ui";
+import { btnPrimary, cardClass, errorMessage, inputClass, labelClass, pageClass, sectionTitle } from "@/lib/ui";
 import { useChangePasswordMutation, useGetProjectQuery, useUpdateProjectMutation } from "@/state/api";
 
 type Msg = { ok: boolean; text: string } | null;
 
 const MsgLine = ({ msg }: { msg: Msg }) =>
-  msg ? <p className={`text-sm ${msg.ok ? "text-green-700" : "text-red-600"}`}>{msg.text}</p> : null;
+  msg ? (
+    <p role={msg.ok ? "status" : "alert"} className={`text-sm ${msg.ok ? "text-success" : "text-danger"}`}>
+      {msg.text}
+    </p>
+  ) : null;
 
 function PasswordCard() {
   const [changePassword, { isLoading }] = useChangePasswordMutation();
@@ -35,11 +39,21 @@ function PasswordCard() {
   };
 
   return (
-    <form className={`${cardClass} space-y-3`} onSubmit={submit}>
-      <h2 className="text-lg font-semibold">Đổi mật khẩu</h2>
-      <input className={inputClass} type="password" placeholder="Mật khẩu hiện tại" value={current} onChange={(e) => setCurrent(e.target.value)} />
-      <input className={inputClass} type="password" placeholder="Mật khẩu mới (tối thiểu 8 ký tự)" value={next} onChange={(e) => setNext(e.target.value)} />
-      <input className={inputClass} type="password" placeholder="Nhập lại mật khẩu mới" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+    <form className={`${cardClass} space-y-4`} onSubmit={submit}>
+      <h2 className={sectionTitle}>Đổi mật khẩu</h2>
+      <label className={labelClass}>
+        Mật khẩu hiện tại
+        <input className={`${inputClass} mt-1`} type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
+      </label>
+      <label className={labelClass}>
+        Mật khẩu mới
+        <input className={`${inputClass} mt-1`} type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />
+        <span className="mt-1 block text-xs font-normal text-muted">Tối thiểu 8 ký tự.</span>
+      </label>
+      <label className={labelClass}>
+        Nhập lại mật khẩu mới
+        <input className={`${inputClass} mt-1`} type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+      </label>
       <MsgLine msg={msg} />
       <button className={btnPrimary} disabled={isLoading || !current || !next}>
         Đổi mật khẩu
@@ -74,17 +88,18 @@ function ProjectCard() {
   };
 
   return (
-    <form className={`${cardClass} space-y-3`} onSubmit={submit}>
-      <h2 className="text-lg font-semibold">Dự án</h2>
-      <label className="block text-sm">
+    <form className={`${cardClass} space-y-4`} onSubmit={submit}>
+      <h2 className={sectionTitle}>Dự án</h2>
+      <label className={labelClass}>
         Tên dự án
         <input className={`${inputClass} mt-1`} value={name} onChange={(e) => setName(e.target.value)} />
       </label>
-      <label className="block text-sm">
-        Mã dự án (dùng làm tiền tố mã ticket, vd PRJ-12)
+      <label className={labelClass}>
+        Mã dự án
         <input className={`${inputClass} mt-1`} value={key} onChange={(e) => setKey(e.target.value.toUpperCase())} />
+        <span className="mt-1 block text-xs font-normal text-muted">Dùng làm tiền tố mã ticket, ví dụ PRJ-12.</span>
       </label>
-      <label className="block text-sm">
+      <label className={labelClass}>
         Mô tả
         <textarea className={`${inputClass} mt-1`} rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
       </label>
@@ -98,9 +113,9 @@ function ProjectCard() {
 
 export default function SettingsPage() {
   return (
-    <div className="p-8">
+    <div className={pageClass}>
       <Header name="Cài đặt" />
-      <div className="grid max-w-4xl grid-cols-1 gap-6 md:grid-cols-2">
+      <div className="grid max-w-4xl grid-cols-1 items-start gap-6 md:grid-cols-2">
         <PasswordCard />
         <ProjectCard />
       </div>

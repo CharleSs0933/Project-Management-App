@@ -78,7 +78,7 @@ export default function ImagePicker({ onFiles, pasteTarget = "self", disabled, c
             }
           : undefined
       }
-      className={`rounded ${dragging ? "outline-dashed outline-2 outline-blue-primary" : ""}`}
+      className={`rounded-md ${dragging ? "bg-primary-soft outline-dashed outline-2 outline-offset-2 outline-primary" : ""}`}
     >
       {children}
       <div className="mt-1 flex items-center gap-3">
@@ -86,13 +86,13 @@ export default function ImagePicker({ onFiles, pasteTarget = "self", disabled, c
           type="button"
           disabled={disabled}
           onClick={() => input.current?.click()}
-          className="inline-flex items-center gap-1 text-sm text-blue-primary hover:underline disabled:opacity-50"
+          className="inline-flex items-center gap-1 text-sm font-medium text-link hover:underline disabled:opacity-50"
         >
           <ImagePlus size={16} /> Thêm ảnh
         </button>
-        <span className="text-xs text-gray-500">hoặc kéo thả / dán ảnh (Ctrl+V)</span>
+        <span className="text-xs text-muted">hoặc kéo thả / dán ảnh (Ctrl+V)</span>
       </div>
-      {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-1 text-sm text-danger">{error}</p>}
       <input
         ref={input}
         type="file"

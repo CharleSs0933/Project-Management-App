@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { useLoginMutation } from "@/state/api";
-import { btnPrimary, errorMessage, inputClass } from "@/lib/ui";
+import { btnPrimary, errorMessage, inputClass, labelClass } from "@/lib/ui";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -24,16 +24,19 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-gray-100 dark:bg-dark-bg">
+    <div className="flex min-h-screen w-full items-center justify-center bg-canvas p-4">
       <form
         onSubmit={submit}
-        className="w-full max-w-sm space-y-4 rounded-lg bg-white p-8 shadow dark:bg-dark-secondary"
+        className="w-full max-w-sm space-y-5 rounded-xl border border-line bg-surface p-8 shadow-pop"
       >
-        <div className="flex items-center gap-3">
-          <Image src="/logo.png" alt="logo" width={36} height={36} />
-          <h1 className="text-xl font-semibold dark:text-white">Đăng nhập</h1>
+        <div className="space-y-3">
+          <Image src="/logo.png" alt="" width={40} height={40} className="rounded-lg" />
+          <div>
+            <h1 className="text-xl font-semibold tracking-tight">Đăng nhập</h1>
+            <p className="mt-1 text-sm text-muted">Dùng tài khoản được cấp cho nhóm.</p>
+          </div>
         </div>
-        <label className="block text-sm dark:text-gray-200">
+        <label className={labelClass}>
           Tên đăng nhập
           <input
             className={`${inputClass} mt-1`}
@@ -43,7 +46,7 @@ export default function LoginPage() {
             autoComplete="username"
           />
         </label>
-        <label className="block text-sm dark:text-gray-200">
+        <label className={labelClass}>
           Mật khẩu
           <input
             className={`${inputClass} mt-1`}
@@ -53,7 +56,11 @@ export default function LoginPage() {
             autoComplete="current-password"
           />
         </label>
-        {error && <p className="text-sm text-red-600">{errorMessage(error)}</p>}
+        {error && (
+          <p role="alert" className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger">
+            {errorMessage(error)}
+          </p>
+        )}
         <button type="submit" className={`${btnPrimary} w-full`} disabled={isLoading || !username || !password}>
           {isLoading ? "Đang đăng nhập..." : "Đăng nhập"}
         </button>

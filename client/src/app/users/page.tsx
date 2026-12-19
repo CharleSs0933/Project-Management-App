@@ -4,9 +4,9 @@ import { useState } from "react";
 import { DataGrid, GridColDef } from "@mui/x-data-grid";
 import Header from "@/components/Header";
 import UserAvatar from "@/components/UserAvatar";
-import { useAppSelector } from "@/app/redux";
-import { dataGridClassNames, dataGridSxStyles } from "@/lib/utils";
-import { btnPrimary, errorMessage } from "@/lib/ui";
+import { Plus } from "lucide-react";
+import { dataGridClassNames, dataGridSx } from "@/lib/utils";
+import { btnLink, btnLinkDanger, btnPrimary, errorMessage, pageClass } from "@/lib/ui";
 import {
   ROLE_LABEL,
   User,
@@ -22,7 +22,6 @@ export default function UsersPage() {
   const { data: me } = useMeQuery();
   const [updateUser] = useUpdateUserMutation();
   const [resetPassword] = useResetPasswordMutation();
-  const isDarkMode = useAppSelector((s) => s.global.isDarkMode);
   const [editing, setEditing] = useState<User | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -68,9 +67,9 @@ export default function UsersPage() {
       width: 120,
       renderCell: (p) =>
         p.row.isActive ? (
-          <span className="text-green-700">Hoạt động</span>
+          <span className="rounded-md bg-success-soft px-1.5 py-0.5 text-xs font-medium text-success ring-1 ring-inset ring-success/25">Hoạt động</span>
         ) : (
-          <span className="text-gray-500">Đã vô hiệu</span>
+          <span className="rounded-md bg-subtle px-1.5 py-0.5 text-xs font-medium text-muted ring-1 ring-inset ring-line-strong">Đã vô hiệu</span>
         ),
     },
     {
@@ -79,15 +78,15 @@ export default function UsersPage() {
       width: 330,
       sortable: false,
       renderCell: (p) => (
-        <div className="flex h-full items-center gap-3 text-sm">
-          <button className="text-blue-primary hover:underline" onClick={() => { setEditing(p.row); setIsFormOpen(true); }}>
+        <div className="flex h-full items-center gap-4">
+          <button className={btnLink} onClick={() => { setEditing(p.row); setIsFormOpen(true); }}>
             Sửa
           </button>
-          <button className="text-blue-primary hover:underline" onClick={() => doReset(p.row)}>
+          <button className={btnLink} onClick={() => doReset(p.row)}>
             Đặt lại mật khẩu
           </button>
           {p.row.id !== me?.user.id && (
-            <button className="text-red-600 hover:underline" onClick={() => toggleActive(p.row)}>
+            <button className={p.row.isActive ? btnLinkDanger : btnLink} onClick={() => toggleActive(p.row)}>
               {p.row.isActive ? "Vô hiệu hóa" : "Kích hoạt"}
             </button>
           )}
@@ -97,16 +96,17 @@ export default function UsersPage() {
   ];
 
   return (
-    <div className="flex w-full flex-col p-8">
+    <div className={pageClass}>
       <Header
         name="Người dùng"
+        description="Tài khoản của thành viên nhóm. Vai trò chỉ là nhãn, mọi người đều có toàn quyền."
         buttonComponent={
           <button className={btnPrimary} onClick={() => { setEditing(null); setIsFormOpen(true); }}>
-            Thêm người dùng
+            <Plus className="h-4 w-4" aria-hidden /> Thêm người dùng
           </button>
         }
       />
-      {notice && <p className="mb-3 text-sm text-gray-700 dark:text-gray-200">{notice}</p>}
+      {notice && <p role="status" className="rounded-lg border border-line bg-surface px-4 py-2.5 text-sm text-ink-2">{notice}</p>}
       <div style={{ height: 650, width: "100%" }}>
         <DataGrid
           rows={users ?? []}
@@ -115,7 +115,7 @@ export default function UsersPage() {
           getRowId={(row) => row.id}
           pagination
           className={dataGridClassNames}
-          sx={dataGridSxStyles(isDarkMode)}
+          sx={dataGridSx}
         />
       </div>
       <UserFormModal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} user={editing} />

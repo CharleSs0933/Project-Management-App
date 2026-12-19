@@ -6,6 +6,7 @@ import { Bell } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { vi } from "date-fns/locale";
 import UserAvatar from "@/components/UserAvatar";
+import { iconBtn, popoverClass } from "@/lib/ui";
 import {
   useGetNotificationsQuery,
   useGetUnreadCountQuery,
@@ -38,39 +39,43 @@ const NotificationBell = () => {
   return (
     <div className="relative" ref={boxRef}>
       <button
-        className="relative rounded p-2 hover:bg-gray-100 dark:hover:bg-gray-700"
+        className={`${iconBtn} relative`}
         onClick={() => setOpen((o) => !o)}
         title="Thông báo"
+        aria-label={count > 0 ? `Thông báo, ${count} chưa đọc` : "Thông báo"}
+        aria-expanded={open}
       >
-        <Bell className="h-6 w-6 dark:text-white" />
+        <Bell className="h-5 w-5" />
         {count > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-red-600 px-1 text-xs font-semibold text-white">
+          <span className="absolute right-0.5 top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-semibold leading-none text-white ring-2 ring-surface">
             {count > 9 ? "9+" : count}
           </span>
         )}
       </button>
       {open && (
-        <div className="absolute right-0 z-50 mt-2 w-96 rounded-lg border border-gray-200 bg-white shadow-xl dark:border-dark-tertiary dark:bg-dark-secondary">
-          <div className="flex items-center justify-between border-b border-gray-200 px-4 py-2 dark:border-dark-tertiary">
-            <span className="font-semibold dark:text-white">Thông báo</span>
-            <button className="text-xs text-blue-primary hover:underline" onClick={() => markAll()} disabled={count === 0}>
+        <div className={`${popoverClass} absolute right-0 z-50 mt-2 w-[min(24rem,calc(100vw-2rem))] overflow-hidden`}>
+          <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
+            <span className="font-semibold">Thông báo</span>
+            <button className="text-xs font-medium text-link hover:underline disabled:text-muted disabled:no-underline" onClick={() => markAll()} disabled={count === 0}>
               Đánh dấu đã đọc tất cả
             </button>
           </div>
-          <ul className="max-h-[420px] overflow-y-auto">
-            {list?.length === 0 && <li className="px-4 py-6 text-center text-sm text-gray-500">Không có thông báo</li>}
+          <ul className="max-h-[420px] divide-y divide-line overflow-y-auto">
+            {list?.length === 0 && <li className="px-4 py-8 text-center text-sm text-muted">Không có thông báo</li>}
             {list?.map((n) => (
-              <li
-                key={n.id}
+              <li key={n.id}>
+                <button
+                type="button"
                 onClick={async () => {
                   setOpen(false);
                   if (!n.readAt) markRead(n.id);
                   router.push(`/tickets/${n.ticket.key}`);
                 }}
-                className={`flex cursor-pointer gap-3 px-4 py-3 text-sm hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-dark-tertiary ${
-                  n.readAt ? "" : "bg-blue-50 dark:bg-black"
+                className={`relative flex w-full gap-3 px-4 py-3 text-left text-sm transition-colors hover:bg-subtle ${
+                  n.readAt ? "" : "bg-primary-soft/60"
                 }`}
               >
+                {!n.readAt && <span className="absolute left-1.5 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-primary" aria-label="Chưa đọc" />}
                 <UserAvatar user={n.actor} size={28} />
                 <div className="min-w-0">
                   <p>
@@ -78,9 +83,10 @@ const NotificationBell = () => {
                     {n.kind === "MENTION" ? "đã nhắc đến bạn trong" : "đã giao"} <strong>{n.ticket.key}</strong>
                     {n.kind === "ASSIGNED" ? " cho bạn" : ""}
                   </p>
-                  <p className="truncate text-gray-500">{n.ticket.title}</p>
-                  <p className="text-xs text-gray-400">{formatDistanceToNow(new Date(n.createdAt), { addSuffix: true, locale: vi })}</p>
+                  <p className="truncate text-muted">{n.ticket.title}</p>
+                  <p className="mt-0.5 text-xs text-muted">{formatDistanceToNow(new Date(n.createdAt), { addSuffix: true, locale: vi })}</p>
                 </div>
+                </button>
               </li>
             ))}
           </ul>

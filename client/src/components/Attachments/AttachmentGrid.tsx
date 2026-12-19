@@ -31,7 +31,7 @@ export default function AttachmentGrid({ items, canDelete, onDelete }: Props) {
               type="button"
               title={a.fileName}
               onClick={() => setOpen(a)}
-              className="block h-24 w-24 overflow-hidden rounded border border-gray-200 dark:border-dark-tertiary"
+              className="block h-24 w-24 overflow-hidden rounded-lg border border-line transition-opacity hover:opacity-90"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={attachmentUrl(a.id)} alt={a.fileName} loading="lazy" className="h-full w-full object-cover" />
@@ -41,7 +41,7 @@ export default function AttachmentGrid({ items, canDelete, onDelete }: Props) {
                 type="button"
                 aria-label={`Xóa ảnh ${a.fileName}`}
                 onClick={() => remove(a)}
-                className="absolute right-1 top-1 hidden rounded bg-white/90 p-1 text-red-600 shadow group-hover:block"
+                className="absolute right-1 top-1 hidden rounded-md bg-surface/90 p-1 text-danger shadow group-focus-within:block group-hover:block"
               >
                 <Trash2 size={14} />
               </button>
@@ -58,7 +58,7 @@ export default function AttachmentGrid({ items, canDelete, onDelete }: Props) {
             </a>
             {canDelete(open) && (
               <div className="text-right">
-                <button type="button" onClick={() => remove(open)} className="text-sm text-red-600 hover:underline">
+                <button type="button" onClick={() => remove(open)} className="inline-flex items-center gap-1 text-sm font-medium text-danger hover:underline">
                   Xóa ảnh
                 </button>
               </div>

@@ -1,9 +1,9 @@
 import Header from "@/components/Header";
+import { pageClass } from "@/lib/ui";
 
 const ComingSoon = ({ title }: { title: string }) => (
-  <div className="p-8">
-    <Header name={title} />
-    <p className="text-gray-500">Đang xây dựng</p>
+  <div className={pageClass}>
+    <Header name={title} description="Đang xây dựng" />
   </div>
 );
 

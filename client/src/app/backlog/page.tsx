@@ -3,9 +3,11 @@
 import { useCallback, useState } from "react";
 import { DndProvider } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
+import { Plus, X } from "lucide-react";
 import Header from "@/components/Header";
+import { Loading } from "@/components/PageState";
 import TicketFormModal from "@/components/TicketFormModal";
-import { btnPrimary, btnSecondary, cardClass, errorMessage } from "@/lib/ui";
+import { btnPrimary, btnSecondary, cardClass, errorMessage, iconBtn, pageClass, sectionTitle } from "@/lib/ui";
 import { PRIORITY_LABEL, PRIORITY_ORDER } from "@/lib/labels";
 import {
   Sprint,
@@ -30,7 +32,7 @@ export default function BacklogPage() {
   const [ticketOpen, setTicketOpen] = useState(false);
   const onError = useCallback((m: string) => setError(m), []);
 
-  if (isLoading || !data) return <div className="p-8">Đang tải...</div>;
+  if (isLoading || !data) return <div className={pageClass}><Loading /></div>;
 
   const hasActive = data.sprints.some((s) => s.state === "ACTIVE");
   const planned = data.sprints.filter((s) => s.state === "PLANNED");
@@ -46,24 +48,27 @@ export default function BacklogPage() {
 
   return (
     <DndProvider backend={HTML5Backend}>
-      <div className="space-y-4 p-8">
+      <div className={pageClass}>
         <Header
           name="Backlog"
+          description="Kéo thả ticket giữa các sprint và nhóm ưu tiên để lên kế hoạch."
           buttonComponent={
-            <div className="flex gap-2">
+            <>
               <button className={btnSecondary} onClick={() => setSprintForm({ open: true, sprint: null })}>
-                Tạo sprint
+                <Plus className="h-4 w-4" aria-hidden /> Tạo sprint
               </button>
               <button className={btnPrimary} onClick={() => setTicketOpen(true)}>
-                Tạo ticket
+                <Plus className="h-4 w-4" aria-hidden /> Tạo ticket
               </button>
-            </div>
+            </>
           }
         />
         {error && (
-          <div className="flex items-center justify-between rounded bg-red-50 p-3 text-sm text-red-700">
+          <div role="alert" className="flex items-center justify-between gap-3 rounded-lg border border-danger/30 bg-danger-soft py-1.5 pl-4 pr-1.5 text-sm text-danger">
             {error}
-            <button onClick={() => setError(null)}>✕</button>
+            <button className={`${iconBtn} h-8 w-8 text-danger hover:bg-transparent hover:text-danger`} onClick={() => setError(null)} aria-label="Đóng thông báo lỗi">
+              <X className="h-4 w-4" />
+            </button>
           </div>
         )}
 
@@ -85,14 +90,14 @@ export default function BacklogPage() {
         ))}
 
         <div className={`${cardClass} space-y-4`}>
-          <h2 className="text-lg font-semibold">
-            Backlog <span className="text-sm font-normal text-gray-500">({data.backlog.length} ticket)</span>
+          <h2 className={sectionTitle}>
+            Backlog <span className="text-sm font-normal text-muted">({data.backlog.length} ticket)</span>
           </h2>
           {PRIORITY_ORDER.map((p) => {
             const group = data.backlog.filter((t) => t.priority === p);
             return (
               <div key={p}>
-                <h3 className="mb-1 text-sm font-semibold text-gray-600 dark:text-gray-300">
+                <h3 className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted">
                   {PRIORITY_LABEL[p]} ({group.length})
                 </h3>
                 <Lane tickets={group} sprintId={null} priority={p} emptyText="Không có ticket" onError={onError} />

@@ -10,75 +10,102 @@ import {
   Layers,
   ListTodo,
   LucideIcon,
+  PanelLeftClose,
   Rows3,
   Settings,
   Users,
-  X,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { iconBtn } from "@/lib/ui";
 
-const LINKS: { href: string; label: string; icon: LucideIcon }[] = [
-  { href: "/", label: "Việc của tôi", icon: Home },
-  { href: "/backlog", label: "Backlog", icon: ListTodo },
-  { href: "/board", label: "Board", icon: KanbanSquare },
-  { href: "/tickets", label: "Tickets", icon: Rows3 },
-  { href: "/epics", label: "Epics", icon: Layers },
-  { href: "/wbs", label: "WBS", icon: FolderTree },
-  { href: "/users", label: "Users", icon: Users },
-  { href: "/settings", label: "Settings", icon: Settings },
+type NavLink = { href: string; label: string; icon: LucideIcon };
+
+const GROUPS: { title: string; links: NavLink[] }[] = [
+  {
+    title: "Công việc",
+    links: [
+      { href: "/", label: "Việc của tôi", icon: Home },
+      { href: "/backlog", label: "Backlog", icon: ListTodo },
+      { href: "/board", label: "Board", icon: KanbanSquare },
+      { href: "/tickets", label: "Tickets", icon: Rows3 },
+      { href: "/epics", label: "Epics", icon: Layers },
+      { href: "/wbs", label: "WBS", icon: FolderTree },
+    ],
+  },
+  {
+    title: "Quản trị",
+    links: [
+      { href: "/users", label: "Người dùng", icon: Users },
+      { href: "/settings", label: "Cài đặt", icon: Settings },
+    ],
+  },
 ];
 
 const Sidebar = () => {
   const { data: project } = useGetProjectQuery();
   const dispatch = useAppDispatch();
   const { isSidebarCollapsed } = useAppSelector((state) => state.global);
+  const close = () => dispatch(setIsSidebarCollapsed(true));
 
   return (
-    <div
-      className={`fixed z-40 flex h-full flex-col overflow-y-auto bg-white shadow-xl transition-all duration-300 dark:bg-black ${
-        isSidebarCollapsed ? "hidden w-0" : "w-64"
-      }`}
-    >
-      <div className="flex min-h-[56px] w-64 items-center justify-between px-6 pt-3">
-        <div className="text-xl font-bold text-gray-800 dark:text-white">MINI JIRA</div>
-        <button className="py-3" onClick={() => dispatch(setIsSidebarCollapsed(true))}>
-          <X className="h-6 w-6 text-gray-800 hover:text-gray-500 dark:text-white" />
-        </button>
-      </div>
-      <div className="flex items-center gap-4 border-y-[1.5px] border-gray-200 px-6 py-4 dark:border-gray-700">
-        <Image src="/logo.png" alt="logo" width={40} height={40} />
-        <div className="min-w-0">
-          <h3 className="truncate font-bold tracking-wide dark:text-gray-200">
-            {project?.name ?? "…"}
-          </h3>
-          <p className="text-xs text-gray-500">Mã: {project?.key ?? "…"}</p>
+    <>
+      {/* Lớp phủ trên màn hình nhỏ: bấm ra ngoài để đóng. */}
+      {!isSidebarCollapsed && (
+        <div className="fixed inset-0 z-30 bg-slate-950/40 md:hidden" onClick={close} aria-hidden />
+      )}
+      <aside
+        aria-label="Điều hướng chính"
+        className={`fixed z-40 flex h-full w-64 flex-col border-r border-line bg-surface transition-transform duration-200 ${
+          isSidebarCollapsed ? "-translate-x-full" : "translate-x-0"
+        }`}
+      >
+        <div className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-line px-4">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Image src="/logo.png" alt="" width={28} height={28} className="rounded-md" />
+            <div className="min-w-0 leading-tight">
+              <p className="truncate text-sm font-semibold text-ink">{project?.name ?? "…"}</p>
+              <p className="text-xs text-muted">Mã dự án: {project?.key ?? "…"}</p>
+            </div>
+          </div>
+          <button className={iconBtn} onClick={close} aria-label="Thu gọn thanh bên" title="Thu gọn thanh bên">
+            <PanelLeftClose className="h-5 w-5" />
+          </button>
         </div>
-      </div>
-      <nav className="w-full">
-        {LINKS.map((l) => (
-          <SidebarLink key={l.href} {...l} />
-        ))}
-      </nav>
-    </div>
+        <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
+          {GROUPS.map((g) => (
+            <div key={g.title}>
+              <p className="mb-1 px-3 text-xs font-semibold uppercase tracking-wider text-muted">{g.title}</p>
+              <ul className="space-y-0.5">
+                {g.links.map((l) => (
+                  <li key={l.href}>
+                    <SidebarLink {...l} onNavigate={() => window.innerWidth < 768 && close()} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+      </aside>
+    </>
   );
 };
 
-const SidebarLink = ({ href, icon: Icon, label }: { href: string; icon: LucideIcon; label: string }) => {
+const SidebarLink = ({ href, icon: Icon, label, onNavigate }: NavLink & { onNavigate: () => void }) => {
   const pathname = usePathname();
   const isActive = href === "/" ? pathname === "/" : pathname.startsWith(href);
   return (
-    <Link href={href} className="w-full">
-      <div
-        className={`relative flex items-center gap-3 px-8 py-3 transition-colors hover:bg-gray-100 dark:hover:bg-gray-700 ${
-          isActive ? "bg-gray-100 dark:bg-gray-600" : ""
-        }`}
-      >
-        {isActive && <div className="absolute left-0 top-0 h-full w-[5px] bg-blue-200" />}
-        <Icon className="h-5 w-5 text-gray-800 dark:text-gray-100" />
-        <span className="font-medium text-gray-800 dark:text-gray-100">{label}</span>
-      </div>
+    <Link
+      href={href}
+      onClick={onNavigate}
+      aria-current={isActive ? "page" : undefined}
+      className={`flex min-h-[40px] items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150 ${
+        isActive ? "bg-primary-soft text-link" : "text-ink-2 hover:bg-subtle hover:text-ink"
+      }`}
+    >
+      <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden />
+      {label}
     </Link>
   );
 };
