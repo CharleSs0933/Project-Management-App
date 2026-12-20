@@ -8,7 +8,10 @@
  * - Story point = ngày công lý tưởng của người được giao. Năng lực mỗi người ~8 điểm / sprint 2 tuần.
  * - Ticket có tiền tố [KH] là việc của khách hàng: không tính điểm, giao cho PO theo dõi, tag "khach-hang".
  * - Ticket có tag "cong" là cổng kiểm soát (gate) G1…G6.
- * - Người review: dev1 ↔ dev2 review chéo, việc của BA do PO review, việc của PO do BA review;
+ * - Đội: 2 PO (Loan Trương – trưởng dự án, Nhật Minh – phụ trách nghiệp vụ) và 2 Dev (Đức Minh, Anh Quân).
+ *   Trong dữ liệu kế hoạch, người được giao ghi theo vị trí: po = Loan Trương, ba = Nhật Minh
+ *   (vị trí nghiệp vụ, vai trò PO), dev1 = Đức Minh, dev2 = Anh Quân. Xem USERS.
+ * - Người review: dev1 ↔ dev2 review chéo, hai PO review chéo việc của nhau;
  *   việc của khách hàng không cần review. Ghi đè từng ticket bằng trường `r`.
  */
 import dotenv from "dotenv";
@@ -28,11 +31,12 @@ const PASSWORD = "password123";
 
 type Who = "po" | "ba" | "dev1" | "dev2";
 
-const USERS: { username: Who; displayName: string; role: Role }[] = [
-  { username: "po", displayName: "PO – Trưởng dự án", role: "PO" },
-  { username: "ba", displayName: "BA – Phân tích nghiệp vụ", role: "BA" },
-  { username: "dev1", displayName: "Dev 1 – Backend & tích hợp MISA", role: "DEV" },
-  { username: "dev2", displayName: "Dev 2 – Web/PDA & hạ tầng", role: "DEV" },
+/** Vị trí trong kế hoạch → tài khoản thật. Không gán avatar: giao diện hiện chữ cái đầu của tên. */
+const USERS: { who: Who; username: string; displayName: string; role: Role }[] = [
+  { who: "po", username: "loantruong", displayName: "Loan Trương", role: "PO" },
+  { who: "ba", username: "nhatminh", displayName: "Nhật Minh", role: "PO" },
+  { who: "dev1", username: "ducminh", displayName: "Đức Minh", role: "DEV" },
+  { who: "dev2", username: "anhquan", displayName: "Anh Quân", role: "DEV" },
 ];
 
 const PROJECT = {
@@ -401,7 +405,7 @@ function checkPlan() {
 
 function loadTable(): string {
   const who: Who[] = ["po", "ba", "dev1", "dev2"];
-  const lines = ["Sprint | " + who.join(" | ") + " | năng lực/người"];
+  const lines = ["Sprint | " + who.map((w) => USERS.find((u) => u.who === w)!.username).join(" | ") + " | năng lực/người"];
   let over = 0;
   for (const [n, , , , , cap] of SPRINTS) {
     const row = who.map((w) => T.filter((t) => t.s === n && !t.kh && (t.a ?? "po") === w).reduce((a, t) => a + (t.p ?? 0), 0));
@@ -420,8 +424,8 @@ async function main() {
   await clearUploads();
   const passwordHash = await hashPassword(PASSWORD);
   const users = new Map<Who, User>();
-  for (const [i, u] of USERS.entries()) {
-    users.set(u.username, await prisma.user.create({ data: { ...u, passwordHash, profilePictureUrl: `p${i + 1}.jpeg` } }));
+  for (const { who, ...u } of USERS) {
+    users.set(who, await prisma.user.create({ data: { ...u, passwordHash } }));
   }
   const pub = (w: Who) => toPublicUser(users.get(w)!);
   const po = pub("po");

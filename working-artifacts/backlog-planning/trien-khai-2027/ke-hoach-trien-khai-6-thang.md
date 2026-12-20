@@ -4,7 +4,7 @@
 |---|---|
 | Dự án | Triển khai hệ thống quản lý kho theo lô/serial + mua hàng + bán hàng + công nợ + giá vốn + điều phối giao hàng + CRM, kết nối MISA |
 | Thời gian | **04/01/2027 → 30/06/2027** (13 sprint × 2 tuần) · Go-live **01/06/2027** · Nghiệm thu **30/06/2027** |
-| Đối tượng đọc | Ban lãnh đạo và đầu mối dự án phía khách hàng; đội triển khai (PO, BA, 2 Dev) |
+| Đối tượng đọc | Ban lãnh đạo và đầu mối dự án phía khách hàng; đội triển khai (2 PO, 2 Dev) |
 | Đầu vào | [planning_draft.md](../../planning_draft.md) · [Lộ trình R1](../mes-api-warehouse/build-roadmap.md) · [User Stories](../../user-stories/mes-api-warehouse/README.md) · [Kiến trúc](../../architecture/mes-api-warehouse/solution-architecture.md) · [Hướng dẫn cài đặt](../../operations/install-guide.md) |
 | Theo dõi | Dự án **ERP** trong mini-jira, nạp bằng `cd server && npm run seed:erp` (§15) |
 | Phiên bản / Ngày | v1.0 / 2026-12-19 · **Draft — chờ duyệt ở buổi kick-off 04/01/2027** |
@@ -133,23 +133,23 @@ Cổng trễ quá **5 ngày làm việc** thì PO đưa ra ban chỉ đạo quy�
 
 ## 6. Kế hoạch chi tiết theo sprint
 
-Ký hiệu người: **PO**, **BA**, **D1** (Dev 1 – backend & MISA), **D2** (Dev 2 – web/PDA & hạ tầng), **KH** (khách hàng). Chi tiết từng việc, điểm và hạn ở mini-jira.
+Ký hiệu người: **PO** (Loan Trương – trưởng dự án), **PO2** (Nhật Minh – PO phụ trách nghiệp vụ), **D1** (Đức Minh – backend & MISA), **D2** (Anh Quân – web/PDA & hạ tầng), **KH** (khách hàng). Chi tiết từng việc, điểm và hạn ở mini-jira.
 
 | Sprint | Ngày | Mục tiêu | Đội triển khai | Khách hàng |
 |---|---|---|---|---|
-| **S1** | 04/01 – 15/01 | Khởi động & khảo sát hiện trạng | PO: kick-off 05/01, charter, RACI, quản trị dự án, chốt on-premise/cloud · BA: khảo sát As-Is kho, mua, bán, đại lý, giao hàng, công nợ; luồng hạch toán MISA · D1: phân tích cấu trúc MISA; test E19 · D2: khảo sát hiện trường kho; build và cài sạch (SP-02) | Cử đầu mối + key user (06/01) · quyền MISA + dữ liệu mẫu (08/01) · SOP hiện hành (15/01) |
-| **S2** | 18/01 – 29/01 | SOP, To-Be & fit-gap — **G1** | BA: CRP-1 (22/01), Workflow To-Be, SOP → cấu hình · PO: danh sách gap, G1 · D1: dữ liệu demo, đặc tả tích hợp MISA, US-185 · D2: Staging, thử nâng cấp, template Master Data, danh sách thiết bị | Chốt AMIS/SME + mẫu nhập (22/01) · ký SOP (27/01) · ký To-Be và gap (29/01) |
-| **S3** | 01/02 – 12/02 | Cấu hình & dữ liệu vòng 1 (**Tết**, ~5 ngày) | D1: khởi tạo hệ thống, gap kho đợt 1 · BA: vai trò, quyền, luồng duyệt · D2: công cụ kiểm tra dữ liệu, sơ đồ mã vị trí và tem | Đặt mua thiết bị (05/02) · làm sạch Master Data vòng 1 (19/02) |
-| **S4** | 15/02 – 26/02 | Import dữ liệu, mẫu chứng từ, thiết bị | D2: import vòng 1, mẫu in, kiểm chứng M1–M2 · D1: gap kho đợt 2, xuất danh mục sang MISA · BA: kịch bản test kho, configuration workbook, hướng dẫn key user | Lắp thiết bị + Wi-Fi (26/02) · xác nhận mẫu chứng từ (26/02) · chính sách giá đại lý, danh sách KH/NCC (05/03) |
-| **S5** | 01/03 – 12/03 | Thiết bị kho & chạy thử luồng nhập | D2: PDA + máy in tại kho, kiểm chứng PDA thật, template đầu kỳ · D1: xuất chứng từ kho và mua sang MISA, kiểm chứng M3–M5 · BA: chạy thử kho vòng 1, phân tích giá đại lý | Cử thủ kho chạy thử (03/03) · Master Data vòng 2 (12/03) |
-| **S6** | 15/03 – 26/03 | Hoàn thiện luồng kho — **G2** | D2: import vòng 2, US-017 B (nếu cần) · D1: sửa lỗi, đo NFR kho · BA: chạy thử kho vòng 2, kịch bản test bán hàng · PO: G2 | Xác nhận kết quả chạy thử kho (26/03) |
-| **S7** | 29/03 – 09/04 | Bán hàng, giá đại lý & công nợ | BA: bảng giá cấp đại lý, chiết khấu, hạn mức, luồng duyệt đơn; E17 · D2: import KH/bảng giá, kiểm chứng M7–M8, mẫu in bán hàng · D1: gap bán hàng, xuất HĐ và thu chi sang MISA | Review nghiệp vụ bán hàng (09/04) · số dư công nợ mẫu (09/04) |
-| **S8** | 12/04 – 23/04 | CRM & giao hàng — **G3** | D1: US-187, US-188, báo cáo đối chiếu MISA · D2: kiểm chứng CRM + E17, sửa lỗi · BA: cấu hình CRM, chạy thử bán hàng end-to-end · PO: G3 | Duyệt luồng CRM và bán hàng (23/04) |
-| **S9** | 26/04 – 07/05 | SIT & Production (lễ 30/4–3/5) | D1: SIT end-to-end · D2: Production, diễn tập dữ liệu lần 1 · BA: đào tạo key user, HDSD theo vai trò · PO: kế hoạch cut-over và rollback | Máy chủ Production (28/04) · dữ liệu chốt 30/04 (04/05) · key user đi đào tạo (07/05) |
-| **S10** | 10/05 – 21/05 | UAT & diễn tập dữ liệu | BA: UAT vòng 1 (10–14/05), vòng 2 (17–20/05), tài liệu người dùng cuối · D1, D2: sửa lỗi UAT, đo NFR, diễn tập dữ liệu lần 2 + ngày vận hành thử 20/05 · PO: báo cáo sẵn sàng | Chạy UAT (20/05) · ký UAT (21/05) |
-| **S11** | 24/05 – 04/06 | Go/No-Go, cut-over, **Go-live 01/06** | D1: kiểm tra bảo mật (24–26/05), đối chiếu đầu kỳ, hypercare · D2: cut-over, hypercare kho · BA: đào tạo người dùng cuối, bàn trợ giúp · PO: **G4** 27/05, **G5** 01/06 | Kiểm kê toàn kho (29–30/05) · ký số dư (31/05) · vận hành 100% từ 01/06 |
-| **S12** | 07/06 – 18/06 | Hypercare & tinh chỉnh | D1, D2: xử lý lỗi, đối chiếu MISA hằng tuần, tài liệu vận hành · BA: theo dõi tuân thủ, đào tạo bổ sung, hoàn thiện tài liệu · PO: KPI hằng tuần | Báo lỗi theo mẫu |
-| **S13** | 21/06 – 30/06 | Bàn giao & nghiệm thu — **G6** | D1, D2: hypercare tuần 4, đối chiếu cuối tháng, bàn giao phiên bản · BA: rút kinh nghiệm, backlog giai đoạn sau · PO: báo cáo vận hành, **G6** 30/06 | Ký nghiệm thu (30/06) |
+| **S1** | 04/01 – 15/01 | Khởi động & khảo sát hiện trạng | PO: kick-off 05/01, charter, RACI, quản trị dự án, chốt on-premise/cloud · PO2: khảo sát As-Is kho, mua, bán, đại lý, giao hàng, công nợ; luồng hạch toán MISA · D1: phân tích cấu trúc MISA; test E19 · D2: khảo sát hiện trường kho; build và cài sạch (SP-02) | Cử đầu mối + key user (06/01) · quyền MISA + dữ liệu mẫu (08/01) · SOP hiện hành (15/01) |
+| **S2** | 18/01 – 29/01 | SOP, To-Be & fit-gap — **G1** | PO2: CRP-1 (22/01), Workflow To-Be, SOP → cấu hình · PO: danh sách gap, G1 · D1: dữ liệu demo, đặc tả tích hợp MISA, US-185 · D2: Staging, thử nâng cấp, template Master Data, danh sách thiết bị | Chốt AMIS/SME + mẫu nhập (22/01) · ký SOP (27/01) · ký To-Be và gap (29/01) |
+| **S3** | 01/02 – 12/02 | Cấu hình & dữ liệu vòng 1 (**Tết**, ~5 ngày) | D1: khởi tạo hệ thống, gap kho đợt 1 · PO2: vai trò, quyền, luồng duyệt · D2: công cụ kiểm tra dữ liệu, sơ đồ mã vị trí và tem | Đặt mua thiết bị (05/02) · làm sạch Master Data vòng 1 (19/02) |
+| **S4** | 15/02 – 26/02 | Import dữ liệu, mẫu chứng từ, thiết bị | D2: import vòng 1, mẫu in, kiểm chứng M1–M2 · D1: gap kho đợt 2, xuất danh mục sang MISA · PO2: kịch bản test kho, configuration workbook, hướng dẫn key user | Lắp thiết bị + Wi-Fi (26/02) · xác nhận mẫu chứng từ (26/02) · chính sách giá đại lý, danh sách KH/NCC (05/03) |
+| **S5** | 01/03 – 12/03 | Thiết bị kho & chạy thử luồng nhập | D2: PDA + máy in tại kho, kiểm chứng PDA thật, template đầu kỳ · D1: xuất chứng từ kho và mua sang MISA, kiểm chứng M3–M5 · PO2: chạy thử kho vòng 1, phân tích giá đại lý | Cử thủ kho chạy thử (03/03) · Master Data vòng 2 (12/03) |
+| **S6** | 15/03 – 26/03 | Hoàn thiện luồng kho — **G2** | D2: import vòng 2, US-017 B (nếu cần) · D1: sửa lỗi, đo NFR kho · PO2: chạy thử kho vòng 2, kịch bản test bán hàng · PO: G2 | Xác nhận kết quả chạy thử kho (26/03) |
+| **S7** | 29/03 – 09/04 | Bán hàng, giá đại lý & công nợ | PO2: bảng giá cấp đại lý, chiết khấu, hạn mức, luồng duyệt đơn; E17 · D2: import KH/bảng giá, kiểm chứng M7–M8, mẫu in bán hàng · D1: gap bán hàng, xuất HĐ và thu chi sang MISA | Review nghiệp vụ bán hàng (09/04) · số dư công nợ mẫu (09/04) |
+| **S8** | 12/04 – 23/04 | CRM & giao hàng — **G3** | D1: US-187, US-188, báo cáo đối chiếu MISA · D2: kiểm chứng CRM + E17, sửa lỗi · PO2: cấu hình CRM, chạy thử bán hàng end-to-end · PO: G3 | Duyệt luồng CRM và bán hàng (23/04) |
+| **S9** | 26/04 – 07/05 | SIT & Production (lễ 30/4–3/5) | D1: SIT end-to-end · D2: Production, diễn tập dữ liệu lần 1 · PO2: đào tạo key user, HDSD theo vai trò · PO: kế hoạch cut-over và rollback | Máy chủ Production (28/04) · dữ liệu chốt 30/04 (04/05) · key user đi đào tạo (07/05) |
+| **S10** | 10/05 – 21/05 | UAT & diễn tập dữ liệu | PO2: UAT vòng 1 (10–14/05), vòng 2 (17–20/05), tài liệu người dùng cuối · D1, D2: sửa lỗi UAT, đo NFR, diễn tập dữ liệu lần 2 + ngày vận hành thử 20/05 · PO: báo cáo sẵn sàng | Chạy UAT (20/05) · ký UAT (21/05) |
+| **S11** | 24/05 – 04/06 | Go/No-Go, cut-over, **Go-live 01/06** | D1: kiểm tra bảo mật (24–26/05), đối chiếu đầu kỳ, hypercare · D2: cut-over, hypercare kho · PO2: đào tạo người dùng cuối, bàn trợ giúp · PO: **G4** 27/05, **G5** 01/06 | Kiểm kê toàn kho (29–30/05) · ký số dư (31/05) · vận hành 100% từ 01/06 |
+| **S12** | 07/06 – 18/06 | Hypercare & tinh chỉnh | D1, D2: xử lý lỗi, đối chiếu MISA hằng tuần, tài liệu vận hành · PO2: theo dõi tuân thủ, đào tạo bổ sung, hoàn thiện tài liệu · PO: KPI hằng tuần | Báo lỗi theo mẫu |
+| **S13** | 21/06 – 30/06 | Bàn giao & nghiệm thu — **G6** | D1, D2: hypercare tuần 4, đối chiếu cuối tháng, bàn giao phiên bản · PO2: rút kinh nghiệm, backlog giai đoạn sau · PO: báo cáo vận hành, **G6** 30/06 | Ký nghiệm thu (30/06) |
 
 ## 7. Phân công trách nhiệm
 
@@ -165,7 +165,7 @@ Ký hiệu người: **PO**, **BA**, **D1** (Dev 1 – backend & MISA), **D2** (
 
 **RACI các đầu ra chính** (R làm · A chịu trách nhiệm cuối · C tham vấn · I được thông báo):
 
-| Đầu ra | PO | BA | D1 | D2 | Đầu mối KH | Key user | Kế toán KH |
+| Đầu ra | PO | PO2 | D1 | D2 | Đầu mối KH | Key user | Kế toán KH |
 |---|---|---|---|---|---|---|---|
 | SOP vận hành | C | R | I | I | A | R | C |
 | Workflow To-Be, danh sách gap | A | R | C | C | C | C | C |
@@ -253,10 +253,10 @@ Ký hiệu người: **PO**, **BA**, **D1** (Dev 1 – backend & MISA), **D2** (
 | Mức | Khi nào | Ai | Tiêu chí ra |
 |---|---|---|---|
 | Kiểm chứng sản phẩm (M1–M8, PDA, máy in) | S4–S8 | D1, D2 | Cột Kết quả trong `docs/kich-ban-kiem-chung-m1-m8.md` đầy đủ |
-| Chạy thử tại kho / bán hàng (CRP) | S5, S6, S8 | BA + key user | Biên bản chạy thử, 0 lỗi Critical |
+| Chạy thử tại kho / bán hàng (CRP) | S5, S6, S8 | PO2 + key user | Biên bản chạy thử, 0 lỗi Critical |
 | SIT end-to-end + bảo mật | S9, S11 (24–26/05) | D1 | Toàn luồng chạy, MISA nhập được file, CA-01 đạt |
 | NFR | S6, S10 | D1 | Quét < 1 s; NXT 5.000 item; 2.000 lần giao; audit |
-| UAT vòng 1 + vòng 2 hồi quy | 10–14/05, 17–20/05 | Key user, BA điều phối | Biên bản UAT ký 21/05 |
+| UAT vòng 1 + vòng 2 hồi quy | 10–14/05, 17–20/05 | Key user, PO2 điều phối | Biên bản UAT ký 21/05 |
 
 **Mức lỗi:** Critical = dừng nghiệp vụ hoặc sai số liệu tồn/tiền · Major = sai chức năng, có cách làm tạm · Minor = bất tiện · Trivial = giao diện. Lỗi do khách hàng báo dùng mẫu: màn hình, các bước, kết quả mong đợi, ảnh chụp.
 
@@ -266,7 +266,7 @@ Ký hiệu người: **PO**, **BA**, **D1** (Dev 1 – backend & MISA), **D2** (
 |---|---|---|---|---|
 | Làm quen | S4 | Key user kho | Sandbox trên Staging | Hướng dẫn nhanh |
 | Train-the-trainer | S9 (26/04 – 07/05) | Key user mọi bộ phận | Theo vai trò, thực hành trên Staging | HDSD theo vai trò |
-| Người dùng cuối | S10–S11 (tới 28/05) | Toàn bộ người dùng | Key user đào tạo, BA hỗ trợ | Video ngắn, thẻ thao tác PDA |
+| Người dùng cuối | S10–S11 (tới 28/05) | Toàn bộ người dùng | Key user đào tạo, PO2 hỗ trợ | Video ngắn, thẻ thao tác PDA |
 | Bổ sung | S12 | Người dùng hay sai quy trình | Tại chỗ | Theo lỗi thực tế |
 | Quản trị hệ thống | S12 | IT khách hàng | Bàn giao | Hướng dẫn cài đặt, sao lưu/khôi phục, nâng cấp |
 
@@ -274,8 +274,8 @@ Ký hiệu người: **PO**, **BA**, **D1** (Dev 1 – backend & MISA), **D2** (
 
 | Tuần | Hình thức | Người |
 |---|---|---|
-| 1 (01/06 – 04/06) | Trực tại chỗ: D1 tại văn phòng, D2 tại kho, BA ở bàn trợ giúp; họp 16:30 hằng ngày | Cả đội |
-| 2–3 (07/06 – 18/06) | Từ xa + đến kho khi cần; họp 3 lần/tuần | D1, D2, BA |
+| 1 (01/06 – 04/06) | Trực tại chỗ: D1 tại văn phòng, D2 tại kho, PO2 ở bàn trợ giúp; họp 16:30 hằng ngày | Cả đội |
+| 2–3 (07/06 – 18/06) | Từ xa + đến kho khi cần; họp 3 lần/tuần | D1, D2, PO2 |
 | 4 (21/06 – 30/06) | Từ xa; chuẩn bị nghiệm thu và khóa sổ tháng 6 | D1, D2 |
 
 | Mức lỗi | Phản hồi | Khắc phục hoặc có cách làm tạm |
@@ -290,10 +290,10 @@ Khóa sổ tháng 6 lần đầu trên hệ thống mới diễn ra đầu thán
 
 | Vai trò | Người | Phụ trách chính |
 |---|---|---|
-| PO – Trưởng dự án | 1 | Kế hoạch, ban chỉ đạo, quản lý gap/CR, việc của KH, cổng G1–G6 |
-| BA | 1 | Khảo sát, SOP, To-Be, cấu hình, kịch bản test, chạy thử, UAT, đào tạo, tài liệu |
-| Dev 1 – Backend & MISA | 1 | Phân tích và tích hợp MISA, gap backend, CRM, SIT, đối chiếu, hypercare |
-| Dev 2 – Web/PDA & hạ tầng | 1 | Môi trường, đóng gói, thiết bị, dữ liệu, mẫu in, kiểm chứng giao diện, cut-over |
+| PO – Trưởng dự án (Loan Trương) | 1 | Kế hoạch, ban chỉ đạo, quản lý gap/CR, việc của KH, cổng G1–G6 |
+| PO2 – PO phụ trách nghiệp vụ (Nhật Minh) | 1 | Khảo sát, SOP, To-Be, cấu hình, kịch bản test, chạy thử, UAT, đào tạo, tài liệu |
+| Dev 1 – Backend & MISA (Đức Minh) | 1 | Phân tích và tích hợp MISA, gap backend, CRM, SIT, đối chiếu, hypercare |
+| Dev 2 – Web/PDA & hạ tầng (Anh Quân) | 1 | Môi trường, đóng gói, thiết bị, dữ liệu, mẫu in, kiểm chứng giao diện, cut-over |
 
 **Năng lực:** ~120 ngày làm việc trong 6 tháng (đã trừ ~8 ngày lễ), lấy 80% cho việc có kế hoạch → **~97 ngày công/người**. Story point trong mini-jira = ngày công.
 
@@ -301,24 +301,24 @@ Khóa sổ tháng 6 lần đầu trên hệ thống mới diễn ra đầu thán
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Năng lực/người | 8 | 8 | 5 | 8 | 8 | 8 | 8 | 7 | 6 | 8 | 8 | 8 | 7 | **97** |
 | PO | 6 | 3 | 1 | 1 | 1 | 1 | 1 | 1 | 3 | 2 | 3 | 1 | 4 | **28** |
-| BA | 8 | 8 | 3 | 6 | 6 | 6 | 5 | 5 | 5 | 7 | 5 | 5 | 2 | **71** |
+| PO2 | 8 | 8 | 3 | 6 | 6 | 6 | 5 | 5 | 5 | 7 | 5 | 5 | 2 | **71** |
 | Dev 1 | 7 | 8 | 5 | 8 | 8 | 7 | 8 | **8** | 5 | 8 | 7 | 7 | 5 | **91** (+8 quỹ CR) |
 | Dev 2 | 5 | 8 | 4 | 8 | 8 | 7 | 8 | 6 | 6 | 7 | 5 | 7 | 4 | **83** |
 
 - PO chỉ ghi điểm cho đầu ra cụ thể; ~50% thời gian còn lại dành cho họp, theo dõi việc KH và xử lý vấn đề.
 - Dev 1 ở S8 vượt 1 ngày (Giỗ Tổ); Dev 1 gần đầy cả kỳ, nên **gap backend vượt quỹ CR phải được cắt hoặc đổi lấy việc khác**, không chồng thêm.
-- Dev 2 và BA còn dư ~14–26 ngày: dùng cho gap giao diện/mẫu in, hỗ trợ dữ liệu và đào tạo khi khách hàng trễ.
+- Dev 2 và PO2 còn dư ~14–26 ngày: dùng cho gap giao diện/mẫu in, hỗ trợ dữ liệu và đào tạo khi khách hàng trễ.
 
 ## 15. Quản trị dự án
 
 | Hoạt động | Tần suất | Thành phần | Đầu ra |
 |---|---|---|---|
 | Họp đầu sprint / cuối sprint (review + demo) | 2 tuần | Đội triển khai + đầu mối KH | Mục tiêu sprint, demo, cập nhật mini-jira |
-| Họp tuần | Thứ Hai | PO, BA, đầu mối KH, key user khi cần | Báo cáo tuần: tiến độ, việc KH sắp đến hạn, rủi ro |
+| Họp tuần | Thứ Hai | PO, PO2, đầu mối KH, key user khi cần | Báo cáo tuần: tiến độ, việc KH sắp đến hạn, rủi ro |
 | Ban chỉ đạo | Đầu tháng (ticket "Báo cáo tháng") | Lãnh đạo hai bên | Quyết định phạm vi, nguồn lực, cổng |
 | Đứng hằng ngày nội bộ | Hằng ngày 15 phút | Đội triển khai | Cập nhật bảng sprint |
 
-**Yêu cầu thay đổi (CR):** mọi gap ngoài cấu hình đi theo quy trình: KH đề xuất → BA phân tích → Dev ước lượng (ngày công) → PO duyệt nếu còn quỹ CR, vượt quỹ thì ban chỉ đạo duyệt. **Quỹ CR ~26 ngày công (~15% năng lực dev):** gap kho đợt 1–2 (S3–S4, 8 ngày), gap bán hàng (S7, 5 ngày), US-017 B (S6, 5 ngày, đổi thành CR nếu không cần), 8 ngày chưa phân bổ. Sau G3 (23/04) chỉ nhận CR mức Critical.
+**Yêu cầu thay đổi (CR):** mọi gap ngoài cấu hình đi theo quy trình: KH đề xuất → PO2 phân tích → Dev ước lượng (ngày công) → PO duyệt nếu còn quỹ CR, vượt quỹ thì ban chỉ đạo duyệt. **Quỹ CR ~26 ngày công (~15% năng lực dev):** gap kho đợt 1–2 (S3–S4, 8 ngày), gap bán hàng (S7, 5 ngày), US-017 B (S6, 5 ngày, đổi thành CR nếu không cần), 8 ngày chưa phân bổ. Sau G3 (23/04) chỉ nhận CR mức Critical.
 
 **Trong mini-jira** (dự án **ERP**, nạp bằng `npm run seed:erp`, xóa dữ liệu cũ):
 - 13 sprint S01–S13, 14 epic theo luồng công việc, 140 ticket + 12 sub-task, WBS 27 node theo giai đoạn (ước lượng = tổng điểm ticket liên kết).
@@ -338,7 +338,7 @@ Khóa sổ tháng 6 lần đầu trên hệ thống mới diễn ra đầu thán
 | R6 | Wi-Fi kho yếu làm PDA chập chờn | Trung bình / Trung bình | Khảo sát S1; CA-09 giữ thao tác quét khi mất mạng | D2 |
 | R7 | Tết làm mất nhịp tháng 2 | Chắc chắn / Thấp | S3 chỉ xếp ~5 ngày việc; KH làm sạch dữ liệu trong và sau Tết | PO |
 | R8 | Lỗi tồn/giá vốn khi thao tác đồng thời ở số liệu thật | Thấp / Cao | Test đồng thời đã có (SP-03); diễn tập 2 lần; đối chiếu MISA hằng tuần | D1 |
-| R9 | Đội 4 người, một người nghỉ là trễ | Trung bình / Cao | Mỗi Dev biết luồng của người kia (review chéo); tài liệu trong repo; BA/D2 còn dư năng lực | PO |
+| R9 | Đội 4 người, một người nghỉ là trễ | Trung bình / Cao | Mỗi Dev biết luồng của người kia (review chéo); tài liệu trong repo; PO2/D2 còn dư năng lực | PO |
 | R10 | Người dùng quay lại Excel sau go-live | Trung bình / Cao | KPI K1, K4 đo hằng tuần; lãnh đạo KH ra quyết định dừng Excel từ 01/06 | Đầu mối KH |
 
 **Giả định:** khách hàng có một pháp nhân (Q-34) và chỉ dùng VND (Q-22) · số kho và SKU nằm trong giới hạn NFR (100k+ kiện, vài triệu giao dịch/năm) · Production chạy on-premise hoặc cloud riêng theo [hướng dẫn cài đặt](../../operations/install-guide.md) · đội triển khai được đến kho khi cần · lịch nghỉ lễ 2027 theo Phụ lục A.
@@ -358,7 +358,7 @@ Khóa sổ tháng 6 lần đầu trên hệ thống mới diễn ra đầu thán
 
 | Đầu ra trong bản nháp | Nằm ở |
 |---|---|
-| Tài liệu phân tích MISA | S1 (D1, BA), §9 |
+| Tài liệu phân tích MISA | S1 (D1, PO2), §9 |
 | Bộ SOP chuẩn (từ KH), sơ đồ Workflow được duyệt | S1–S2, G1 |
 | Bộ Master Data sạch | S2–S6 (§10) |
 | Thiết bị kho hoạt động | S1 (khảo sát), S2 (danh sách), S5 (cấu hình), G2 |

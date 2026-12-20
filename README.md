@@ -52,7 +52,7 @@ Không có đăng ký tự do: tạo tài khoản ở trang **Người dùng**.
 
 `npm run seed` xóa sạch dữ liệu rồi tạo lại dữ liệu mẫu.
 
-`npm run seed:erp` xóa sạch dữ liệu rồi nạp kế hoạch triển khai ERP 6 tháng (dự án `ERP`, 13 sprint, WBS; tài khoản `po`, `ba`, `dev1`, `dev2`).
+`npm run seed:erp` xóa sạch dữ liệu rồi nạp kế hoạch triển khai ERP 6 tháng (dự án `ERP`, 13 sprint, WBS; tài khoản PO `loantruong`, `nhatminh` và Dev `ducminh`, `anhquan`; không có avatar).
 Kế hoạch gốc: [working-artifacts/backlog-planning/trien-khai-2027/ke-hoach-trien-khai-6-thang.md](working-artifacts/backlog-planning/trien-khai-2027/ke-hoach-trien-khai-6-thang.md).
 
 ## Test
