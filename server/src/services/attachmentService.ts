@@ -1,9 +1,8 @@
-import fs from "fs";
 import { prisma } from "../lib/prisma";
 import { AppError } from "../lib/errors";
 import { can } from "../lib/permissions";
 import { idParam } from "../lib/validate";
-import { removeStoredFiles, storedPath, validateFiles, writeFiles } from "../lib/uploads";
+import { locateStoredFile, removeStoredFiles, StoredFile, validateFiles, writeFiles } from "../lib/uploads";
 import { attachmentInclude, AttachmentDTO, toAttachmentDTO } from "../dto/attachment";
 import type { PublicUser } from "../dto/user";
 import { recordActivity } from "./activityService";
@@ -88,11 +87,13 @@ async function loadAttachment(idRaw: unknown) {
   return a;
 }
 
-export async function getAttachmentFile(idRaw: unknown): Promise<{ path: string; mimeType: string; fileName: string }> {
+export async function getAttachmentFile(
+  idRaw: unknown,
+): Promise<{ file: StoredFile; mimeType: string; fileName: string }> {
   const a = await loadAttachment(idRaw);
-  const p = storedPath(a.storedName);
-  if (!fs.existsSync(p)) throw new AppError(404, NOT_FOUND);
-  return { path: p, mimeType: a.mimeType, fileName: a.fileName };
+  const file = await locateStoredFile(a.storedName);
+  if (!file) throw new AppError(404, NOT_FOUND);
+  return { file, mimeType: a.mimeType, fileName: a.fileName };
 }
 
 export async function deleteAttachment(idRaw: unknown, actor: PublicUser): Promise<void> {

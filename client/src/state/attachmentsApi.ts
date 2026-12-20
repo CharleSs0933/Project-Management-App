@@ -28,10 +28,12 @@ export const ACCEPTED_EXTENSIONS = [
   ".rar",
   ".7z",
 ];
-export const MAX_FILE_BYTES = 20 * 1024 * 1024;
+/** Giới hạn mỗi file (MB), khớp MAX_UPLOAD_MB của server. Mặc định 20; trên Vercel là 4. */
+export const MAX_UPLOAD_MB = Number(process.env.NEXT_PUBLIC_MAX_UPLOAD_MB) || 20;
+export const MAX_FILE_BYTES = MAX_UPLOAD_MB * 1024 * 1024;
 export const MSG_BAD_TYPE =
   "Loại file không được hỗ trợ. Chỉ nhận ảnh, PDF, Word, Excel, PowerPoint, TXT, CSV, ZIP, RAR, 7Z";
-export const MSG_TOO_LARGE = "File vượt quá 20MB";
+export const MSG_TOO_LARGE = `File vượt quá ${MAX_UPLOAD_MB}MB`;
 
 export function fileExtension(name: string): string {
   const i = name.lastIndexOf(".");

@@ -6,6 +6,7 @@ import {
   ACCEPTED_EXTENSIONS,
   fileExtension,
   MAX_FILE_BYTES,
+  MAX_UPLOAD_MB,
   MSG_BAD_TYPE,
   MSG_TOO_LARGE,
 } from "@/state/attachmentsApi";
@@ -97,7 +98,7 @@ export default function FilePicker({ onFiles, pasteTarget = "self", disabled, ch
         >
           <Paperclip size={16} /> Đính kèm file
         </button>
-        <span className="text-xs text-muted">hoặc kéo thả / dán (Ctrl+V) · tối đa 20MB mỗi file</span>
+        <span className="text-xs text-muted">hoặc kéo thả / dán (Ctrl+V) · tối đa {MAX_UPLOAD_MB}MB mỗi file</span>
       </div>
       {error && <p className="mt-1 text-sm text-danger">{error}</p>}
       <input
