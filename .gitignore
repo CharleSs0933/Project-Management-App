@@ -9,3 +9,6 @@ client/.next
 server/uploads/
 server/uploads-test/
 *.tsbuildinfo
+.neon
+node_modules/
+.env.local
