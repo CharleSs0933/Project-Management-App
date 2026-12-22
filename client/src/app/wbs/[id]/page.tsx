@@ -8,7 +8,8 @@ import BlockEditor from "@/components/BlockEditor";
 import { Empty, Loading } from "@/components/PageState";
 import ProgressBar from "@/components/ProgressBar";
 import TicketPicker from "@/components/TicketPicker";
-import { StatusBadge, TypeBadge } from "@/components/TicketBadges";
+import InlineEdit from "@/components/InlineEdit";
+import WorkItemRow from "@/components/WorkItemRow";
 import {
   btnDanger,
   btnLink,
@@ -50,7 +51,6 @@ export default function WbsNodePage() {
   const [link] = useLinkTicketMutation();
   const [unlink] = useUnlinkTicketMutation();
 
-  const [name, setName] = useState("");
   const [estimate, setEstimate] = useState("");
   const [editingDesc, setEditingDesc] = useState(false);
   const [desc, setDesc] = useState("");
@@ -59,7 +59,6 @@ export default function WbsNodePage() {
 
   useEffect(() => {
     if (!node) return;
-    setName(node.name);
     setEstimate(node.estimate === null ? "" : String(node.estimate));
     setDesc(node.description ?? "");
   }, [node]);
@@ -124,20 +123,20 @@ export default function WbsNodePage() {
   return (
     <div className={pageClass}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav aria-label="Đường dẫn" className="flex min-w-0 flex-wrap items-center gap-1 text-sm text-muted">
-          <Link href="/wbs" className="hover:text-link hover:underline">
+        <nav aria-label="Đường dẫn" className="flex min-w-0 flex-wrap items-center gap-1 text-sm text-muted-foreground">
+          <Link href="/wbs" className="hover:text-primary hover:underline">
             WBS
           </Link>
           {crumbs.map((c) => (
             <span key={c.id} className="flex items-center gap-1">
               <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-              <Link href={`/wbs/${c.id}`} className="hover:text-link hover:underline">
+              <Link href={`/wbs/${c.id}`} className="hover:text-primary hover:underline">
                 {c.code} {c.name}
               </Link>
             </span>
           ))}
           <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-          <span className="text-ink-2" aria-current="page">
+          <span className="text-muted-foreground" aria-current="page">
             {node.code}
           </span>
         </nav>
@@ -145,18 +144,13 @@ export default function WbsNodePage() {
       </div>
 
       <div className="flex items-start gap-3">
-        <span className="mt-1 shrink-0 rounded-md bg-subtle px-2.5 py-1 font-mono text-sm text-ink-2 tabular-nums">{node.code}</span>
-        <input
-          aria-label="Tên node"
-          className="w-full rounded-md border border-transparent bg-transparent px-2 py-0.5 text-2xl font-bold text-ink transition-colors hover:border-line-strong focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
-          value={name}
+        <span className="mt-1 shrink-0 rounded-md bg-muted px-2.5 py-1 font-mono text-sm text-muted-foreground tabular-nums">{node.code}</span>
+        <InlineEdit
+          label="Tên node"
+          className="text-2xl font-semibold"
+          value={node.name}
           maxLength={200}
-          onChange={(e) => setName(e.target.value)}
-          onBlur={() => {
-            if (!name.trim()) setName(node.name);
-            else if (name.trim() !== node.name) save({ name: name.trim() });
-          }}
-          onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
+          onSave={(name) => save({ name })}
         />
       </div>
       {err && (
@@ -179,7 +173,7 @@ export default function WbsNodePage() {
             {editingDesc ? (
               <div className="space-y-3">
                 <BlockEditor key={`edit-${id}`} markdown={node.description ?? ""} editable autoFocus onChange={setDesc} />
-                <p className="text-xs text-muted">
+                <p className="text-xs text-muted-foreground">
                   Gõ “/” để chèn tiêu đề, danh sách, bảng, khối code… Kéo tay nắm bên trái để sắp xếp block.
                 </p>
                 <div className="flex gap-2">
@@ -210,7 +204,7 @@ export default function WbsNodePage() {
               <button
                 type="button"
                 onClick={() => setEditingDesc(true)}
-                className="w-full rounded-md border border-dashed border-line-strong px-3 py-6 text-sm text-muted transition-colors hover:border-primary hover:text-link"
+                className="w-full rounded-md border border-dashed border-input px-3 py-6 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-primary"
               >
                 Chưa có mô tả. Bấm để viết.
               </button>
@@ -220,29 +214,25 @@ export default function WbsNodePage() {
           <section className={`${cardClass} space-y-3`}>
             <h2 className={sectionTitle}>
               Ticket liên kết{" "}
-              <span className="text-sm font-normal text-muted">
+              <span className="text-sm font-normal text-muted-foreground">
                 ({node.progress.done}/{node.progress.total} Done)
               </span>
             </h2>
-            {node.tickets.length === 0 && <p className="text-sm text-muted">Chưa liên kết ticket nào.</p>}
-            <ul className="divide-y divide-line">
+            {node.tickets.length === 0 && <p className="text-sm text-muted-foreground">Chưa liên kết ticket nào.</p>}
+            <ul className="divide-y divide-border">
               {node.tickets.map((t) => (
-                <li key={t.id} className="flex items-center gap-2 py-2 text-sm">
-                  <TypeBadge type={t.type} />
-                  <Link href={`/tickets/${t.key}`} className="w-20 shrink-0 font-medium text-link hover:underline">
-                    {t.key}
-                  </Link>
-                  <span className="min-w-0 flex-1 truncate">{t.title}</span>
-                  <StatusBadge status={t.status} />
-                  <button
-                    type="button"
-                    title="Gỡ liên kết"
-                    aria-label={`Gỡ liên kết ${t.key}`}
-                    className="flex h-7 w-7 items-center justify-center rounded-md text-muted transition-colors hover:bg-danger-soft hover:text-danger"
-                    onClick={() => run(unlink({ id, ticketKey: t.key }).unwrap())}
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
+                <li key={t.id}>
+                  <WorkItemRow ticket={t}>
+                    <button
+                      type="button"
+                      title="Gỡ liên kết"
+                      aria-label={`Gỡ liên kết ${t.key}`}
+                      className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-danger hover:text-destructive"
+                      onClick={() => run(unlink({ id, ticketKey: t.key }).unwrap())}
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </WorkItemRow>
                 </li>
               ))}
             </ul>
@@ -308,11 +298,11 @@ export default function WbsNodePage() {
               <ul className="space-y-1">
                 {treeNode.children.map((c) => (
                   <li key={c.id}>
-                    <Link href={`/wbs/${c.id}`} className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-subtle">
-                      <span className="font-mono text-xs text-muted tabular-nums">{c.code}</span>
-                      <span className="min-w-0 flex-1 truncate text-ink">{c.name}</span>
+                    <Link href={`/wbs/${c.id}`} className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-accent">
+                      <span className="font-mono text-xs text-muted-foreground tabular-nums">{c.code}</span>
+                      <span className="min-w-0 flex-1 truncate text-foreground">{c.name}</span>
                       {c.progress.total > 0 && (
-                        <span className="text-xs tabular-nums text-muted">
+                        <span className="text-xs tabular-nums text-muted-foreground">
                           {c.progress.done}/{c.progress.total}
                         </span>
                       )}
@@ -321,7 +311,7 @@ export default function WbsNodePage() {
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-muted">Chưa có node con.</p>
+              <p className="text-sm text-muted-foreground">Chưa có node con.</p>
             )}
           </section>
 

@@ -73,7 +73,7 @@ const UserFormModal = ({ isOpen, onClose, user }: Props) => {
             />
           </label>
         )}
-        {error && <p className="text-sm text-danger">{error}</p>}
+        {error && <p className="text-sm text-destructive">{error}</p>}
         <button type="submit" className={`${btnPrimary} w-full`} disabled={busy}>
           {user ? "Lưu" : "Tạo tài khoản"}
         </button>

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { format } from "date-fns";
 import UserAvatar from "@/components/UserAvatar";
 import { errorMessage, inputClass } from "@/lib/ui";
-import { PRIORITY_LABEL, PRIORITY_ORDER, STATUS_LABEL, STATUS_ORDER, TYPE_LABEL } from "@/lib/labels";
+import { PRIORITY_LABEL, PRIORITY_ORDER, STATUS_LABEL, STATUS_ORDER, TYPE_LABEL } from "@/lib/work-item-meta";
 import { useGetUsersQuery } from "@/state/api";
 import { TicketDetail, TicketInput, TicketType, useGetEpicsQuery, useUpdateTicketMutation } from "@/state/ticketsApi";
 
@@ -13,7 +13,7 @@ export type ExtraField = { label: string; render: (t: TicketDetail, save: (p: Ti
 /** Dùng <label> bao ngoài để trình đọc màn hình gắn nhãn cho ô chọn bên trong. */
 const Row = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <label className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-2 text-sm">
-    <span className="text-muted">{label}</span>
+    <span className="text-muted-foreground">{label}</span>
     <div>{children}</div>
   </label>
 );
@@ -148,7 +148,7 @@ const TicketFields = ({ ticket, extra }: { ticket: TicketDetail; extra?: ExtraFi
       </Row>
       <Row label="Ngày tạo">{format(new Date(ticket.createdAt), "HH:mm dd/MM/yyyy")}</Row>
       <Row label="Cập nhật">{format(new Date(ticket.updatedAt), "HH:mm dd/MM/yyyy")}</Row>
-      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     </div>
   );
 };

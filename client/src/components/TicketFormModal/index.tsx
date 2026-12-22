@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Modal from "@/components/Modal";
 import { btnPrimary, errorMessage, inputClass, labelClass } from "@/lib/ui";
-import { PRIORITY_LABEL, PRIORITY_ORDER, SEVERITIES, SEVERITY_LABEL, TYPE_LABEL } from "@/lib/labels";
+import { PRIORITY_LABEL, PRIORITY_ORDER, SEVERITIES, SEVERITY_LABEL, TYPE_LABEL } from "@/lib/work-item-meta";
 import { useGetUsersQuery } from "@/state/api";
 import {
   Priority,
@@ -191,8 +191,8 @@ const TicketFormModal = ({ isOpen, onClose, defaults, onCreated }: Props) => {
           </label>
         </div>
         {form.type === "BUG" && (
-          <fieldset className="space-y-3 rounded-lg border border-danger/30 bg-danger-soft/40 p-4">
-            <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-danger">Thông tin bug</legend>
+          <fieldset className="space-y-3 rounded-lg border border-danger-bold/30 bg-danger/40 p-4">
+            <legend className="px-1 text-xs font-semibold text-destructive">Thông tin bug</legend>
             <label className={label}>
               Mức độ nghiêm trọng
               <select className={`${inputClass} mt-1`} value={form.severity} onChange={set("severity")}>
@@ -214,7 +214,7 @@ const TicketFormModal = ({ isOpen, onClose, defaults, onCreated }: Props) => {
             </label>
           </fieldset>
         )}
-        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <button type="submit" className={`${btnPrimary} w-full`} disabled={isLoading || !form.title.trim()}>
           Tạo ticket
         </button>

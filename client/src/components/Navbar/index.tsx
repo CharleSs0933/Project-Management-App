@@ -1,18 +1,34 @@
 "use client";
 
+import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { LogOut, Moon, Plus, Sun } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/app/redux";
-import { setIsDarkMode, setIsSidebarCollapsed } from "@/state";
-import { ROLE_LABEL, useLogoutMutation, useMeQuery } from "@/state/api";
-import { LogOut, Moon, PanelLeftOpen, Sun } from "lucide-react";
+import GlobalSearch from "@/components/GlobalSearch";
 import NotificationBell from "@/components/NotificationBell";
+import TicketFormModal from "@/components/TicketFormModal";
 import UserAvatar from "@/components/UserAvatar";
-import { iconBtn } from "@/lib/ui";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { SidebarTrigger } from "@/components/ui/sidebar";
+import { setIsDarkMode } from "@/state";
+import { ROLE_LABEL, useLogoutMutation, useMeQuery } from "@/state/api";
 
 const Navbar = () => {
   const dispatch = useAppDispatch();
-  const { isSidebarCollapsed, isDarkMode } = useAppSelector((state) => state.global);
+  const isDarkMode = useAppSelector((state) => state.global.isDarkMode);
   const { data } = useMeQuery();
   const [logout] = useLogoutMutation();
+  const [createOpen, setCreateOpen] = useState(false);
   const me = data?.user;
 
   const doLogout = async () => {
@@ -24,43 +40,45 @@ const Navbar = () => {
   };
 
   return (
-    <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-line bg-surface/90 px-4 backdrop-blur">
-      <div className="flex items-center gap-2">
-        {isSidebarCollapsed && (
-          <button
-            className={iconBtn}
-            onClick={() => dispatch(setIsSidebarCollapsed(false))}
-            aria-label="Mở thanh bên"
-            title="Mở thanh bên"
+    <header className="sticky top-0 z-20 flex h-12 shrink-0 items-center gap-2 border-b border-border bg-background px-3">
+      <SidebarTrigger title="Đóng/mở thanh bên" />
+      <Link href="/" className="flex shrink-0 items-center gap-2 rounded-md font-semibold" aria-label="Trang chủ">
+        <Image src="/logo.png" alt="" width={24} height={24} className="rounded-sm" />
+        <span className="hidden lg:inline">Quản lý dự án</span>
+      </Link>
+      <div className="flex flex-1 justify-end gap-2 md:justify-center">
+        <GlobalSearch />
+        <Button onClick={() => setCreateOpen(true)}>
+          <Plus aria-hidden /> Tạo
+        </Button>
+      </div>
+      <NotificationBell />
+      {me && (
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={<Button variant="ghost" size="icon" className="rounded-full" aria-label="Tài khoản" title="Tài khoản" />}
           >
-            <PanelLeftOpen className="h-5 w-5" />
-          </button>
-        )}
-      </div>
-      <div className="flex items-center gap-1">
-        <NotificationBell />
-        <button
-          onClick={() => dispatch(setIsDarkMode(!isDarkMode))}
-          className={iconBtn}
-          aria-label={isDarkMode ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}
-          title={isDarkMode ? "Giao diện sáng" : "Giao diện tối"}
-        >
-          {isDarkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-        </button>
-        <div className="mx-2 hidden h-6 w-px bg-line md:block" aria-hidden />
-        {me && (
-          <div className="flex items-center gap-2">
-            <UserAvatar user={me} size={30} />
-            <div className="hidden leading-tight md:block">
-              <p className="text-sm font-medium text-ink">{me.displayName}</p>
-              <p className="text-xs text-muted">{ROLE_LABEL[me.role]}</p>
-            </div>
-          </div>
-        )}
-        <button onClick={doLogout} className={`${iconBtn} ml-1`} aria-label="Đăng xuất" title="Đăng xuất">
-          <LogOut className="h-5 w-5" />
-        </button>
-      </div>
+            <UserAvatar user={me} size={28} />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>
+                <span className="block text-sm text-foreground">{me.displayName}</span>
+                {ROLE_LABEL[me.role]}
+              </DropdownMenuLabel>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => dispatch(setIsDarkMode(!isDarkMode))}>
+              {isDarkMode ? <Sun aria-hidden /> : <Moon aria-hidden />}
+              {isDarkMode ? "Dùng giao diện sáng" : "Dùng giao diện tối"}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={doLogout}>
+              <LogOut aria-hidden /> Đăng xuất
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+      <TicketFormModal isOpen={createOpen} onClose={() => setCreateOpen(false)} />
     </header>
   );
 };

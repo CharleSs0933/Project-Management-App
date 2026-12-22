@@ -51,8 +51,8 @@ function CommentItem({ c, ticketKey, mine }: { c: Comment; ticketKey: string; mi
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline gap-2 text-sm">
           <strong>{c.author.displayName}</strong>
-          <span className="text-xs text-muted">{format(new Date(c.createdAt), "HH:mm dd/MM/yyyy")}</span>
-          {c.editedAt && <span className="text-xs text-muted">(đã sửa)</span>}
+          <span className="text-xs text-muted-foreground">{format(new Date(c.createdAt), "HH:mm dd/MM/yyyy")}</span>
+          {c.editedAt && <span className="text-xs text-muted-foreground">(đã sửa)</span>}
           {mine && !editing && (
             <span className="ml-auto flex gap-3">
               <button className={`${btnLink} text-xs`} onClick={() => { setDraft(c.body); setEditing(true); }}>
@@ -70,7 +70,7 @@ function CommentItem({ c, ticketKey, mine }: { c: Comment; ticketKey: string; mi
         {editing ? (
           <div className="mt-1 space-y-2">
             <MentionInput value={draft} onChange={setDraft} users={users ?? []} />
-            {error && <p className="text-sm text-danger">{error}</p>}
+            {error && <p className="text-sm text-destructive">{error}</p>}
             <div className="flex gap-2">
               <button className={btnPrimary} onClick={save} disabled={isLoading || !draft.trim()}>
                 Lưu
@@ -81,7 +81,7 @@ function CommentItem({ c, ticketKey, mine }: { c: Comment; ticketKey: string; mi
             </div>
           </div>
         ) : (
-          <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-ink">{renderMentions(c.body)}</p>
+          <p className="mt-1 whitespace-pre-wrap wrap-break-word text-sm leading-relaxed text-foreground">{renderMentions(c.body)}</p>
         )}
         {c.attachments.length > 0 && (
           <div className="mt-2">
@@ -96,7 +96,7 @@ function CommentItem({ c, ticketKey, mine }: { c: Comment; ticketKey: string; mi
             />
           </div>
         )}
-        {!editing && error && <p className="mt-1 text-sm text-danger">{error}</p>}
+        {!editing && error && <p className="mt-1 text-sm text-destructive">{error}</p>}
       </div>
     </li>
   );
@@ -116,7 +116,7 @@ function PendingFiles({ files, onRemove }: { files: File[]; onRemove: (i: number
       type="button"
       aria-label={`Bỏ ${name}`}
       onClick={() => onRemove(i)}
-      className="absolute right-0.5 top-0.5 rounded bg-surface/90 p-0.5 text-ink-2 shadow hover:text-danger"
+      className="absolute right-0.5 top-0.5 rounded-sm bg-card/90 p-0.5 text-muted-foreground shadow-sm hover:text-destructive"
     >
       <X size={12} />
     </button>
@@ -126,19 +126,19 @@ function PendingFiles({ files, onRemove }: { files: File[]; onRemove: (i: number
       {files.map((f, i) => {
         const url = urls[i];
         return url ? (
-          <li key={url} className="relative h-16 w-16 overflow-hidden rounded border border-line">
+          <li key={url} className="relative h-16 w-16 overflow-hidden rounded-sm border border-border">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={url} alt={f.name} className="h-full w-full object-cover" />
             {removeBtn(i, f.name)}
           </li>
         ) : (
-          <li key={`${i}-${f.name}`} className="relative flex h-16 max-w-[14rem] items-center gap-2 rounded border border-line bg-surface py-2 pl-2 pr-6">
+          <li key={`${i}-${f.name}`} className="relative flex h-16 max-w-56 items-center gap-2 rounded-sm border border-border bg-card py-2 pl-2 pr-6">
             <FileIcon name={f.name} size={16} />
             <span className="min-w-0">
-              <span className="block truncate text-xs font-medium text-ink" title={f.name}>
+              <span className="block truncate text-xs font-medium text-foreground" title={f.name}>
                 {f.name}
               </span>
-              <span className="block text-xs text-muted">{formatBytes(f.size)}</span>
+              <span className="block text-xs text-muted-foreground">{formatBytes(f.size)}</span>
             </span>
             {removeBtn(i, f.name)}
           </li>
@@ -188,20 +188,20 @@ const CommentList = ({ ticketKey }: { ticketKey: string }) => {
   return (
     <div className="space-y-4">
       {isLoading && <Loading />}
-      {comments && comments.length === 0 && <p className="text-sm text-muted">Chưa có comment</p>}
+      {comments && comments.length === 0 && <p className="text-sm text-muted-foreground">Chưa có comment</p>}
       <ul className="space-y-5">
         {comments?.map((c) => (
           <CommentItem key={c.id} c={c} ticketKey={ticketKey} mine={c.author.id === me?.user.id} />
         ))}
       </ul>
-      <div className="space-y-2 border-t border-line pt-4">
+      <div className="space-y-2 border-t border-border pt-4">
         <FilePicker onFiles={(files) => setPending((p) => [...p, ...files])} disabled={sending}>
           {retryCommentId === null && (
             <MentionInput value={body} onChange={setBody} users={users ?? []} placeholder="Viết comment... gõ @ để nhắc tên" />
           )}
         </FilePicker>
         <PendingFiles files={pending} onRemove={(i) => setPending((p) => p.filter((_, j) => j !== i))} />
-        {error && <p className="text-sm text-danger">{error}</p>}
+        {error && <p className="text-sm text-destructive">{error}</p>}
         {retryCommentId === null ? (
           <button className={btnPrimary} onClick={send} disabled={sending || !body.trim()}>
             {sending ? "Đang gửi…" : "Gửi"}

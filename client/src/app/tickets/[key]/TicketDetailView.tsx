@@ -8,12 +8,14 @@ import Markdown from "@/components/Markdown";
 import { Loading } from "@/components/PageState";
 import ProgressBar from "@/components/ProgressBar";
 import TicketFormModal from "@/components/TicketFormModal";
-import UserAvatar from "@/components/UserAvatar";
-import { PriorityBadge, StatusBadge, TypeBadge } from "@/components/TicketBadges";
+import InlineEdit from "@/components/InlineEdit";
+import WorkItemRow from "@/components/WorkItemRow";
+import WorkItemTypeIcon from "@/components/WorkItemTypeIcon";
 import { btnDanger, btnLink, btnPrimary, btnSecondary, cardClass, errorMessage, errorText, inputClass, sectionTitle } from "@/lib/ui";
-import { SEVERITIES, SEVERITY_LABEL } from "@/lib/labels";
+import { SEVERITIES, SEVERITY_LABEL } from "@/lib/work-item-meta";
 import {
   Severity,
+  Ticket,
   TicketDetail,
   TicketInput,
   useDeleteTicketMutation,
@@ -72,41 +74,19 @@ function EditableBlock({
       ) : value ? (
         markdown ? <Markdown>{value}</Markdown> : <p className="whitespace-pre-wrap text-sm">{value}</p>
       ) : (
-        <p className="text-sm text-muted">Chưa có</p>
+        <p className="text-sm text-muted-foreground">Chưa có</p>
       )}
     </div>
   );
 }
 
-function TitleEditor({ ticket, save }: { ticket: TicketDetail; save: (p: TicketInput) => Promise<void> }) {
-  const [title, setTitle] = useState(ticket.title);
-  useEffect(() => setTitle(ticket.title), [ticket.title]);
+function TicketRows({ tickets }: { tickets: Ticket[] }) {
+  if (!tickets.length) return <p className="text-sm text-muted-foreground">Chưa có</p>;
   return (
-    <input
-      aria-label="Tiêu đề ticket"
-      className="-mx-2 w-[calc(100%+1rem)] rounded-md border border-transparent bg-transparent px-2 py-1 text-2xl font-semibold tracking-tight text-ink transition-colors hover:border-line-strong focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
-      value={title}
-      onChange={(e) => setTitle(e.target.value)}
-      onBlur={() => title.trim() && title !== ticket.title && save({ title })}
-      onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-    />
-  );
-}
-
-function TicketRows({ tickets }: { tickets: { key: string; title: string; type: TicketDetail["type"]; status: TicketDetail["status"]; priority: TicketDetail["priority"]; assignee: TicketDetail["assignee"] }[] }) {
-  if (!tickets.length) return <p className="text-sm text-muted">Chưa có</p>;
-  return (
-    <ul className="divide-y divide-line">
+    <ul className="divide-y divide-border">
       {tickets.map((t) => (
-        <li key={t.key} className="flex items-center gap-2 py-2.5 text-sm">
-          <TypeBadge type={t.type} />
-          <Link href={`/tickets/${t.key}`} className="font-medium text-link hover:underline">
-            {t.key}
-          </Link>
-          <span className="min-w-0 flex-1 truncate">{t.title}</span>
-          <PriorityBadge priority={t.priority} />
-          <StatusBadge status={t.status} />
-          <UserAvatar user={t.assignee} size={22} />
+        <li key={t.key}>
+          <WorkItemRow ticket={t} />
         </li>
       ))}
     </ul>
@@ -147,7 +127,7 @@ const TicketDetailView = ({ ticketKey, slots }: { ticketKey: string; slots?: Det
   const [msg, setMsg] = useState<string | null>(null);
 
   if (isLoading) return <div className="p-4 sm:p-6 lg:p-8"><Loading /></div>;
-  if (error || !ticket) return <div className="p-4 text-danger sm:p-6 lg:p-8">{errorMessage(error) || "Không tìm thấy ticket"}</div>;
+  if (error || !ticket) return <div className="p-4 text-destructive sm:p-6 lg:p-8">{errorMessage(error) || "Không tìm thấy ticket"}</div>;
 
   const save = async (patch: TicketInput) => {
     setMsg(null);
@@ -169,13 +149,13 @@ const TicketDetailView = ({ ticketKey, slots }: { ticketKey: string; slots?: Det
     <div className="mx-auto grid w-full max-w-[1400px] grid-cols-1 items-start gap-6 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:p-8">
       <div className="space-y-6">
         <div className={cardClass}>
-          <div className="mb-2 flex flex-wrap items-center gap-2 text-sm text-muted">
-            <TypeBadge type={ticket.type} />
-            <span className="font-semibold text-ink-2">{ticket.key}</span>
+          <div className="mb-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            <WorkItemTypeIcon type={ticket.type} showLabel />
+            <span className="font-semibold text-muted-foreground">{ticket.key}</span>
             {ticket.parentKey && (
               <span>
                 · thuộc{" "}
-                <Link className="text-link hover:underline" href={`/tickets/${ticket.parentKey}`}>
+                <Link className="text-primary hover:underline" href={`/tickets/${ticket.parentKey}`}>
                   {ticket.parentKey}
                 </Link>
               </span>
@@ -183,24 +163,30 @@ const TicketDetailView = ({ ticketKey, slots }: { ticketKey: string; slots?: Det
             {ticket.epicKey && (
               <span>
                 · epic{" "}
-                <Link className="text-link hover:underline" href={`/tickets/${ticket.epicKey}`}>
+                <Link className="text-primary hover:underline" href={`/tickets/${ticket.epicKey}`}>
                   {ticket.epicKey}
                 </Link>
               </span>
             )}
           </div>
-          <TitleEditor ticket={ticket} save={save} />
+          <InlineEdit
+            label="Tiêu đề ticket"
+            className="-mx-2 w-[calc(100%+1rem)] text-2xl font-semibold"
+            value={ticket.title}
+            maxLength={200}
+            onSave={(title) => save({ title })}
+          />
           {msg && <p role="alert" className={`${errorText} mt-2`}>{msg}</p>}
           <div className="mt-5">
             <EditableBlock label="Mô tả" value={ticket.description} markdown onSave={(v) => save({ description: v })} />
           </div>
-          <div className="mt-6 border-t border-line pt-5">
+          <div className="mt-6 border-t border-border pt-5">
             <TicketAttachments ticketKey={ticket.key} items={ticket.attachments} />
           </div>
         </div>
 
         {ticket.type === "BUG" && (
-          <div className={`${cardClass} space-y-5 border-l-4 border-l-red-500`}>
+          <div className={`${cardClass} space-y-5 border-l-4 border-l-danger-bold`}>
             <div className="flex flex-wrap items-center gap-3">
               <h3 className={sectionTitle}>Mức độ nghiêm trọng</h3>
               <select
@@ -243,7 +229,7 @@ const TicketDetailView = ({ ticketKey, slots }: { ticketKey: string; slots?: Det
         {slots?.related && <div className={cardClass}>{slots.related(ticket.key)}</div>}
 
         <div className={cardClass}>
-          <div className="mb-5 flex gap-5 border-b border-line" role="tablist">
+          <div className="mb-5 flex gap-5 border-b border-border" role="tablist">
             {(["comments", "history"] as const).map((t) => (
               <button
                 key={t}
@@ -251,7 +237,7 @@ const TicketDetailView = ({ ticketKey, slots }: { ticketKey: string; slots?: Det
                 aria-selected={tab === t}
                 onClick={() => setTab(t)}
                 className={`-mb-px border-b-2 px-1 pb-2.5 text-sm font-medium transition-colors ${
-                  tab === t ? "border-primary text-link" : "border-transparent text-muted hover:text-ink"
+                  tab === t ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {t === "comments" ? "Comments" : "Lịch sử"}
@@ -263,7 +249,7 @@ const TicketDetailView = ({ ticketKey, slots }: { ticketKey: string; slots?: Det
           ) : slots?.comments ? (
             slots.comments(ticket.key)
           ) : (
-            <p className="text-sm text-muted">Sắp có</p>
+            <p className="text-sm text-muted-foreground">Sắp có</p>
           )}
         </div>
       </div>

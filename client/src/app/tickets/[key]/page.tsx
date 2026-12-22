@@ -14,13 +14,13 @@ function RelatedWbs({ ticketKey }: { ticketKey: string }) {
     <div className="space-y-2">
       <h3 className={sectionTitle}>Tài liệu WBS liên quan</h3>
       {!data || data.length === 0 ? (
-        <p className="text-sm text-muted">Chưa có node WBS nào liên kết tới ticket này.</p>
+        <p className="text-sm text-muted-foreground">Chưa có node WBS nào liên kết tới ticket này.</p>
       ) : (
         <ul className="space-y-1 text-sm">
           {data.map((n) => (
             <li key={n.id}>
-              <Link href={`/wbs/${n.id}`} className="text-link hover:underline">
-                <span className="mr-2 font-mono text-muted">{n.code}</span>
+              <Link href={`/wbs/${n.id}`} className="text-primary hover:underline">
+                <span className="mr-2 font-mono text-muted-foreground">{n.code}</span>
                 {n.name}
               </Link>
             </li>
@@ -54,7 +54,7 @@ const slots: DetailSlots = {
       label: "Sprint",
       render: (t, save) =>
         t.type === "EPIC" ? (
-          <span className="text-muted">—</span>
+          <span className="text-muted-foreground">—</span>
         ) : t.type === "SUBTASK" ? (
           <span>{t.sprintName ?? "Backlog"} (theo ticket cha)</span>
         ) : (

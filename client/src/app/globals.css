@@ -1,95 +1,246 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-/*
- * Design tokens (kênh RGB để dùng được độ mờ: bg-primary/10).
- * Thang neutral = slate, primary = blue-600 (bảng "SaaS General" của ui-ux-pro-max).
- * Mọi cặp chữ/nền dưới đây đạt WCAG AA (>= 4.5:1).
- */
+@custom-variant dark (&:is(.dark *));
+
+/* Giá trị và cách dùng token: xem DESIGN_SYSTEM.md mục 2. */
+:root {
+  color-scheme: light;
+  --radius: 0.375rem;
+
+  /* Bề mặt */
+  --background: #ffffff;
+  --foreground: #292a2e;
+  --card: #ffffff;
+  --card-foreground: #292a2e;
+  --popover: #ffffff;
+  --popover-foreground: #292a2e;
+  --sunken: #f8f8f8;
+
+  /* Hành động */
+  --primary: #1868db;
+  --primary-hover: #1558bc;
+  --primary-foreground: #ffffff;
+  --secondary: #f0f1f2;
+  --secondary-foreground: #292a2e;
+  --muted: #f0f1f2;
+  --muted-foreground: #505258;
+  --accent: #f0f1f2;
+  --accent-foreground: #292a2e;
+  --selected: #e9f2fe;
+  --selected-foreground: #1558bc;
+  --destructive: #c9372c;
+
+  /* Đường nét */
+  --border: #0b120e24;
+  --input: #8c8f97;
+  --ring: #4688ec;
+
+  /* Sắc thái: nền / chữ trên nền đó / icon và chỉ báo */
+  --neutral: #dddee1;
+  --neutral-foreground: #292a2e;
+  --neutral-bold: #6b6e76;
+  --info: #cfe1fd;
+  --info-foreground: #123263;
+  --info-bold: #1868db;
+  --success: #d3f1a7;
+  --success-foreground: #4c6b1f;
+  --success-bold: #5b7f24;
+  --warning: #fce4a6;
+  --warning-foreground: #9e4c00;
+  --warning-bold: #bd5b00;
+  --danger: #ffd5d2;
+  --danger-foreground: #ae2e24;
+  --danger-bold: #c9372c;
+  --discovery: #eed7fc;
+  --discovery-foreground: #803fa5;
+  --discovery-bold: #964ac0;
+
+  /* Biểu đồ */
+  --chart-1: #1868db;
+  --chart-2: #5b7f24;
+  --chart-3: #bd5b00;
+  --chart-4: #964ac0;
+  --chart-5: #227d9b;
+
+  /* Sidebar */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #505258;
+  --sidebar-primary: #1868db;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e9f2fe;
+  --sidebar-accent-foreground: #1558bc;
+  --sidebar-border: #0b120e24;
+  --sidebar-ring: #4688ec;
+
+  --elevation-raised: 0 1px 1px #1e1f2140, 0 0 1px #1e1f214f;
+  --elevation-overlay: 0 8px 12px #1e1f2126, 0 0 1px #1e1f214f;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #1f1f21;
+  --foreground: #cecfd2;
+  --card: #242528;
+  --card-foreground: #cecfd2;
+  --popover: #2b2c2f;
+  --popover-foreground: #cecfd2;
+  --sunken: #18191a;
+
+  --primary: #669df1;
+  --primary-hover: #8fb8f6;
+  --primary-foreground: #1f1f21;
+  --secondary: #303134;
+  --secondary-foreground: #cecfd2;
+  --muted: #303134;
+  --muted-foreground: #a9abaf;
+  --accent: #303134;
+  --accent-foreground: #cecfd2;
+  --selected: #1c2b42;
+  --selected-foreground: #8fb8f6;
+  --destructive: #f87168;
+
+  --border: #e3e4f21f;
+  --input: #7e8188;
+  --ring: #8fb8f6;
+
+  --neutral: #4b4d51;
+  --neutral-foreground: #e2e3e4;
+  --neutral-bold: #96999e;
+  --info: #123263;
+  --info-foreground: #cfe1fd;
+  --info-bold: #669df1;
+  --success: #37471f;
+  --success-foreground: #b3df72;
+  --success-bold: #94c748;
+  --warning: #693200;
+  --warning-foreground: #fbc828;
+  --warning-bold: #f68909;
+  --danger: #5d1f1a;
+  --danger-foreground: #fd9891;
+  --danger-bold: #f87168;
+  --discovery: #48245d;
+  --discovery-foreground: #d8a0f7;
+  --discovery-bold: #c97cf4;
+
+  --chart-1: #669df1;
+  --chart-2: #94c748;
+  --chart-3: #fca700;
+  --chart-4: #c97cf4;
+  --chart-5: #6cc3e0;
+
+  --sidebar: #1f1f21;
+  --sidebar-foreground: #a9abaf;
+  --sidebar-primary: #669df1;
+  --sidebar-primary-foreground: #1f1f21;
+  --sidebar-accent: #1c2b42;
+  --sidebar-accent-foreground: #8fb8f6;
+  --sidebar-border: #e3e4f21f;
+  --sidebar-ring: #8fb8f6;
+
+  --elevation-raised: 0 1px 1px #01040480, 0 0 1px #01040480;
+  --elevation-overlay: 0 8px 12px #0104045c, 0 0 1px #01040480;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  /* Mặc định của shadcn */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+
+  /* Bổ sung cho hệ thống này */
+  --color-sunken: var(--sunken);
+  --color-primary-hover: var(--primary-hover);
+  --color-selected: var(--selected);
+  --color-selected-foreground: var(--selected-foreground);
+  --color-neutral: var(--neutral);
+  --color-neutral-foreground: var(--neutral-foreground);
+  --color-neutral-bold: var(--neutral-bold);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-bold: var(--info-bold);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-bold: var(--success-bold);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-bold: var(--warning-bold);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-danger-bold: var(--danger-bold);
+  --color-discovery: var(--discovery);
+  --color-discovery-foreground: var(--discovery-foreground);
+  --color-discovery-bold: var(--discovery-bold);
+  --shadow-raised: var(--elevation-raised);
+  --shadow-overlay: var(--elevation-overlay);
+}
+
 @layer base {
-  :root {
-    --canvas: 248 250 252; /* slate-50: nền ứng dụng */
-    --surface: 255 255 255; /* card, modal, input */
-    --subtle: 241 245 249; /* slate-100: hover, vùng phụ */
-    --line: 226 232 240; /* slate-200 */
-    --line-strong: 203 213 225; /* slate-300 */
-    --ink: 15 23 42; /* slate-900 */
-    --ink-2: 51 65 85; /* slate-700 */
-    --muted: 100 116 139; /* slate-500 */
-    --link: 37 99 235;
-    --primary: 37 99 235; /* blue-600 */
-    --primary-hover: 29 78 216; /* blue-700 */
-    --primary-soft: 239 246 255; /* blue-50 */
-    --danger: 220 38 38;
-    --danger-soft: 254 242 242;
-    --success: 21 128 61;
-    --success-soft: 240 253 244;
-    --warning: 180 83 9;
-    --warning-soft: 255 251 235;
-    color-scheme: light;
-  }
-
-  .dark {
-    --canvas: 2 6 23; /* slate-950 */
-    --surface: 15 23 42; /* slate-900 */
-    --subtle: 30 41 59; /* slate-800 */
-    --line: 39 52 73;
-    --line-strong: 71 85 105; /* slate-600 */
-    --ink: 241 245 249; /* slate-100 */
-    --ink-2: 203 213 225; /* slate-300 */
-    --muted: 148 163 184; /* slate-400 */
-    --link: 96 165 250; /* blue-400 */
-    --primary: 37 99 235;
-    --primary-hover: 59 130 246;
-    --primary-soft: 23 37 84;
-    --danger: 248 113 113;
-    --danger-soft: 69 10 10;
-    --success: 74 222 128;
-    --success-soft: 5 46 22;
-    --warning: 251 191 36;
-    --warning-soft: 69 26 3;
-    color-scheme: dark;
-  }
-
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
+  * {
+    @apply border-border;
   }
 
   html,
   body {
     height: 100%;
     width: 100%;
-    @apply bg-canvas text-sm text-ink antialiased;
+    @apply bg-background font-sans text-sm text-foreground antialiased;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
   }
 
   /* Vòng focus thống nhất cho bàn phím; không hiện khi bấm chuột. */
   :focus-visible {
-    @apply outline-none ring-2 ring-primary/60 ring-offset-2 ring-offset-surface;
+    @apply outline-hidden ring-2 ring-ring;
   }
 
   ::selection {
-    @apply bg-primary/20;
+    @apply bg-info text-info-foreground;
   }
 }
 
-/* Thanh cuộn mảnh nhưng vẫn thấy được (trước đây bị ẩn hoàn toàn). */
+/* Thanh cuộn mảnh nhưng vẫn thấy được. */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgb(var(--line-strong)) transparent;
-}
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-::-webkit-scrollbar-thumb {
-  border-radius: 9999px;
-  background: rgb(var(--line-strong));
-}
-::-webkit-scrollbar-track {
-  background: transparent;
+  scrollbar-color: var(--input) transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

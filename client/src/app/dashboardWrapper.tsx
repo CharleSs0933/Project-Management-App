@@ -3,23 +3,32 @@
 import Navbar from "@/components/Navbar";
 import Sidebar from "@/components/Sidebar";
 import MuiThemeBridge from "@/components/MuiThemeBridge";
-import StoreProvider, { useAppSelector } from "./redux";
+import ProjectHeader from "@/components/ProjectHeader";
+import { SidebarProvider } from "@/components/ui/sidebar";
+import { setIsSidebarCollapsed } from "@/state";
+import StoreProvider, { useAppDispatch, useAppSelector } from "./redux";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
 const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
-  const { isSidebarCollapsed } = useAppSelector((state) => state.global);
+  const dispatch = useAppDispatch();
+  const isSidebarCollapsed = useAppSelector((state) => state.global.isSidebarCollapsed);
 
   return (
-    <div className="flex min-h-screen w-full bg-canvas text-ink">
-      <Sidebar />
-      <div
-        className={`flex w-full min-w-0 flex-col transition-[padding] duration-200 ${isSidebarCollapsed ? "" : "md:pl-64"}`}
-      >
-        <Navbar />
-        <main className="flex-1">{children}</main>
+    <SidebarProvider
+      open={!isSidebarCollapsed}
+      onOpenChange={(open) => dispatch(setIsSidebarCollapsed(!open))}
+      className="flex-col"
+    >
+      <Navbar />
+      <div className="flex flex-1">
+        <Sidebar />
+        <main className="min-w-0 flex-1">
+          <ProjectHeader />
+          {children}
+        </main>
       </div>
-    </div>
+    </SidebarProvider>
   );
 };
 

@@ -59,7 +59,7 @@ const SprintFormModal = ({ isOpen, onClose, sprint }: { isOpen: boolean; onClose
             <input className={`${inputClass} mt-1`} type="date" value={endDate} onChange={(e) => setEnd(e.target.value)} />
           </label>
         </div>
-        {error && <p className="text-sm text-danger">{error}</p>}
+        {error && <p className="text-sm text-destructive">{error}</p>}
         <button className={`${btnPrimary} w-full`} disabled={cState.isLoading || uState.isLoading || !name.trim()}>
           {sprint ? "Lưu" : "Tạo sprint"}
         </button>

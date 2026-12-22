@@ -5,7 +5,7 @@ import { DataGrid, GridColDef } from "@mui/x-data-grid";
 import Header from "@/components/Header";
 import UserAvatar from "@/components/UserAvatar";
 import { Plus } from "lucide-react";
-import { dataGridClassNames, dataGridSx } from "@/lib/utils";
+import { dataGridClassNames, dataGridSx } from "@/lib/dataGrid";
 import { btnLink, btnLinkDanger, btnPrimary, errorMessage, pageClass } from "@/lib/ui";
 import {
   ROLE_LABEL,
@@ -67,9 +67,9 @@ export default function UsersPage() {
       width: 120,
       renderCell: (p) =>
         p.row.isActive ? (
-          <span className="rounded-md bg-success-soft px-1.5 py-0.5 text-xs font-medium text-success ring-1 ring-inset ring-success/25">Hoạt động</span>
+          <span className="rounded-md bg-success px-1.5 py-0.5 text-xs font-medium text-success-foreground ring-1 ring-inset ring-success-bold/25">Hoạt động</span>
         ) : (
-          <span className="rounded-md bg-subtle px-1.5 py-0.5 text-xs font-medium text-muted ring-1 ring-inset ring-line-strong">Đã vô hiệu</span>
+          <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground ring-1 ring-inset ring-input">Đã vô hiệu</span>
         ),
     },
     {
@@ -106,7 +106,7 @@ export default function UsersPage() {
           </button>
         }
       />
-      {notice && <p role="status" className="rounded-lg border border-line bg-surface px-4 py-2.5 text-sm text-ink-2">{notice}</p>}
+      {notice && <p role="status" className="rounded-lg border border-border bg-card px-4 py-2.5 text-sm text-muted-foreground">{notice}</p>}
       <div style={{ height: 650, width: "100%" }}>
         <DataGrid
           rows={users ?? []}

@@ -7,7 +7,7 @@ import Header from "@/components/Header";
 import ProgressBar from "@/components/ProgressBar";
 import TicketFormModal from "@/components/TicketFormModal";
 import { Empty, Loading } from "@/components/PageState";
-import { StatusBadge } from "@/components/TicketBadges";
+import StatusLozenge from "@/components/StatusLozenge";
 import { btnPrimary, cardClass, pageClass } from "@/lib/ui";
 import { useGetEpicsQuery } from "@/state/ticketsApi";
 
@@ -16,7 +16,7 @@ export default function EpicsPage() {
   const [open, setOpen] = useState(false);
   return (
     <div className={pageClass}>
-      <Header
+      <Header section
         name="Epics"
         description="Nhóm các story / task lớn và theo dõi tiến độ của từng nhóm."
         buttonComponent={
@@ -32,13 +32,13 @@ export default function EpicsPage() {
           <Link
             key={e.id}
             href={`/tickets/${e.key}`}
-            className={`${cardClass} block space-y-4 transition-[border-color,box-shadow] duration-150 hover:border-line-strong hover:shadow-pop`}
+            className={`${cardClass} block space-y-4 transition-[border-color,box-shadow] duration-150 hover:border-input hover:shadow-overlay`}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-semibold text-violet-700 dark:text-violet-300">{e.key}</span>
-              <StatusBadge status={e.status} />
+              <span className="text-sm font-semibold text-discovery-foreground">{e.key}</span>
+              <StatusLozenge status={e.status} />
             </div>
-            <h3 className="line-clamp-2 text-base font-semibold text-ink">{e.title}</h3>
+            <h3 className="line-clamp-2 text-base font-semibold text-foreground">{e.title}</h3>
             <div className="space-y-3">
               <ProgressBar percent={e.progress.tickets.percent} label={`Ticket ${e.progress.tickets.done}/${e.progress.tickets.total}`} />
               <ProgressBar percent={e.progress.points.percent} label={`Point ${e.progress.points.done}/${e.progress.points.total}`} />

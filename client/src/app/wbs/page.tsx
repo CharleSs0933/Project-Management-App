@@ -54,7 +54,7 @@ function WbsBody() {
 
   return (
     <div className={pageClass}>
-      <Header
+      <Header section
         name="WBS"
         description="Cây phân rã công việc, liên kết tới ticket để theo dõi tiến độ. Bấm vào một hạng mục để mở trang sửa."
         buttonComponent={
@@ -80,7 +80,7 @@ function WbsBody() {
           <Empty>Chưa có node nào. Bấm “Thêm node” để bắt đầu.</Empty>
         ) : (
           <DndProvider backend={HTML5Backend}>
-            <p className="mb-3 rounded-md bg-subtle px-3 py-2 text-xs text-muted">
+            <p className="mb-3 rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
               Kéo thả để sắp xếp: thả lên mép trên/dưới một dòng để chèn trước/sau, thả vào giữa để thành node con.
               Rê chuột lên một dòng để thêm node con (+) hoặc sửa (✎).
             </p>

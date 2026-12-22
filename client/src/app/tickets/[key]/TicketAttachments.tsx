@@ -38,8 +38,8 @@ export default function TicketAttachments({ ticketKey, items }: { ticketKey: str
       <h3 className="mb-2 text-sm font-semibold">File đính kèm ({items.length})</h3>
       <AttachmentList items={items} canDelete={() => true} onDelete={remove} />
       <FilePicker onFiles={add} pasteTarget="window" disabled={isLoading} />
-      {isLoading && <p className="mt-1 text-sm text-muted">Đang tải file lên…</p>}
-      {error && <p className="mt-1 text-sm text-danger">{error}</p>}
+      {isLoading && <p className="mt-1 text-sm text-muted-foreground">Đang tải file lên…</p>}
+      {error && <p className="mt-1 text-sm text-destructive">{error}</p>}
     </div>
   );
 }

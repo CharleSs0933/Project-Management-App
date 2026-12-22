@@ -8,9 +8,11 @@ import { format } from "date-fns";
 import Header from "@/components/Header";
 import UserAvatar from "@/components/UserAvatar";
 import TicketFormModal from "@/components/TicketFormModal";
-import { PriorityBadge, StatusBadge, TypeBadge } from "@/components/TicketBadges";
+import PriorityIcon from "@/components/PriorityIcon";
+import StatusLozenge from "@/components/StatusLozenge";
+import WorkItemTypeIcon from "@/components/WorkItemTypeIcon";
 import { Plus } from "lucide-react";
-import { dataGridClassNames, dataGridSx } from "@/lib/utils";
+import { dataGridClassNames, dataGridSx } from "@/lib/dataGrid";
 import { btnPrimary, pageClass } from "@/lib/ui";
 import { filterToQuery, Ticket, TicketFilter, useGetTicketsQuery } from "@/state/ticketsApi";
 import TicketFilters from "./TicketFilters";
@@ -39,25 +41,25 @@ export const ticketColumns: GridColDef<Ticket>[] = [
     headerName: "Mã",
     width: 100,
     renderCell: (p) => (
-      <Link href={`/tickets/${p.row.key}`} className="font-medium text-link hover:underline">
+      <Link href={`/tickets/${p.row.key}`} className="font-medium text-primary hover:underline">
         {p.row.key}
       </Link>
     ),
   },
-  { field: "type", headerName: "Loại", width: 100, renderCell: (p) => <TypeBadge type={p.row.type} /> },
+  { field: "type", headerName: "Loại", width: 100, renderCell: (p) => <WorkItemTypeIcon type={p.row.type} showLabel /> },
   {
     field: "title",
     headerName: "Tiêu đề",
     flex: 1,
     minWidth: 220,
     renderCell: (p) => (
-      <Link href={`/tickets/${p.row.key}`} className="truncate text-ink hover:text-link">
+      <Link href={`/tickets/${p.row.key}`} className="truncate text-foreground hover:text-primary">
         {p.row.title}
       </Link>
     ),
   },
-  { field: "status", headerName: "Trạng thái", width: 120, renderCell: (p) => <StatusBadge status={p.row.status} /> },
-  { field: "priority", headerName: "Độ ưu tiên", width: 110, renderCell: (p) => <PriorityBadge priority={p.row.priority} /> },
+  { field: "status", headerName: "Trạng thái", width: 120, renderCell: (p) => <StatusLozenge status={p.row.status} /> },
+  { field: "priority", headerName: "Độ ưu tiên", width: 110, renderCell: (p) => <PriorityIcon priority={p.row.priority} showLabel /> },
   {
     field: "assignee",
     headerName: "Người được giao",
@@ -70,7 +72,7 @@ export const ticketColumns: GridColDef<Ticket>[] = [
           <span>{p.row.assignee.displayName}</span>
         </div>
       ) : (
-        <span className="text-muted">Chưa giao</span>
+        <span className="text-muted-foreground">Chưa giao</span>
       ),
   },
   {
@@ -85,7 +87,7 @@ export const ticketColumns: GridColDef<Ticket>[] = [
           <span>{p.row.reviewer.displayName}</span>
         </div>
       ) : (
-        <span className="text-muted">—</span>
+        <span className="text-muted-foreground">—</span>
       ),
   },
   { field: "epicKey", headerName: "Epic", width: 90 },
@@ -121,7 +123,7 @@ function TicketsInner({ extraColumns, sprintOptions }: { extraColumns?: GridColD
 
   return (
     <div className={pageClass}>
-      <Header
+      <Header section
         name="Tickets"
         description="Tìm và lọc mọi ticket trong dự án. Bộ lọc được lưu trên URL để chia sẻ."
         buttonComponent={

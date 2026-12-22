@@ -36,11 +36,11 @@ const Modal = ({ children, isOpen, name, onClose }: Props) => {
       role="dialog"
       aria-modal="true"
       aria-label={name}
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-[2px] sm:items-center"
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-[2px] sm:items-center"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="my-8 w-full max-w-2xl rounded-xl border border-line bg-surface text-ink shadow-pop">
-        <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-3">
+      <div className="my-8 w-full max-w-2xl rounded-xl border border-border bg-card text-foreground shadow-overlay">
+        <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-3">
           <h2 className="truncate text-base font-semibold">{name}</h2>
           <button className={iconBtn} onClick={onClose} aria-label="Đóng">
             <X className="h-5 w-5" />

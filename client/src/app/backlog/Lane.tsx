@@ -46,12 +46,12 @@ const Lane = ({ tickets, sprintId, priority, emptyText, onError }: Props) => {
       ref={(el) => {
         drop(el);
       }}
-      className={`min-h-[44px] overflow-hidden rounded-lg border transition-colors ${isOver ? "border-dashed border-primary bg-primary-soft" : "border-line"}`}
+      className={`min-h-[44px] overflow-hidden rounded-lg border transition-colors ${isOver ? "border-dashed border-primary bg-selected" : "border-border"}`}
     >
       {tickets.map((t, i) => (
         <BacklogRow key={t.id} ticket={t} index={i} onDropAt={onDropAt} />
       ))}
-      {tickets.length === 0 && <p className="px-3 py-3 text-center text-sm text-muted">{emptyText}</p>}
+      {tickets.length === 0 && <p className="px-3 py-3 text-center text-sm text-muted-foreground">{emptyText}</p>}
     </div>
   );
 };

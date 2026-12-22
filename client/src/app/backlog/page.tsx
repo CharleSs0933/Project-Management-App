@@ -8,7 +8,7 @@ import Header from "@/components/Header";
 import { Loading } from "@/components/PageState";
 import TicketFormModal from "@/components/TicketFormModal";
 import { btnPrimary, btnSecondary, cardClass, errorMessage, iconBtn, pageClass, sectionTitle } from "@/lib/ui";
-import { PRIORITY_LABEL, PRIORITY_ORDER } from "@/lib/labels";
+import { PRIORITY_LABEL, PRIORITY_ORDER } from "@/lib/work-item-meta";
 import {
   Sprint,
   useDeleteSprintMutation,
@@ -49,7 +49,7 @@ export default function BacklogPage() {
   return (
     <DndProvider backend={HTML5Backend}>
       <div className={pageClass}>
-        <Header
+        <Header section
           name="Backlog"
           description="Kéo thả ticket giữa các sprint và nhóm ưu tiên để lên kế hoạch."
           buttonComponent={
@@ -64,9 +64,9 @@ export default function BacklogPage() {
           }
         />
         {error && (
-          <div role="alert" className="flex items-center justify-between gap-3 rounded-lg border border-danger/30 bg-danger-soft py-1.5 pl-4 pr-1.5 text-sm text-danger">
+          <div role="alert" className="flex items-center justify-between gap-3 rounded-lg border border-danger-bold/30 bg-danger py-1.5 pl-4 pr-1.5 text-sm text-destructive">
             {error}
-            <button className={`${iconBtn} h-8 w-8 text-danger hover:bg-transparent hover:text-danger`} onClick={() => setError(null)} aria-label="Đóng thông báo lỗi">
+            <button className={`${iconBtn} h-8 w-8 text-destructive hover:bg-transparent hover:text-destructive`} onClick={() => setError(null)} aria-label="Đóng thông báo lỗi">
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -91,13 +91,13 @@ export default function BacklogPage() {
 
         <div className={`${cardClass} space-y-4`}>
           <h2 className={sectionTitle}>
-            Backlog <span className="text-sm font-normal text-muted">({data.backlog.length} ticket)</span>
+            Backlog <span className="text-sm font-normal text-muted-foreground">({data.backlog.length} ticket)</span>
           </h2>
           {PRIORITY_ORDER.map((p) => {
             const group = data.backlog.filter((t) => t.priority === p);
             return (
               <div key={p}>
-                <h3 className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted">
+                <h3 className="mb-1 text-xs font-medium text-muted-foreground">
                   {PRIORITY_LABEL[p]} ({group.length})
                 </h3>
                 <Lane tickets={group} sprintId={null} priority={p} emptyText="Không có ticket" onError={onError} />

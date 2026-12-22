@@ -12,8 +12,8 @@ const MuiThemeBridge = ({ children }: { children: React.ReactNode }) => {
       createTheme({
         palette: {
           mode: isDarkMode ? "dark" : "light",
-          primary: { main: "#2563EB" },
-          ...(isDarkMode ? { background: { paper: "#0F172A", default: "#020617" } } : {}),
+          primary: { main: "#1868db" },
+          ...(isDarkMode ? { background: { paper: "#242528", default: "#1f1f21" } } : {}),
         },
         typography: { fontFamily: "inherit" },
         shape: { borderRadius: 8 },
