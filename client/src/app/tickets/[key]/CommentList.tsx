@@ -81,7 +81,7 @@ function CommentItem({ c, ticketKey, mine }: { c: Comment; ticketKey: string; mi
             </div>
           </div>
         ) : (
-          <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-ink">{renderMentions(c.body)}</p>
+          <p className="mt-1 whitespace-pre-wrap wrap-break-word text-sm leading-relaxed text-ink">{renderMentions(c.body)}</p>
         )}
         {c.attachments.length > 0 && (
           <div className="mt-2">
@@ -116,7 +116,7 @@ function PendingFiles({ files, onRemove }: { files: File[]; onRemove: (i: number
       type="button"
       aria-label={`Bỏ ${name}`}
       onClick={() => onRemove(i)}
-      className="absolute right-0.5 top-0.5 rounded bg-surface/90 p-0.5 text-ink-2 shadow hover:text-danger"
+      className="absolute right-0.5 top-0.5 rounded-sm bg-surface/90 p-0.5 text-ink-2 shadow-sm hover:text-danger"
     >
       <X size={12} />
     </button>
@@ -126,13 +126,13 @@ function PendingFiles({ files, onRemove }: { files: File[]; onRemove: (i: number
       {files.map((f, i) => {
         const url = urls[i];
         return url ? (
-          <li key={url} className="relative h-16 w-16 overflow-hidden rounded border border-line">
+          <li key={url} className="relative h-16 w-16 overflow-hidden rounded-sm border border-line">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={url} alt={f.name} className="h-full w-full object-cover" />
             {removeBtn(i, f.name)}
           </li>
         ) : (
-          <li key={`${i}-${f.name}`} className="relative flex h-16 max-w-[14rem] items-center gap-2 rounded border border-line bg-surface py-2 pl-2 pr-6">
+          <li key={`${i}-${f.name}`} className="relative flex h-16 max-w-56 items-center gap-2 rounded-sm border border-line bg-surface py-2 pl-2 pr-6">
             <FileIcon name={f.name} size={16} />
             <span className="min-w-0">
               <span className="block truncate text-xs font-medium text-ink" title={f.name}>

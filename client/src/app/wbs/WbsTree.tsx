@@ -47,7 +47,7 @@ function placeFor(el: HTMLElement | null, y: number | undefined): DropPlace {
 const WBS_GRID = "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 md:grid-cols-[minmax(0,1fr)_170px_80px_120px_64px]";
 
 const rowAction =
-  "flex h-7 w-7 items-center justify-center rounded text-muted opacity-0 transition-opacity hover:bg-line hover:text-ink focus-visible:opacity-100 group-hover:opacity-100";
+  "flex h-7 w-7 items-center justify-center rounded-sm text-muted opacity-0 transition-opacity hover:bg-line hover:text-ink focus-visible:opacity-100 group-hover:opacity-100";
 
 function Row(props: RowProps) {
   const { node, depth, tree, highlightId, collapsed, onToggle, onOpen, onAddChild, onMove } = props;
@@ -122,7 +122,7 @@ function Row(props: RowProps) {
             {node.name}
           </Link>
           {node.children.length > 0 && isCollapsed && (
-            <span className="shrink-0 rounded bg-subtle px-1.5 text-xs text-muted">+{node.children.length}</span>
+            <span className="shrink-0 rounded-sm bg-subtle px-1.5 text-xs text-muted">+{node.children.length}</span>
           )}
         </div>
 

@@ -84,7 +84,7 @@ function TitleEditor({ ticket, save }: { ticket: TicketDetail; save: (p: TicketI
   return (
     <input
       aria-label="Tiêu đề ticket"
-      className="-mx-2 w-[calc(100%+1rem)] rounded-md border border-transparent bg-transparent px-2 py-1 text-2xl font-semibold tracking-tight text-ink transition-colors hover:border-line-strong focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+      className="-mx-2 w-[calc(100%+1rem)] rounded-md border border-transparent bg-transparent px-2 py-1 text-2xl font-semibold tracking-tight text-ink transition-colors hover:border-line-strong focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-primary/30"
       value={title}
       onChange={(e) => setTitle(e.target.value)}
       onBlur={() => title.trim() && title !== ticket.title && save({ title })}

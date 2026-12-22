@@ -47,7 +47,7 @@ export default function AttachmentList({ items, canDelete, onDelete }: Props) {
                   type="button"
                   aria-label={`Xóa ${a.fileName}`}
                   onClick={() => remove(a)}
-                  className="absolute right-1 top-1 hidden rounded-md bg-surface/90 p-1 text-danger shadow group-focus-within:block group-hover:block"
+                  className="absolute right-1 top-1 hidden rounded-md bg-surface/90 p-1 text-danger shadow-sm group-focus-within:block group-hover:block"
                 >
                   <Trash2 size={14} />
                 </button>

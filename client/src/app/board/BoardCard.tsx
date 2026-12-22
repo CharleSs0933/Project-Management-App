@@ -24,7 +24,7 @@ const BoardCard = ({ ticket }: { ticket: Ticket }) => {
       <div className="flex items-center gap-2">
         <TypeBadge type={ticket.type} />
         <PriorityBadge priority={ticket.priority} />
-        <span className="ml-auto rounded bg-subtle px-1.5 py-0.5 text-xs font-medium tabular-nums text-ink-2" title="Story point">{ticket.storyPoints ?? "–"}</span>
+        <span className="ml-auto rounded-sm bg-subtle px-1.5 py-0.5 text-xs font-medium tabular-nums text-ink-2" title="Story point">{ticket.storyPoints ?? "–"}</span>
       </div>
       <Link href={`/tickets/${ticket.key}`} className="line-clamp-3 block text-sm font-medium text-ink hover:text-link">
         {ticket.title}

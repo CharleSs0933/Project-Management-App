@@ -148,7 +148,7 @@ export default function WbsNodePage() {
         <span className="mt-1 shrink-0 rounded-md bg-subtle px-2.5 py-1 font-mono text-sm text-ink-2 tabular-nums">{node.code}</span>
         <input
           aria-label="Tên node"
-          className="w-full rounded-md border border-transparent bg-transparent px-2 py-0.5 text-2xl font-bold text-ink transition-colors hover:border-line-strong focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+          className="w-full rounded-md border border-transparent bg-transparent px-2 py-0.5 text-2xl font-bold text-ink transition-colors hover:border-line-strong focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-primary/30"
           value={name}
           maxLength={200}
           onChange={(e) => setName(e.target.value)}

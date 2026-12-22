@@ -6,24 +6,24 @@
 const btnBase =
   "inline-flex min-h-[36px] items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3.5 py-2 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50";
 
-export const btnPrimary = `${btnBase} bg-primary text-white shadow-sm hover:bg-primary-hover`;
+export const btnPrimary = `${btnBase} bg-primary text-white shadow-xs hover:bg-primary-hover`;
 
-export const btnSecondary = `${btnBase} border border-line-strong bg-surface text-ink-2 shadow-sm hover:bg-subtle`;
+export const btnSecondary = `${btnBase} border border-line-strong bg-surface text-ink-2 shadow-xs hover:bg-subtle`;
 
-export const btnDanger = `${btnBase} bg-red-600 text-white shadow-sm hover:bg-red-700`;
+export const btnDanger = `${btnBase} bg-red-600 text-white shadow-xs hover:bg-red-700`;
 
 /** Nút chữ nhỏ (Sửa, Xóa, + Thêm…). */
 export const btnLink =
-  "inline-flex items-center gap-1 rounded text-sm font-medium text-link hover:underline disabled:opacity-50";
+  "inline-flex items-center gap-1 rounded-sm text-sm font-medium text-link hover:underline disabled:opacity-50";
 export const btnLinkDanger =
-  "inline-flex items-center gap-1 rounded text-sm font-medium text-danger hover:underline disabled:opacity-50";
+  "inline-flex items-center gap-1 rounded-sm text-sm font-medium text-danger hover:underline disabled:opacity-50";
 
 /** Nút chỉ có icon: luôn kèm aria-label ở chỗ dùng. */
 export const iconBtn =
   "inline-flex h-9 w-9 items-center justify-center rounded-md text-ink-2 transition-colors duration-150 hover:bg-subtle hover:text-ink disabled:opacity-50";
 
 export const inputClass =
-  "block w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm text-ink shadow-sm transition-colors placeholder:text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-60";
+  "block w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm text-ink shadow-xs transition-colors placeholder:text-muted focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-primary/30 disabled:opacity-60";
 
 export const labelClass = "block text-sm font-medium text-ink-2";
 
