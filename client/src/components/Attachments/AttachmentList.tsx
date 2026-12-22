@@ -37,7 +37,7 @@ export default function AttachmentList({ items, canDelete, onDelete }: Props) {
                 type="button"
                 title={a.fileName}
                 onClick={() => setOpen(a)}
-                className="block h-24 w-24 overflow-hidden rounded-lg border border-line transition-opacity hover:opacity-90"
+                className="block h-24 w-24 overflow-hidden rounded-lg border border-border transition-opacity hover:opacity-90"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={attachmentUrl(a.id)} alt={a.fileName} loading="lazy" className="h-full w-full object-cover" />
@@ -47,7 +47,7 @@ export default function AttachmentList({ items, canDelete, onDelete }: Props) {
                   type="button"
                   aria-label={`Xóa ${a.fileName}`}
                   onClick={() => remove(a)}
-                  className="absolute right-1 top-1 hidden rounded-md bg-surface/90 p-1 text-danger shadow-sm group-focus-within:block group-hover:block"
+                  className="absolute right-1 top-1 hidden rounded-md bg-card/90 p-1 text-destructive shadow-sm group-focus-within:block group-hover:block"
                 >
                   <Trash2 size={14} />
                 </button>
@@ -58,23 +58,23 @@ export default function AttachmentList({ items, canDelete, onDelete }: Props) {
       )}
 
       {files.length > 0 && (
-        <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line">
+        <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border">
           {files.map((a) => {
             const pdf = a.mimeType === "application/pdf";
             return (
-              <li key={a.id} className="flex items-center gap-3 bg-surface px-3 py-2">
+              <li key={a.id} className="flex items-center gap-3 bg-card px-3 py-2">
                 <FileIcon name={a.fileName} />
                 <div className="min-w-0 flex-1">
                   <a
                     href={attachmentUrl(a.id)}
                     // PDF mở tab mới để xem; file khác server trả về dạng tải xuống.
                     {...(pdf ? { target: "_blank", rel: "noreferrer" } : { download: a.fileName })}
-                    className="block truncate text-sm font-medium text-ink hover:text-link hover:underline"
+                    className="block truncate text-sm font-medium text-foreground hover:text-primary hover:underline"
                     title={a.fileName}
                   >
                     {a.fileName}
                   </a>
-                  <p className="text-xs text-muted">
+                  <p className="text-xs text-muted-foreground">
                     {formatBytes(a.size)} · {a.uploader.displayName ?? a.uploader.username}
                   </p>
                 </div>
@@ -86,7 +86,7 @@ export default function AttachmentList({ items, canDelete, onDelete }: Props) {
                     type="button"
                     aria-label={`Xóa ${a.fileName}`}
                     onClick={() => remove(a)}
-                    className={`${iconBtn} hover:text-danger`}
+                    className={`${iconBtn} hover:text-destructive`}
                   >
                     <Trash2 size={16} />
                   </button>
@@ -108,7 +108,7 @@ export default function AttachmentList({ items, canDelete, onDelete }: Props) {
               <a
                 href={attachmentUrl(open.id)}
                 download={open.fileName}
-                className="inline-flex items-center gap-1 text-sm font-medium text-link hover:underline"
+                className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
               >
                 <Download size={14} /> Tải về
               </a>
@@ -116,7 +116,7 @@ export default function AttachmentList({ items, canDelete, onDelete }: Props) {
                 <button
                   type="button"
                   onClick={() => remove(open)}
-                  className="inline-flex items-center gap-1 text-sm font-medium text-danger hover:underline"
+                  className="inline-flex items-center gap-1 text-sm font-medium text-destructive hover:underline"
                 >
                   <Trash2 size={14} /> Xóa
                 </button>

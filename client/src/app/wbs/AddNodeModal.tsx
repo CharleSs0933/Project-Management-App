@@ -85,7 +85,7 @@ export default function AddNodeModal({ isOpen, parentId, tree, onClose, onCreate
           </select>
         </label>
         <label className={labelClass}>
-          Tên <span className="text-danger">*</span>
+          Tên <span className="text-destructive">*</span>
           <input
             className={`${inputClass} mt-1`}
             value={form.name}
@@ -125,14 +125,14 @@ export default function AddNodeModal({ isOpen, parentId, tree, onClose, onCreate
               onChange={(description) => setForm((f) => ({ ...f, description }))}
             />
           )}
-          <p className="text-xs text-muted">Gõ “/” để chèn tiêu đề, danh sách, bảng…</p>
+          <p className="text-xs text-muted-foreground">Gõ “/” để chèn tiêu đề, danh sách, bảng…</p>
         </div>
         {err && (
           <p role="alert" className={errorText}>
             {err}
           </p>
         )}
-        <div className="flex flex-wrap justify-end gap-2 border-t border-line pt-4">
+        <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
           <button type="button" className={btnSecondary} onClick={onClose}>
             Hủy
           </button>

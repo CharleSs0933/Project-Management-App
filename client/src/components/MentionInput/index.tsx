@@ -92,12 +92,12 @@ const MentionInput = ({ value, onChange, users, placeholder, rows = 3 }: Props) 
               role="option"
               aria-selected={i === active}
               className={`flex cursor-pointer items-center gap-2 px-3 py-2 text-sm ${
-                i === active ? "bg-subtle" : ""
+                i === active ? "bg-muted" : ""
               }`}
             >
               <UserAvatar user={u} size={22} />
               {u.displayName}
-              <span className="text-xs text-muted">@{u.username}</span>
+              <span className="text-xs text-muted-foreground">@{u.username}</span>
             </li>
           ))}
         </ul>

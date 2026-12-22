@@ -22,9 +22,9 @@ const SprintBlock = ({ sprint, hasActive, onStart, onComplete, onEdit, onDelete,
       <div className="flex flex-wrap items-center gap-3">
         <h2 className={sectionTitle}>{sprint.name}</h2>
         {sprint.state === "ACTIVE" && (
-          <span className="rounded-md bg-success-soft px-1.5 py-0.5 text-xs font-medium text-success ring-1 ring-inset ring-success/25">Đang chạy</span>
+          <span className="rounded-md bg-success px-1.5 py-0.5 text-xs font-medium text-success-foreground ring-1 ring-inset ring-success-bold/25">Đang chạy</span>
         )}
-        <span className="text-sm text-muted">
+        <span className="text-sm text-muted-foreground">
           {format(new Date(sprint.startDate), "dd/MM")} – {format(new Date(sprint.endDate), "dd/MM/yyyy")} ·{" "}
           {sprint.tickets.length} ticket · {points} point
         </span>
@@ -54,7 +54,7 @@ const SprintBlock = ({ sprint, hasActive, onStart, onComplete, onEdit, onDelete,
           )}
         </div>
       </div>
-      {sprint.goal && <p className="text-sm text-ink-2">Mục tiêu: {sprint.goal}</p>}
+      {sprint.goal && <p className="text-sm text-muted-foreground">Mục tiêu: {sprint.goal}</p>}
       <Lane tickets={sprint.tickets} sprintId={sprint.id} emptyText="Kéo ticket vào đây" onError={onError} />
     </section>
   );

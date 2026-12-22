@@ -47,7 +47,7 @@ function placeFor(el: HTMLElement | null, y: number | undefined): DropPlace {
 const WBS_GRID = "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 md:grid-cols-[minmax(0,1fr)_170px_80px_120px_64px]";
 
 const rowAction =
-  "flex h-7 w-7 items-center justify-center rounded-sm text-muted opacity-0 transition-opacity hover:bg-line hover:text-ink focus-visible:opacity-100 group-hover:opacity-100";
+  "flex h-7 w-7 items-center justify-center rounded-sm text-muted-foreground opacity-0 transition-opacity hover:bg-border hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100";
 
 function Row(props: RowProps) {
   const { node, depth, tree, highlightId, collapsed, onToggle, onOpen, onAddChild, onMove } = props;
@@ -94,17 +94,17 @@ function Row(props: RowProps) {
           drag(drop(el));
         }}
         onClick={() => onOpen(node.id)}
-        className={`group ${WBS_GRID} min-h-[44px] cursor-pointer rounded-md px-2 py-1.5 text-sm transition-colors hover:bg-subtle ${
-          highlightId === node.id ? "bg-primary-soft" : ""
+        className={`group ${WBS_GRID} min-h-[44px] cursor-pointer rounded-md px-2 py-1.5 text-sm transition-colors hover:bg-accent ${
+          highlightId === node.id ? "bg-selected" : ""
         } ${isDragging ? "opacity-40" : ""} ${active === "before" ? "border-t-2 border-primary" : ""} ${
           active === "after" ? "border-b-2 border-primary" : ""
         } ${active === "inside" ? "ring-2 ring-primary" : ""}`}
       >
         <div className="flex min-w-0 items-center gap-1.5" style={{ paddingLeft: depth * 20 }}>
-          <GripVertical className="h-4 w-4 shrink-0 cursor-grab text-muted opacity-0 group-hover:opacity-100" aria-hidden />
+          <GripVertical className="h-4 w-4 shrink-0 cursor-grab text-muted-foreground opacity-0 group-hover:opacity-100" aria-hidden />
           <button
             type="button"
-            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted hover:bg-line hover:text-ink ${
+            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-border hover:text-foreground ${
               node.children.length === 0 ? "invisible" : ""
             }`}
             onClick={stop(() => onToggle(node.id))}
@@ -113,16 +113,16 @@ function Row(props: RowProps) {
           >
             {isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </button>
-          <span className="shrink-0 font-mono text-xs text-muted tabular-nums">{node.code}</span>
+          <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">{node.code}</span>
           <Link
             href={`/wbs/${node.id}`}
             onClick={(e) => e.stopPropagation()}
-            className={`min-w-0 truncate text-ink hover:text-link hover:underline ${depth === 0 ? "font-semibold" : ""}`}
+            className={`min-w-0 truncate text-foreground hover:text-primary hover:underline ${depth === 0 ? "font-semibold" : ""}`}
           >
             {node.name}
           </Link>
           {node.children.length > 0 && isCollapsed && (
-            <span className="shrink-0 rounded-sm bg-subtle px-1.5 text-xs text-muted">+{node.children.length}</span>
+            <span className="shrink-0 rounded-sm bg-muted px-1.5 text-xs text-muted-foreground">+{node.children.length}</span>
           )}
         </div>
 
@@ -130,26 +130,26 @@ function Row(props: RowProps) {
           {node.owner ? (
             <>
               <UserAvatar user={node.owner} size={22} />
-              <span className="truncate text-ink-2">{node.owner.displayName}</span>
+              <span className="truncate text-muted-foreground">{node.owner.displayName}</span>
             </>
           ) : (
-            <span className="text-muted">—</span>
+            <span className="text-muted-foreground">—</span>
           )}
         </div>
-        <span className="hidden text-right tabular-nums text-ink-2 md:block">
+        <span className="hidden text-right tabular-nums text-muted-foreground md:block">
           {node.estimate === null ? "—" : `${node.estimate}h`}
         </span>
         <span className="hidden md:block">
           {total > 0 ? (
             <span
               className={`rounded-md px-1.5 py-0.5 text-xs font-medium tabular-nums ${
-                done === total ? "bg-success-soft text-success" : "bg-subtle text-ink-2"
+                done === total ? "bg-success text-success-foreground" : "bg-muted text-muted-foreground"
               }`}
             >
               {done}/{total} Done
             </span>
           ) : (
-            <span className="text-xs text-muted">Chưa có ticket</span>
+            <span className="text-xs text-muted-foreground">Chưa có ticket</span>
           )}
         </span>
 
@@ -192,7 +192,7 @@ const WbsTree = (props: Props) => {
     });
   return (
     <div>
-      <div className={`${WBS_GRID} border-b border-line px-2 pb-2 text-xs font-semibold uppercase tracking-wider text-muted`}>
+      <div className={`${WBS_GRID} border-b border-border px-2 pb-2 text-xs font-medium text-muted-foreground`}>
         <span className="pl-12">Hạng mục</span>
         <span className="hidden md:block">Phụ trách</span>
         <span className="hidden text-right md:block">Ước lượng</span>

@@ -9,7 +9,7 @@ type Msg = { ok: boolean; text: string } | null;
 
 const MsgLine = ({ msg }: { msg: Msg }) =>
   msg ? (
-    <p role={msg.ok ? "status" : "alert"} className={`text-sm ${msg.ok ? "text-success" : "text-danger"}`}>
+    <p role={msg.ok ? "status" : "alert"} className={`text-sm ${msg.ok ? "text-success-foreground" : "text-destructive"}`}>
       {msg.text}
     </p>
   ) : null;
@@ -48,7 +48,7 @@ function PasswordCard() {
       <label className={labelClass}>
         Mật khẩu mới
         <input className={`${inputClass} mt-1`} type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />
-        <span className="mt-1 block text-xs font-normal text-muted">Tối thiểu 8 ký tự.</span>
+        <span className="mt-1 block text-xs font-normal text-muted-foreground">Tối thiểu 8 ký tự.</span>
       </label>
       <label className={labelClass}>
         Nhập lại mật khẩu mới
@@ -97,7 +97,7 @@ function ProjectCard() {
       <label className={labelClass}>
         Mã dự án
         <input className={`${inputClass} mt-1`} value={key} onChange={(e) => setKey(e.target.value.toUpperCase())} />
-        <span className="mt-1 block text-xs font-normal text-muted">Dùng làm tiền tố mã ticket, ví dụ PRJ-12.</span>
+        <span className="mt-1 block text-xs font-normal text-muted-foreground">Dùng làm tiền tố mã ticket, ví dụ PRJ-12.</span>
       </label>
       <label className={labelClass}>
         Mô tả

@@ -24,16 +24,16 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-canvas p-4">
+    <div className="flex min-h-screen w-full items-center justify-center bg-background p-4">
       <form
         onSubmit={submit}
-        className="w-full max-w-sm space-y-5 rounded-xl border border-line bg-surface p-8 shadow-pop"
+        className="w-full max-w-sm space-y-5 rounded-xl border border-border bg-card p-8 shadow-overlay"
       >
         <div className="space-y-3">
           <Image src="/logo.png" alt="" width={40} height={40} className="rounded-lg" />
           <div>
             <h1 className="text-xl font-semibold tracking-tight">Đăng nhập</h1>
-            <p className="mt-1 text-sm text-muted">Dùng tài khoản được cấp cho nhóm.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Dùng tài khoản được cấp cho nhóm.</p>
           </div>
         </div>
         <label className={labelClass}>
@@ -57,7 +57,7 @@ export default function LoginPage() {
           />
         </label>
         {error && (
-          <p role="alert" className="rounded-md bg-danger-soft px-3 py-2 text-sm text-danger">
+          <p role="alert" className="rounded-md bg-danger px-3 py-2 text-sm text-destructive">
             {errorMessage(error)}
           </p>
         )}

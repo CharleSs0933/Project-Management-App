@@ -56,14 +56,14 @@ const CompleteSprintModal = ({ isOpen, onClose, sprint, allTickets, planned }: P
             <p>
               <strong>{moving.length}</strong> ticket chưa Done sẽ được chuyển (kèm sub-task):
             </p>
-            <ul className="max-h-40 list-disc overflow-y-auto rounded-lg border border-line bg-canvas py-2 pl-8 pr-3">
+            <ul className="max-h-40 list-disc overflow-y-auto rounded-lg border border-border bg-background py-2 pl-8 pr-3">
               {moving.map((t) => (
                 <li key={t.id}>
                   {t.key} · {t.title}
                 </li>
               ))}
             </ul>
-            <label className="block font-medium text-ink-2">
+            <label className="block font-medium text-muted-foreground">
               Chuyển tới
               <select className={`${inputClass} mt-1`} value={moveTo} onChange={(e) => setMoveTo(e.target.value)}>
                 <option value="backlog">Backlog</option>
@@ -78,12 +78,12 @@ const CompleteSprintModal = ({ isOpen, onClose, sprint, allTickets, planned }: P
           </>
         )}
         {warnings.length > 0 && (
-          <div className="rounded-lg border border-warning/30 bg-warning-soft px-3 py-2 text-warning">
+          <div className="rounded-lg border border-warning-bold/30 bg-warning px-3 py-2 text-warning-foreground">
             Các ticket đã Done nhưng còn sub-task chưa xong sẽ ở lại sprint này:{" "}
             {warnings.map((t) => t.key).join(", ")}
           </div>
         )}
-        {error && <p role="alert" className="text-danger">{error}</p>}
+        {error && <p role="alert" className="text-destructive">{error}</p>}
         <button className={`${btnPrimary} w-full`} onClick={submit} disabled={isLoading}>
           Hoàn thành sprint
         </button>

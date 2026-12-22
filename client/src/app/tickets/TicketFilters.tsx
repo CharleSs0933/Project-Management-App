@@ -2,7 +2,7 @@
 
 import { Search } from "lucide-react";
 import { cardClass, chipClass, inputClass } from "@/lib/ui";
-import { PRIORITY_LABEL, PRIORITY_ORDER, STATUS_LABEL, STATUS_ORDER, TICKET_TYPES, TYPE_LABEL } from "@/lib/labels";
+import { PRIORITY_LABEL, PRIORITY_ORDER, STATUS_LABEL, STATUS_ORDER, TICKET_TYPES, TYPE_LABEL } from "@/lib/work-item-meta";
 import { useGetUsersQuery } from "@/state/api";
 import { TicketFilter, useGetEpicsQuery } from "@/state/ticketsApi";
 
@@ -28,7 +28,7 @@ function Multi<T extends string>({
   const sel = selected ?? [];
   return (
     <div className="flex flex-wrap items-center gap-1.5 text-sm" role="group" aria-label={label}>
-      <span className="w-24 shrink-0 text-xs font-semibold uppercase tracking-wider text-muted">{label}</span>
+      <span className="w-24 shrink-0 text-xs font-medium text-muted-foreground">{label}</span>
       {options.map((o) => {
         const on = sel.includes(o);
         return (
@@ -56,7 +56,7 @@ const TicketFilters = ({ value, onChange, sprintOptions }: Props) => {
     <div className={`${cardClass} space-y-3`}>
       <div className="flex flex-wrap gap-3">
         <div className="relative w-full max-w-xs">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <input
             className={`${inputClass} pl-9`}
             placeholder="Tìm theo mã hoặc tiêu đề…"

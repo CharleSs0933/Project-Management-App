@@ -86,7 +86,7 @@ export default function FilePicker({ onFiles, pasteTarget = "self", disabled, ch
             }
           : undefined
       }
-      className={`rounded-md ${dragging ? "bg-primary-soft outline-dashed outline-2 outline-offset-2 outline-primary" : ""}`}
+      className={`rounded-md ${dragging ? "bg-selected outline-dashed outline-2 outline-offset-2 outline-primary" : ""}`}
     >
       {children}
       <div className="mt-1 flex items-center gap-3">
@@ -94,13 +94,13 @@ export default function FilePicker({ onFiles, pasteTarget = "self", disabled, ch
           type="button"
           disabled={disabled}
           onClick={() => input.current?.click()}
-          className="inline-flex items-center gap-1 text-sm font-medium text-link hover:underline disabled:opacity-50"
+          className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline disabled:opacity-50"
         >
           <Paperclip size={16} /> Đính kèm file
         </button>
-        <span className="text-xs text-muted">hoặc kéo thả / dán (Ctrl+V) · tối đa {MAX_UPLOAD_MB}MB mỗi file</span>
+        <span className="text-xs text-muted-foreground">hoặc kéo thả / dán (Ctrl+V) · tối đa {MAX_UPLOAD_MB}MB mỗi file</span>
       </div>
-      {error && <p className="mt-1 text-sm text-danger">{error}</p>}
+      {error && <p className="mt-1 text-sm text-destructive">{error}</p>}
       <input
         ref={input}
         type="file"

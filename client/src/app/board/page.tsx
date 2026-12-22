@@ -8,7 +8,7 @@ import Header from "@/components/Header";
 import { Empty, Loading } from "@/components/PageState";
 import UserAvatar from "@/components/UserAvatar";
 import { DND_TICKET, DragTicket } from "@/lib/dnd";
-import { STATUS_COLOR, STATUS_LABEL, STATUS_ORDER } from "@/lib/labels";
+import { STATUS_DOT, STATUS_LABEL, STATUS_ORDER } from "@/lib/work-item-meta";
 import { chipClass, errorMessage, errorText, pageClass } from "@/lib/ui";
 import { useAppDispatch } from "@/app/redux";
 import { sprintsApi, useGetActiveSprintQuery } from "@/state/sprintsApi";
@@ -27,12 +27,12 @@ function Column({ status, tickets, onDrop }: { status: TicketStatus; tickets: Ti
       ref={(el) => {
         drop(el);
       }}
-      className={`flex min-h-[420px] flex-col gap-2 rounded-xl border p-2 transition-colors ${isOver ? "border-dashed border-primary bg-primary-soft" : "border-transparent bg-subtle"}`}
+      className={`flex min-h-[420px] flex-col gap-2 rounded-xl border p-2 transition-colors ${isOver ? "border-dashed border-primary bg-selected" : "border-transparent bg-muted"}`}
     >
       <div className="flex items-center gap-2 px-2 py-1.5">
-        <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: STATUS_COLOR[status] }} aria-hidden />
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-2">{STATUS_LABEL[status]}</h3>
-        <span className="ml-auto rounded-full bg-surface px-2 py-0.5 text-xs font-medium tabular-nums text-ink-2">
+        <span className={`size-2.5 rounded-full ${STATUS_DOT[status]}`} aria-hidden />
+        <h3 className="text-xs font-medium text-muted-foreground">{STATUS_LABEL[status]}</h3>
+        <span className="ml-auto rounded-full bg-card px-2 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">
           {tickets.length}
         </span>
       </div>
@@ -80,10 +80,10 @@ export default function BoardPage() {
   if (!sprint) {
     return (
       <div className={pageClass}>
-        <Header name="Board" />
+        <Header section name="Board" />
         <Empty>
           Chưa có sprint đang chạy.{" "}
-          <Link href="/backlog" className="font-medium text-link hover:underline">
+          <Link href="/backlog" className="font-medium text-primary hover:underline">
             Vào Backlog để start sprint
           </Link>
         </Empty>
@@ -99,7 +99,7 @@ export default function BoardPage() {
   return (
     <DndProvider backend={HTML5Backend}>
       <div className={pageClass}>
-        <Header
+        <Header section
           name={`Board · ${sprint.name}`}
           description={`${sprint.goal ? `Mục tiêu: ${sprint.goal} · ` : ""}Còn ${daysLeft} ngày`}
         />
@@ -115,7 +115,7 @@ export default function BoardPage() {
             <button
               key={u.id}
               onClick={() => setAssignee(u.id)}
-              className={`rounded-full p-0.5 ring-offset-2 ring-offset-canvas transition-shadow ${assignee === u.id ? "ring-2 ring-primary" : "hover:ring-2 hover:ring-line-strong"}`}
+              className={`rounded-full p-0.5 ring-offset-2 ring-offset-background transition-shadow ${assignee === u.id ? "ring-2 ring-primary" : "hover:ring-2 hover:ring-input"}`}
               title={u.displayName}
               aria-label={`Chỉ xem việc của ${u.displayName}`}
               aria-pressed={assignee === u.id}
