@@ -1,9 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import FieldSelect from "@/components/FieldSelect";
+import FormField from "@/components/FormField";
 import Modal from "@/components/Modal";
-import { btnPrimary, errorMessage, inputClass, labelClass } from "@/lib/ui";
-import { PRIORITY_LABEL, PRIORITY_ORDER, SEVERITIES, SEVERITY_LABEL, TYPE_LABEL } from "@/lib/work-item-meta";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { useConfirm } from "@/hooks/use-confirm";
+import { epicOptions, personOptions, priorityOptions, severityOptions, typeOptions } from "@/lib/ticket-options";
+import { errorMessage, errorText } from "@/lib/ui";
 import { useGetUsersQuery } from "@/state/api";
 import {
   Priority,
@@ -19,7 +27,6 @@ type Props = {
   isOpen: boolean;
   onClose: () => void;
   defaults?: TicketInput;
-  onCreated?: (key: string) => void;
 };
 
 const CREATABLE: TicketType[] = ["STORY", "TASK", "BUG", "EPIC", "SUBTASK"];
@@ -30,20 +37,24 @@ const empty = (d?: TicketInput) => ({
   description: "",
   priority: d?.priority ?? ("MEDIUM" as Priority),
   storyPoints: "",
-  epicId: d?.epicId ? String(d.epicId) : "",
-  parentId: d?.parentId ? String(d.parentId) : "",
-  assigneeId: "",
-  reviewerId: "",
-  severity: "" as Severity | "",
+  epicId: d?.epicId ?? null,
+  parentId: d?.parentId ?? null,
+  assigneeId: null as number | null,
+  reviewerId: null as number | null,
+  severity: null as Severity | null,
   stepsToReproduce: "",
   environment: "",
   dueDate: "",
 });
 
-const TicketFormModal = ({ isOpen, onClose, defaults, onCreated }: Props) => {
+const TicketFormModal = ({ isOpen, onClose, defaults }: Props) => {
+  const router = useRouter();
   const [form, setForm] = useState(empty(defaults));
+  const [initial, setInitial] = useState(form);
+  const [titleError, setTitleError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [createTicket, { isLoading }] = useCreateTicketMutation();
+  const [confirmDialog, confirm] = useConfirm();
   const { data: users } = useGetUsersQuery();
   const { data: epics } = useGetEpicsQuery();
   const { data: parents } = useGetTicketsQuery(
@@ -55,170 +66,166 @@ const TicketFormModal = ({ isOpen, onClose, defaults, onCreated }: Props) => {
   const defaultsRef = useRef(defaults);
   defaultsRef.current = defaults;
   useEffect(() => {
-    if (isOpen) {
-      setForm(empty(defaultsRef.current));
-      setError(null);
-    }
+    if (!isOpen) return;
+    const blank = empty(defaultsRef.current);
+    setForm(blank);
+    setInitial(blank);
+    setTitleError(null);
+    setError(null);
   }, [isOpen]);
 
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
-    setForm((f) => ({ ...f, [k]: e.target.value }));
+  const patch = (p: Partial<typeof form>) => setForm((f) => ({ ...f, ...p }));
 
-  const submit = async (e: React.FormEvent) => {
+  const close = async () => {
+    const dirty = JSON.stringify(form) !== JSON.stringify(initial);
+    const discard = {
+      title: "Bỏ ticket đang tạo?",
+      description: "Nội dung bạn đã nhập sẽ mất.",
+      action: "Bỏ nội dung",
+      cancel: "Viết tiếp",
+    };
+    if (dirty && !(await confirm(discard))) return;
+    onClose();
+  };
+
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    // Form nằm trong portal nhưng sự kiện submit của React vẫn nổi lên form cha (nếu có).
+    e.stopPropagation();
     setError(null);
+    if (!form.title.trim()) {
+      setTitleError("Nhập tiêu đề ticket.");
+      (e.currentTarget.elements.namedItem("title") as HTMLInputElement).focus();
+      return;
+    }
     const body: TicketInput = {
       type: form.type,
       title: form.title,
       description: form.description || null,
       priority: form.priority,
       storyPoints: form.storyPoints === "" ? null : Number(form.storyPoints),
-      assigneeId: form.assigneeId ? Number(form.assigneeId) : null,
-      reviewerId: form.reviewerId ? Number(form.reviewerId) : null,
+      assigneeId: form.assigneeId,
+      reviewerId: form.reviewerId,
       dueDate: form.dueDate || null,
     };
-    if (form.type === "SUBTASK") body.parentId = form.parentId ? Number(form.parentId) : null;
-    if (["STORY", "TASK", "BUG"].includes(form.type)) body.epicId = form.epicId ? Number(form.epicId) : null;
+    if (form.type === "SUBTASK") body.parentId = form.parentId;
+    if (["STORY", "TASK", "BUG"].includes(form.type)) body.epicId = form.epicId;
     if (form.type === "BUG") {
-      body.severity = form.severity || null;
+      body.severity = form.severity;
       body.stepsToReproduce = form.stepsToReproduce || null;
       body.environment = form.environment || null;
     }
     try {
       const t = await createTicket(body).unwrap();
       onClose();
-      onCreated?.(t.key);
+      toast.success(`Đã tạo ${t.key}`, { action: { label: "Xem", onClick: () => router.push(`/tickets/${t.key}`) } });
     } catch (err) {
       setError(errorMessage(err));
     }
   };
 
-  const label = labelClass;
-
   return (
-    <Modal isOpen={isOpen} onClose={onClose} name="Tạo ticket">
-      <form className="space-y-4" onSubmit={submit}>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <label className={label}>
-            Loại
-            <select className={`${inputClass} mt-1`} value={form.type} onChange={set("type")}>
-              {CREATABLE.map((t) => (
-                <option key={t} value={t}>
-                  {TYPE_LABEL[t]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className={label}>
-            Độ ưu tiên
-            <select className={`${inputClass} mt-1`} value={form.priority} onChange={set("priority")}>
-              {PRIORITY_ORDER.map((p) => (
-                <option key={p} value={p}>
-                  {PRIORITY_LABEL[p]}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <label className={label}>
-          Tiêu đề
-          <input className={`${inputClass} mt-1`} value={form.title} onChange={set("title")} autoFocus />
-        </label>
-        <label className={label}>
-          Mô tả (Markdown)
-          <textarea className={`${inputClass} mt-1`} rows={4} value={form.description} onChange={set("description")} />
-        </label>
-        {form.type === "SUBTASK" && (
-          <label className={label}>
-            Ticket cha
-            <select className={`${inputClass} mt-1`} value={form.parentId} onChange={set("parentId")}>
-              <option value="">— Chọn —</option>
-              {parents?.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.key} · {p.title}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        {["STORY", "TASK", "BUG"].includes(form.type) && (
-          <label className={label}>
-            Epic
-            <select className={`${inputClass} mt-1`} value={form.epicId} onChange={set("epicId")}>
-              <option value="">— Không —</option>
-              {epics?.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {e.key} · {e.title}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <label className={label}>
-            Người được giao
-            <select className={`${inputClass} mt-1`} value={form.assigneeId} onChange={set("assigneeId")}>
-              <option value="">— Chưa giao —</option>
-              {users
-                ?.filter((u) => u.isActive)
-                .map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.displayName}
-                  </option>
-                ))}
-            </select>
-          </label>
-          <label className={label}>
-            Người review
-            <select className={`${inputClass} mt-1`} value={form.reviewerId} onChange={set("reviewerId")}>
-              <option value="">— Chưa chọn —</option>
-              {users
-                ?.filter((u) => u.isActive)
-                .map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.displayName}
-                  </option>
-                ))}
-            </select>
-          </label>
-          <label className={label}>
-            Story point
-            <input className={`${inputClass} mt-1`} type="number" min={0} value={form.storyPoints} onChange={set("storyPoints")} />
-          </label>
-          <label className={label}>
-            Hạn
-            <input className={`${inputClass} mt-1`} type="date" value={form.dueDate} onChange={set("dueDate")} />
-          </label>
-        </div>
+    <Modal
+      isOpen={isOpen}
+      onClose={close}
+      name="Tạo ticket"
+      footer={
+        <>
+          <Button variant="ghost" onClick={close}>
+            Hủy
+          </Button>
+          <Button type="submit" form="ticket-form" disabled={isLoading}>
+            {isLoading ? "Đang tạo…" : "Tạo ticket"}
+          </Button>
+        </>
+      }
+    >
+      <form id="ticket-form" className="space-y-4" onSubmit={submit}>
+        <FormField label="Loại">
+          {(c) => <FieldSelect {...c} bordered label="Loại" value={form.type} options={typeOptions(CREATABLE)} onChange={(type) => patch({ type })} />}
+        </FormField>
+        <FormField label="Tiêu đề" required error={titleError}>
+          {(c) => (
+            <Input
+              {...c}
+              name="title"
+              value={form.title}
+              maxLength={200}
+              autoFocus
+              aria-required
+              onChange={(e) => {
+                patch({ title: e.target.value });
+                setTitleError(null);
+              }}
+            />
+          )}
+        </FormField>
+        <FormField label="Mô tả" hint="Viết được Markdown.">
+          {(c) => <Textarea {...c} className="min-h-24" value={form.description} onChange={(e) => patch({ description: e.target.value })} />}
+        </FormField>
         {form.type === "BUG" && (
-          <fieldset className="space-y-3 rounded-lg border border-danger-bold/30 bg-danger/40 p-4">
-            <legend className="px-1 text-xs font-semibold text-destructive">Thông tin bug</legend>
-            <label className={label}>
-              Mức độ nghiêm trọng
-              <select className={`${inputClass} mt-1`} value={form.severity} onChange={set("severity")}>
-                <option value="">— Chọn —</option>
-                {SEVERITIES.map((s) => (
-                  <option key={s} value={s}>
-                    {SEVERITY_LABEL[s]}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className={label}>
-              Các bước tái hiện
-              <textarea className={`${inputClass} mt-1`} rows={3} value={form.stepsToReproduce} onChange={set("stepsToReproduce")} />
-            </label>
-            <label className={label}>
-              Môi trường
-              <input className={`${inputClass} mt-1`} value={form.environment} onChange={set("environment")} />
-            </label>
-          </fieldset>
+          <>
+            <FormField label="Mức độ nghiêm trọng">
+              {(c) => (
+                <FieldSelect {...c} bordered label="Mức độ nghiêm trọng" value={form.severity} options={severityOptions} onChange={(severity) => patch({ severity })} />
+              )}
+            </FormField>
+            <FormField label="Các bước tái hiện">
+              {(c) => <Textarea {...c} value={form.stepsToReproduce} onChange={(e) => patch({ stepsToReproduce: e.target.value })} />}
+            </FormField>
+            <FormField label="Môi trường">
+              {(c) => <Input {...c} value={form.environment} onChange={(e) => patch({ environment: e.target.value })} />}
+            </FormField>
+          </>
         )}
-        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        <button type="submit" className={`${btnPrimary} w-full`} disabled={isLoading || !form.title.trim()}>
-          Tạo ticket
-        </button>
+        {form.type === "SUBTASK" && (
+          <FormField label="Ticket cha">
+            {(c) => (
+              <FieldSelect<number | null>
+                {...c}
+                bordered
+                label="Ticket cha"
+                value={form.parentId}
+                valueLabel={parents ? null : "Đang tải…"}
+                options={[{ value: null, label: "Chưa chọn" }, ...(parents ?? []).map((p) => ({ value: p.id, label: `${p.key} · ${p.title}` }))]}
+                onChange={(parentId) => patch({ parentId })}
+              />
+            )}
+          </FormField>
+        )}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <FormField label="Người được giao">
+            {(c) => (
+              <FieldSelect {...c} bordered label="Người được giao" value={form.assigneeId} options={personOptions(users, "Chưa giao")} onChange={(assigneeId) => patch({ assigneeId })} />
+            )}
+          </FormField>
+          <FormField label="Người review">
+            {(c) => (
+              <FieldSelect {...c} bordered label="Người review" value={form.reviewerId} options={personOptions(users, "Không có")} onChange={(reviewerId) => patch({ reviewerId })} />
+            )}
+          </FormField>
+          <FormField label="Độ ưu tiên">
+            {(c) => <FieldSelect {...c} bordered label="Độ ưu tiên" value={form.priority} options={priorityOptions} onChange={(priority) => patch({ priority })} />}
+          </FormField>
+          {["STORY", "TASK", "BUG"].includes(form.type) && (
+            <FormField label="Epic">
+              {(c) => <FieldSelect {...c} bordered label="Epic" value={form.epicId} options={epicOptions(epics)} onChange={(epicId) => patch({ epicId })} />}
+            </FormField>
+          )}
+          <FormField label="Story point">
+            {(c) => <Input {...c} type="number" min={0} value={form.storyPoints} onChange={(e) => patch({ storyPoints: e.target.value })} />}
+          </FormField>
+          <FormField label="Hạn">
+            {(c) => <Input {...c} type="date" value={form.dueDate} onChange={(e) => patch({ dueDate: e.target.value })} />}
+          </FormField>
+        </div>
+        {error && (
+          <p role="alert" className={errorText}>
+            {error}
+          </p>
+        )}
       </form>
+      {confirmDialog}
     </Modal>
   );
 };

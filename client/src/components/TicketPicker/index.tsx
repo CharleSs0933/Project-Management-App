@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { inputClass, popoverClass } from "@/lib/ui";
 import WorkItemTypeIcon from "@/components/WorkItemTypeIcon";
+import { Input } from "@/components/ui/input";
+import { popoverClass } from "@/lib/ui";
 import { useTicketSearch } from "@/hooks/use-ticket-search";
+import { cn } from "@/lib/utils";
 import type { Ticket } from "@/state/ticketsApi";
 
 type Props = { onPick: (t: Ticket) => void; excludeKeys?: string[]; placeholder?: string };
@@ -17,8 +19,7 @@ const TicketPicker = ({ onPick, excludeKeys = [], placeholder = "Tìm ticket the
 
   return (
     <div className="relative">
-      <input
-        className={inputClass}
+      <Input
         value={text}
         placeholder={placeholder}
         aria-label={placeholder}
@@ -30,7 +31,7 @@ const TicketPicker = ({ onPick, excludeKeys = [], placeholder = "Tìm ticket the
         onBlur={() => setTimeout(() => setOpen(false), 150)}
       />
       {open && q !== "" && (
-        <ul className={`${popoverClass} absolute z-20 mt-1 max-h-72 w-full overflow-auto py-1`}>
+        <ul className={cn(popoverClass, "absolute z-20 mt-1 max-h-72 w-full overflow-auto py-1")}>
           {results.length === 0 && (
             <li className="px-3 py-2 text-sm text-muted-foreground">{isFetching ? "Đang tìm…" : "Không có ticket phù hợp"}</li>
           )}
@@ -47,7 +48,7 @@ const TicketPicker = ({ onPick, excludeKeys = [], placeholder = "Tìm ticket the
                 }}
               >
                 <WorkItemTypeIcon type={t.type} />
-                <span className="font-medium text-primary">{t.key}</span>
+                <span className="shrink-0 text-xs font-medium text-muted-foreground tabular-nums">{t.key}</span>
                 <span className="min-w-0 truncate">{t.title}</span>
               </button>
             </li>

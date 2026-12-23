@@ -1,30 +1,38 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import FormField from "@/components/FormField";
 import Header from "@/components/Header";
-import { btnPrimary, cardClass, errorMessage, inputClass, labelClass, pageClass, sectionTitle } from "@/lib/ui";
+import { LoadError } from "@/components/PageState";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Textarea } from "@/components/ui/textarea";
+import { cardClass, errorMessage, errorText, pageClass, sectionTitle } from "@/lib/ui";
+import { cn } from "@/lib/utils";
 import { useChangePasswordMutation, useGetProjectQuery, useUpdateProjectMutation } from "@/state/api";
 
-type Msg = { ok: boolean; text: string } | null;
-
-const MsgLine = ({ msg }: { msg: Msg }) =>
-  msg ? (
-    <p role={msg.ok ? "status" : "alert"} className={`text-sm ${msg.ok ? "text-success-foreground" : "text-destructive"}`}>
-      {msg.text}
+const ErrorLine = ({ text }: { text: string | null }) =>
+  text && (
+    <p role="alert" className={errorText}>
+      {text}
     </p>
-  ) : null;
+  );
 
 function PasswordCard() {
   const [changePassword, { isLoading }] = useChangePasswordMutation();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
-  const [msg, setMsg] = useState<Msg>(null);
+  const [mismatch, setMismatch] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
     if (next !== confirm) {
-      setMsg({ ok: false, text: "Mật khẩu nhập lại không khớp" });
+      setMismatch("Mật khẩu nhập lại không khớp.");
       return;
     }
     try {
@@ -32,43 +40,50 @@ function PasswordCard() {
       setCurrent("");
       setNext("");
       setConfirm("");
-      setMsg({ ok: true, text: "Đã đổi mật khẩu" });
+      toast.success("Đã đổi mật khẩu");
     } catch (err) {
-      setMsg({ ok: false, text: errorMessage(err) });
+      setError(errorMessage(err));
     }
   };
 
   return (
-    <form className={`${cardClass} space-y-4`} onSubmit={submit}>
+    <form className={cn(cardClass, "space-y-4")} onSubmit={submit}>
       <h2 className={sectionTitle}>Đổi mật khẩu</h2>
-      <label className={labelClass}>
-        Mật khẩu hiện tại
-        <input className={`${inputClass} mt-1`} type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
-      </label>
-      <label className={labelClass}>
-        Mật khẩu mới
-        <input className={`${inputClass} mt-1`} type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />
-        <span className="mt-1 block text-xs font-normal text-muted-foreground">Tối thiểu 8 ký tự.</span>
-      </label>
-      <label className={labelClass}>
-        Nhập lại mật khẩu mới
-        <input className={`${inputClass} mt-1`} type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
-      </label>
-      <MsgLine msg={msg} />
-      <button className={btnPrimary} disabled={isLoading || !current || !next}>
+      <FormField label="Mật khẩu hiện tại">
+        {(f) => <Input {...f} type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />}
+      </FormField>
+      <FormField label="Mật khẩu mới" hint="Tối thiểu 8 ký tự.">
+        {(f) => <Input {...f} type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />}
+      </FormField>
+      <FormField label="Nhập lại mật khẩu mới" error={mismatch}>
+        {(f) => (
+          <Input
+            {...f}
+            type="password"
+            autoComplete="new-password"
+            value={confirm}
+            onChange={(e) => {
+              setConfirm(e.target.value);
+              setMismatch(null);
+            }}
+          />
+        )}
+      </FormField>
+      <ErrorLine text={error} />
+      <Button type="submit" disabled={isLoading || !current || !next}>
         Đổi mật khẩu
-      </button>
+      </Button>
     </form>
   );
 }
 
 function ProjectCard() {
-  const { data: project } = useGetProjectQuery();
+  const { data: project, isError, isFetching, refetch } = useGetProjectQuery();
   const [updateProject, { isLoading }] = useUpdateProjectMutation();
   const [name, setName] = useState("");
   const [key, setKey] = useState("");
   const [description, setDescription] = useState("");
-  const [msg, setMsg] = useState<Msg>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!project) return;
@@ -79,34 +94,39 @@ function ProjectCard() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
     try {
       await updateProject({ name, key: key.toUpperCase(), description }).unwrap();
-      setMsg({ ok: true, text: "Đã lưu thông tin dự án" });
+      toast.success("Đã lưu thông tin dự án");
     } catch (err) {
-      setMsg({ ok: false, text: errorMessage(err) });
+      setError(errorMessage(err));
     }
   };
 
+  if (!project) {
+    return isError ? (
+      <LoadError onRetry={refetch} retrying={isFetching}>Chưa tải được thông tin dự án.</LoadError>
+    ) : (
+      <Skeleton className="h-80" role="status" aria-label="Đang tải thông tin dự án" />
+    );
+  }
+
   return (
-    <form className={`${cardClass} space-y-4`} onSubmit={submit}>
+    <form className={cn(cardClass, "space-y-4")} onSubmit={submit}>
       <h2 className={sectionTitle}>Dự án</h2>
-      <label className={labelClass}>
-        Tên dự án
-        <input className={`${inputClass} mt-1`} value={name} onChange={(e) => setName(e.target.value)} />
-      </label>
-      <label className={labelClass}>
-        Mã dự án
-        <input className={`${inputClass} mt-1`} value={key} onChange={(e) => setKey(e.target.value.toUpperCase())} />
-        <span className="mt-1 block text-xs font-normal text-muted-foreground">Dùng làm tiền tố mã ticket, ví dụ PRJ-12.</span>
-      </label>
-      <label className={labelClass}>
-        Mô tả
-        <textarea className={`${inputClass} mt-1`} rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
-      </label>
-      <MsgLine msg={msg} />
-      <button className={btnPrimary} disabled={isLoading}>
-        Lưu
-      </button>
+      <FormField label="Tên dự án">
+        {(f) => <Input {...f} value={name} onChange={(e) => setName(e.target.value)} />}
+      </FormField>
+      <FormField label="Mã dự án" hint="Dùng làm tiền tố mã ticket, ví dụ PRJ-12.">
+        {(f) => <Input {...f} value={key} onChange={(e) => setKey(e.target.value.toUpperCase())} />}
+      </FormField>
+      <FormField label="Mô tả">
+        {(f) => <Textarea {...f} rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />}
+      </FormField>
+      <ErrorLine text={error} />
+      <Button type="submit" disabled={isLoading}>
+        {isLoading ? "Đang lưu…" : "Lưu"}
+      </Button>
     </form>
   );
 }

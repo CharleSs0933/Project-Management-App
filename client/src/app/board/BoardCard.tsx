@@ -1,26 +1,33 @@
 "use client";
 
-import { useDrag } from "react-dnd";
+import DraggableTicket, { TicketMoveMenu } from "@/components/DraggableTicket";
 import WorkItemCard from "@/components/WorkItemCard";
-import { DND_TICKET, DragTicket } from "@/lib/dnd";
-import type { Ticket } from "@/state/ticketsApi";
+import { DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel } from "@/components/ui/dropdown-menu";
+import { STATUS_DOT, STATUS_LABEL, STATUS_ORDER } from "@/lib/work-item-meta";
+import { cn } from "@/lib/utils";
+import type { Ticket, TicketStatus } from "@/state/ticketsApi";
 
-const BoardCard = ({ ticket }: { ticket: Ticket }) => {
-  const [{ isDragging }, drag] = useDrag(() => ({
-    type: DND_TICKET,
-    item: { id: ticket.id, key: ticket.key } as DragTicket,
-    collect: (m) => ({ isDragging: m.isDragging() }),
-  }), [ticket.id, ticket.key]);
-  return (
-    <div
-      ref={(el) => {
-        drag(el);
-      }}
-      className={`cursor-grab active:cursor-grabbing ${isDragging ? "opacity-40" : ""}`}
-    >
-      <WorkItemCard ticket={ticket} />
-    </div>
-  );
-};
+type Props = { ticket: Ticket; onMove: (ticket: Ticket, status: TicketStatus) => void };
+
+const BoardCard = ({ ticket, onMove }: Props) => (
+  <DraggableTicket ticket={ticket} className="rounded-md">
+    <WorkItemCard
+      ticket={ticket}
+      action={
+        <TicketMoveMenu ticketKey={ticket.key}>
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>Chuyển sang</DropdownMenuLabel>
+            {STATUS_ORDER.filter((s) => s !== ticket.status).map((s) => (
+              <DropdownMenuItem key={s} onClick={() => onMove(ticket, s)}>
+                <span className={cn("size-2 rounded-full", STATUS_DOT[s])} aria-hidden />
+                {STATUS_LABEL[s]}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuGroup>
+        </TicketMoveMenu>
+      }
+    />
+  </DraggableTicket>
+);
 
 export default BoardCard;

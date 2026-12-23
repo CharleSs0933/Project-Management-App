@@ -1,8 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import FormField from "@/components/FormField";
 import Modal from "@/components/Modal";
-import { btnPrimary, errorMessage, inputClass, labelClass } from "@/lib/ui";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { errorMessage, errorText } from "@/lib/ui";
 import { Sprint, useCreateSprintMutation, useUpdateSprintMutation } from "@/state/sprintsApi";
 
 const toDay = (d: Date) => d.toISOString().slice(0, 10);
@@ -39,30 +43,37 @@ const SprintFormModal = ({ isOpen, onClose, sprint }: { isOpen: boolean; onClose
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} name={sprint ? "Sửa sprint" : "Tạo sprint"}>
-      <form className="space-y-3" onSubmit={submit}>
-        <label className={labelClass}>
-          Tên sprint
-          <input className={`${inputClass} mt-1`} value={name} onChange={(e) => setName(e.target.value)} autoFocus />
-        </label>
-        <label className={labelClass}>
-          Mục tiêu
-          <textarea className={`${inputClass} mt-1`} rows={2} value={goal} onChange={(e) => setGoal(e.target.value)} />
-        </label>
-        <div className="grid grid-cols-2 gap-3">
-          <label className={labelClass}>
-            Ngày bắt đầu
-            <input className={`${inputClass} mt-1`} type="date" value={startDate} onChange={(e) => setStart(e.target.value)} />
-          </label>
-          <label className={labelClass}>
-            Ngày kết thúc
-            <input className={`${inputClass} mt-1`} type="date" value={endDate} onChange={(e) => setEnd(e.target.value)} />
-          </label>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      name={sprint ? "Sửa sprint" : "Tạo sprint"}
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            Hủy
+          </Button>
+          <Button type="submit" form="sprint-form" disabled={cState.isLoading || uState.isLoading || !name.trim()}>
+            {sprint ? "Lưu sprint" : "Tạo sprint"}
+          </Button>
+        </>
+      }
+    >
+      <form id="sprint-form" className="space-y-4" onSubmit={submit}>
+        <FormField label="Tên sprint" required>
+          {(c) => <Input {...c} aria-required value={name} onChange={(e) => setName(e.target.value)} autoFocus />}
+        </FormField>
+        <FormField label="Mục tiêu">
+          {(c) => <Textarea {...c} value={goal} onChange={(e) => setGoal(e.target.value)} />}
+        </FormField>
+        <div className="grid grid-cols-2 gap-4">
+          <FormField label="Ngày bắt đầu">
+            {(c) => <Input {...c} type="date" value={startDate} onChange={(e) => setStart(e.target.value)} />}
+          </FormField>
+          <FormField label="Ngày kết thúc">
+            {(c) => <Input {...c} type="date" value={endDate} onChange={(e) => setEnd(e.target.value)} />}
+          </FormField>
         </div>
-        {error && <p className="text-sm text-destructive">{error}</p>}
-        <button className={`${btnPrimary} w-full`} disabled={cState.isLoading || uState.isLoading || !name.trim()}>
-          {sprint ? "Lưu" : "Tạo sprint"}
-        </button>
+        {error && <p role="alert" className={errorText}>{error}</p>}
       </form>
     </Modal>
   );

@@ -1,6 +1,8 @@
 "use client";
 
-import { format } from "date-fns";
+import { LoadError } from "@/components/PageState";
+import TimeAgo from "@/components/TimeAgo";
+import { Skeleton } from "@/components/ui/skeleton";
 import UserAvatar from "@/components/UserAvatar";
 import { Activity, useGetActivitiesQuery } from "@/state/ticketsApi";
 
@@ -47,9 +49,14 @@ export function describeActivity(a: Activity): string {
 }
 
 const ActivityList = ({ ticketKey }: { ticketKey: string }) => {
-  const { data, isLoading } = useGetActivitiesQuery(ticketKey);
-  if (isLoading) return <p className="text-sm text-muted-foreground">Đang tải...</p>;
-  if (!data?.length) return <p className="text-sm text-muted-foreground">Chưa có lịch sử</p>;
+  const { data, isError, isFetching, refetch } = useGetActivitiesQuery(ticketKey);
+  if (!data)
+    return isError ? (
+      <LoadError onRetry={refetch} retrying={isFetching}>Chưa tải được lịch sử.</LoadError>
+    ) : (
+      <Skeleton className="h-24" role="status" aria-label="Đang tải lịch sử" />
+    );
+  if (!data.length) return <p className="text-sm text-muted-foreground">Chưa có lịch sử</p>;
   return (
     <ul className="space-y-3.5">
       {data.map((a) => (
@@ -57,7 +64,7 @@ const ActivityList = ({ ticketKey }: { ticketKey: string }) => {
           <UserAvatar user={a.actor} size={24} />
           <div className="min-w-0 leading-relaxed text-muted-foreground">
             <strong className="font-semibold text-foreground">{a.actor.displayName}</strong> {describeActivity(a)}
-            <span className="ml-2 text-xs text-muted-foreground">{format(new Date(a.createdAt), "HH:mm dd/MM/yyyy")}</span>
+            <TimeAgo date={a.createdAt} className="ml-1 text-xs" />
           </div>
         </li>
       ))}

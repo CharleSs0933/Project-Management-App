@@ -9,14 +9,17 @@ import { dueTone } from "@/lib/work-item-meta";
 import type { Ticket } from "@/state/ticketsApi";
 
 /** Thẻ ticket trên board: tiêu đề → epic / ticket cha → hạn → loại, mã, ưu tiên, điểm, người. */
-const WorkItemCard = ({ ticket }: { ticket: Ticket }) => {
+const WorkItemCard = ({ ticket, action }: { ticket: Ticket; action?: React.ReactNode }) => {
   const tone = ticket.dueDate && dueTone(ticket.dueDate, ticket.status);
   const inReview = ticket.status === "IN_REVIEW" && ticket.reviewer;
   return (
     <div className="space-y-2 rounded-md bg-card p-3 text-card-foreground shadow-raised transition-colors hover:bg-accent">
-      <Link href={`/tickets/${ticket.key}`} draggable={false} className="line-clamp-3 text-sm hover:underline">
-        {ticket.title}
-      </Link>
+      <div className="flex items-start justify-between gap-1">
+        <Link href={`/tickets/${ticket.key}`} draggable={false} className="line-clamp-3 text-sm hover:underline">
+          {ticket.title}
+        </Link>
+        {action}
+      </div>
       {(ticket.epicKey || ticket.parentKey) && (
         <div className="flex flex-wrap gap-1">
           {ticket.epicKey && <Badge variant="discovery">{ticket.epicKey}</Badge>}
@@ -32,7 +35,7 @@ const WorkItemCard = ({ ticket }: { ticket: Ticket }) => {
       )}
       <div className="flex items-center gap-2">
         <WorkItemTypeIcon type={ticket.type} />
-        <span className="text-xs font-medium text-muted-foreground tabular-nums">{ticket.key}</span>
+        <span className="text-xs font-medium whitespace-nowrap text-muted-foreground tabular-nums">{ticket.key}</span>
         <div className="ml-auto flex items-center gap-1.5">
           <PriorityIcon priority={ticket.priority} />
           <span

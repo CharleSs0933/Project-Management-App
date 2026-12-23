@@ -3,7 +3,10 @@
 import { useState } from "react";
 import { Download, Trash2 } from "lucide-react";
 import Modal from "@/components/Modal";
-import { iconBtn } from "@/lib/ui";
+import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/hooks/use-confirm";
+import { btnSecondary, iconBtn } from "@/lib/ui";
+import { cn } from "@/lib/utils";
 import { Attachment, attachmentUrl, formatBytes, isImage } from "@/state/attachmentsApi";
 import FileIcon from "./FileIcon";
 
@@ -16,13 +19,14 @@ type Props = {
 /** Ảnh: hàng thumbnail, bấm để xem cỡ lớn. File khác: danh sách có biểu tượng, dung lượng, nút tải. */
 export default function AttachmentList({ items, canDelete, onDelete }: Props) {
   const [open, setOpen] = useState<Attachment | null>(null);
+  const [confirmDialog, confirm] = useConfirm();
   if (items.length === 0) return null;
 
   const images = items.filter(isImage);
   const files = items.filter((a) => !isImage(a));
 
-  const remove = (a: Attachment) => {
-    if (!confirm(`Xóa "${a.fileName}"?`)) return;
+  const remove = async (a: Attachment) => {
+    if (!(await confirm({ title: "Xóa file đính kèm?", description: `“${a.fileName}” sẽ bị xóa.`, action: "Xóa file" }))) return;
     onDelete(a);
     setOpen(null);
   };
@@ -47,7 +51,7 @@ export default function AttachmentList({ items, canDelete, onDelete }: Props) {
                   type="button"
                   aria-label={`Xóa ${a.fileName}`}
                   onClick={() => remove(a)}
-                  className="absolute right-1 top-1 hidden rounded-md bg-card/90 p-1 text-destructive shadow-sm group-focus-within:block group-hover:block"
+                  className="absolute top-1 right-1 rounded-md bg-card/90 p-1 text-destructive opacity-0 shadow-raised group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100"
                 >
                   <Trash2 size={14} />
                 </button>
@@ -86,7 +90,7 @@ export default function AttachmentList({ items, canDelete, onDelete }: Props) {
                     type="button"
                     aria-label={`Xóa ${a.fileName}`}
                     onClick={() => remove(a)}
-                    className={`${iconBtn} hover:text-destructive`}
+                    className={cn(iconBtn, "hover:text-destructive")}
                   >
                     <Trash2 size={16} />
                   </button>
@@ -100,31 +104,28 @@ export default function AttachmentList({ items, canDelete, onDelete }: Props) {
       <Modal isOpen={open !== null} onClose={() => setOpen(null)} name={open?.fileName ?? ""}>
         {open && (
           <div className="space-y-3">
-            <a href={attachmentUrl(open.id)} target="_blank" rel="noreferrer">
+            <a href={attachmentUrl(open.id)} target="_blank" rel="noreferrer" className="block">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={attachmentUrl(open.id)} alt={open.fileName} className="mx-auto max-h-[70vh] max-w-full" />
             </a>
-            <div className="flex justify-end gap-4">
+            <div className="flex justify-end gap-2">
               <a
                 href={attachmentUrl(open.id)}
                 download={open.fileName}
-                className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                className={btnSecondary}
               >
                 <Download size={14} /> Tải về
               </a>
               {canDelete(open) && (
-                <button
-                  type="button"
-                  onClick={() => remove(open)}
-                  className="inline-flex items-center gap-1 text-sm font-medium text-destructive hover:underline"
-                >
-                  <Trash2 size={14} /> Xóa
-                </button>
+                <Button variant="destructive" onClick={() => remove(open)}>
+                  <Trash2 size={14} /> Xóa file
+                </Button>
               )}
             </div>
           </div>
         )}
       </Modal>
+      {confirmDialog}
     </div>
   );
 }

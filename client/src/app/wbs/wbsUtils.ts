@@ -1,3 +1,4 @@
+import type { Option } from "@/components/OptionList";
 import type { WbsNode } from "@/state/wbsApi";
 
 export function findNode(tree: WbsNode[], id: number): WbsNode | undefined {
@@ -24,10 +25,29 @@ export function pathTo(tree: WbsNode[], id: number): WbsNode[] {
   return [];
 }
 
-/** Cây phẳng theo thứ tự hiển thị, kèm độ sâu: dùng cho ô chọn "Node cha". */
-export function flatten(tree: WbsNode[], depth = 0): { node: WbsNode; depth: number }[] {
-  return tree.flatMap((n) => [{ node: n, depth }, ...flatten(n.children, depth + 1)]);
+/** Lựa chọn cho ô "Node cha", theo thứ tự hiển thị. Bỏ `exclude` cùng con cháu của nó. */
+export function parentOptions(tree: WbsNode[], exclude?: number): Option<number | null>[] {
+  const walk = (nodes: WbsNode[], depth: number): Option<number | null>[] =>
+    nodes
+      .filter((n) => n.id !== exclude)
+      .flatMap((n) => [{ value: n.id, label: `${n.code} · ${n.name}`, depth }, ...walk(n.children, depth + 1)]);
+  return [{ value: null, label: "Node gốc (cấp cao nhất)" }, ...walk(tree, 0)];
 }
 
-/** Nhãn thụt lề cho <option> (select không nhận padding nên dùng khoảng trắng không ngắt). */
-export const indentLabel = (n: WbsNode, depth: number) => `${"\u00A0\u00A0\u00A0".repeat(depth)}${n.code} · ${n.name}`;
+export type DropPlace = "before" | "after" | "inside";
+export type MoveRequest = { id: number; parentId: number | null; position: number };
+
+/**
+ * Đích của thao tác thả: chèn trước / sau `target` (cùng cha) hoặc thành con cuối của nó.
+ * null khi không chuyển được (thả vào chính nó hay con cháu của nó) hoặc vẫn ở nguyên chỗ cũ.
+ */
+export function computeMove(tree: WbsNode[], dragged: WbsNode, target: WbsNode, place: DropPlace): MoveRequest | null {
+  if (contains(dragged, target.id)) return null;
+  const parentId = place === "inside" ? target.id : target.parentId;
+  const current = parentId === null ? tree : findNode(tree, parentId)?.children ?? [];
+  const siblings = current.filter((n) => n.id !== dragged.id);
+  const position =
+    place === "inside" ? siblings.length : siblings.findIndex((n) => n.id === target.id) + (place === "after" ? 1 : 0);
+  if (current.findIndex((n) => n.id === dragged.id) === position) return null;
+  return { id: dragged.id, parentId, position };
+}

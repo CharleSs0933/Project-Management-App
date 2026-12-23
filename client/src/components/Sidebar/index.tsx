@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { FolderKanban, LucideIcon, Settings, UserRoundCheck, Users } from "lucide-react";
 import { isProjectPath } from "@/components/ProjectHeader";
 import {
@@ -14,12 +13,13 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { useBasePath } from "@/hooks/use-base-path";
 import { useGetProjectQuery } from "@/state/api";
 
 type NavLink = { href: string; label: string; icon: LucideIcon; active: boolean };
 
 const Sidebar = () => {
-  const pathname = usePathname();
+  const pathname = useBasePath();
   const { data: project } = useGetProjectQuery();
   const { setOpenMobile } = useSidebar();
 

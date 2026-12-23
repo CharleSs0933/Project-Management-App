@@ -1,4 +1,5 @@
 import { File, FileArchive, FileImage, FileSpreadsheet, FileText, Presentation } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { fileExtension } from "@/state/attachmentsApi";
 
 const KINDS: { exts: string[]; Icon: typeof File; cls: string }[] = [
@@ -22,7 +23,7 @@ export default function FileIcon({ name, size = 18 }: { name: string; size?: num
   return (
     <span
       aria-hidden
-      className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md ${kind?.cls ?? "bg-muted text-muted-foreground"}`}
+      className={cn("inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md", kind?.cls ?? "bg-muted text-muted-foreground")}
     >
       <Icon size={size} />
     </span>
