@@ -2,16 +2,14 @@
 
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
+import OptionList, { type Option, type OptionValue } from "@/components/OptionList";
 import { Button } from "@/components/ui/button";
-import { Command, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { fold } from "@/lib/mentions";
 import { cn } from "@/lib/utils";
 
-type Value = string | number | null;
-export type FieldOption<V extends Value> = { value: V; label: string; icon?: React.ReactNode };
+export type FieldOption<V extends OptionValue> = Option<V>;
 
-type Props<V extends Value> = {
+type Props<V extends OptionValue> = {
   label: string;
   value: V;
   options: FieldOption<V>[];
@@ -27,11 +25,8 @@ type Props<V extends Value> = {
   "aria-invalid"?: true;
 };
 
-/** Danh sách ngắn không cần thấy ô tìm, nhưng ô vẫn nhận focus để dùng mũi tên và gõ để lọc. */
-const SHOW_SEARCH_FROM = 7;
-
 /** Bấm vào giá trị để chọn giá trị khác, có tìm không dấu. */
-function FieldSelect<V extends Value>({ label, value, options, onChange, valueLabel, trigger, bordered, ...aria }: Props<V>) {
+function FieldSelect<V extends OptionValue>({ label, value, options, onChange, valueLabel, trigger, bordered, ...aria }: Props<V>) {
   const [open, setOpen] = useState(false);
   const current = options.find((o) => o.value === value);
   const text = current?.label ?? valueLabel ?? "Không có";
@@ -51,32 +46,15 @@ function FieldSelect<V extends Value>({ label, value, options, onChange, valueLa
         <ChevronDown className="ml-auto size-4 opacity-60" aria-hidden />
       </PopoverTrigger>
       <PopoverContent align="start" className="w-64 p-0">
-        <Command
+        <OptionList
           label={label}
-          defaultValue={String(value)}
-          filter={(_v, search, keywords) => (fold(keywords?.join(" ") ?? "").includes(fold(search)) ? 1 : 0)}
-        >
-          <div className={options.length < SHOW_SEARCH_FROM ? "sr-only" : undefined}>
-            <CommandInput placeholder="Tìm…" />
-          </div>
-          <CommandList className="p-1">
-            {options.map((o) => (
-              <CommandItem
-                key={String(o.value)}
-                value={String(o.value)}
-                keywords={[o.label]}
-                data-checked={o.value === value}
-                onSelect={() => {
-                  setOpen(false);
-                  if (o.value !== value) onChange(o.value);
-                }}
-              >
-                {o.icon}
-                <span className="truncate">{o.label}</span>
-              </CommandItem>
-            ))}
-          </CommandList>
-        </Command>
+          options={options}
+          selected={[value]}
+          onSelect={(v) => {
+            setOpen(false);
+            if (v !== value) onChange(v);
+          }}
+        />
       </PopoverContent>
     </Popover>
   );
