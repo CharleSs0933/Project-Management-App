@@ -24,6 +24,8 @@ export const closeUnlessInner =
     const target = details.event.target;
     if (target instanceof Element && target.closest("[data-sonner-toaster], .bn-root, [contenteditable=true], textarea")) {
       details.cancel();
+      // Để Esc đi tiếp tới BlockNote, nếu không menu "/" không đóng được.
+      details.allowPropagation();
       return;
     }
     onClose();

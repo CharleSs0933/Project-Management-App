@@ -4,7 +4,7 @@ import { Command, CommandInput, CommandItem, CommandList } from "@/components/ui
 import { fold } from "@/lib/mentions";
 
 export type OptionValue = string | number | null;
-export type Option<V extends OptionValue> = { value: V; label: string; icon?: React.ReactNode };
+export type Option<V extends OptionValue> = { value: V; label: string; icon?: React.ReactNode; /** Độ thụt lề khi danh sách là cây. */ depth?: number };
 
 type Props<V extends OptionValue> = {
   label: string;
@@ -36,6 +36,7 @@ function OptionList<V extends OptionValue>({ label, options, selected, onSelect 
             data-checked={selected.includes(o.value)}
             aria-checked={selected.includes(o.value)}
             onSelect={() => onSelect(o.value)}
+            style={o.depth ? { paddingLeft: 8 + o.depth * 16 } : undefined}
           >
             {o.icon}
             <span className="truncate">{o.label}</span>

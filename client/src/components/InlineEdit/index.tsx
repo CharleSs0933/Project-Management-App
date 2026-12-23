@@ -14,6 +14,7 @@ type Props = {
   placeholder?: string;
   maxLength?: number;
   min?: number;
+  step?: "any";
   className?: string;
 };
 

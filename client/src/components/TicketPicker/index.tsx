@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { inputClass, popoverClass } from "@/lib/ui";
 import WorkItemTypeIcon from "@/components/WorkItemTypeIcon";
+import { Input } from "@/components/ui/input";
+import { popoverClass } from "@/lib/ui";
 import { useTicketSearch } from "@/hooks/use-ticket-search";
 import type { Ticket } from "@/state/ticketsApi";
 
@@ -17,8 +18,7 @@ const TicketPicker = ({ onPick, excludeKeys = [], placeholder = "Tìm ticket the
 
   return (
     <div className="relative">
-      <input
-        className={inputClass}
+      <Input
         value={text}
         placeholder={placeholder}
         aria-label={placeholder}
@@ -47,7 +47,7 @@ const TicketPicker = ({ onPick, excludeKeys = [], placeholder = "Tìm ticket the
                 }}
               >
                 <WorkItemTypeIcon type={t.type} />
-                <span className="font-medium text-primary">{t.key}</span>
+                <span className="shrink-0 text-xs font-medium text-muted-foreground tabular-nums">{t.key}</span>
                 <span className="min-w-0 truncate">{t.title}</span>
               </button>
             </li>

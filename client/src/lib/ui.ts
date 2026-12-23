@@ -1,13 +1,14 @@
 import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 /*
  * Class dùng chung cho mọi màn hình. Màu lấy từ token (globals.css),
  * nên không cần viết thêm biến thể dark: ở từng chỗ dùng.
  */
 
-export const btnPrimary = buttonVariants();
-export const btnSecondary = buttonVariants({ variant: "outline" });
-export const btnDanger = buttonVariants({ variant: "destructive" });
+export const btnPrimary = cn(buttonVariants());
+export const btnSecondary = cn(buttonVariants({ variant: "outline" }));
+export const btnDanger = cn(buttonVariants({ variant: "destructive" }));
 
 /** Nút chữ nhỏ (Sửa, Xóa, + Thêm…). */
 export const btnLink =
@@ -16,7 +17,7 @@ export const btnLinkDanger =
   "inline-flex items-center gap-1 rounded-sm text-sm font-medium text-destructive hover:underline disabled:opacity-50";
 
 /** Nút chỉ có icon: luôn kèm aria-label ở chỗ dùng. */
-export const iconBtn = buttonVariants({ variant: "ghost", size: "icon", className: "text-muted-foreground" });
+export const iconBtn = cn(buttonVariants({ variant: "ghost", size: "icon", className: "text-muted-foreground" }));
 
 export const inputClass =
   "block w-full rounded-md border border-input bg-transparent px-2.5 py-1.5 text-base text-foreground transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-hidden disabled:opacity-50 md:text-sm";

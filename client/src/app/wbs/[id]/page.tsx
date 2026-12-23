@@ -2,27 +2,30 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ChevronRight, Plus, Trash2, X } from "lucide-react";
+import { Fragment, useEffect, useMemo, useState } from "react";
+import { ArrowLeft, Plus, Trash2, X } from "lucide-react";
+import { toast } from "sonner";
 import BlockEditor from "@/components/BlockEditor";
-import { Empty, Loading } from "@/components/PageState";
+import FieldRow from "@/components/FieldRow";
+import FieldSelect from "@/components/FieldSelect";
+import InlineEdit from "@/components/InlineEdit";
+import { Empty, LoadError } from "@/components/PageState";
 import ProgressBar from "@/components/ProgressBar";
 import TicketPicker from "@/components/TicketPicker";
-import InlineEdit from "@/components/InlineEdit";
 import WorkItemRow from "@/components/WorkItemRow";
 import {
-  btnDanger,
-  btnLink,
-  btnPrimary,
-  btnSecondary,
-  cardClass,
-  errorMessage,
-  errorText,
-  inputClass,
-  labelClass,
-  pageClass,
-  sectionTitle,
-} from "@/lib/ui";
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useConfirm } from "@/hooks/use-confirm";
+import { personOptions } from "@/lib/ticket-options";
+import { btnSecondary, cardClass, errorMessage, pageClass, sectionTitle } from "@/lib/ui";
 import { useGetUsersQuery } from "@/state/api";
 import {
   WbsNodeInput,
@@ -35,14 +38,16 @@ import {
   useUpdateWbsNodeMutation,
 } from "@/state/wbsApi";
 import AddNodeModal from "../AddNodeModal";
-import { contains, countDescendants, findNode, flatten, indentLabel, pathTo } from "../wbsUtils";
+import { countDescendants, findNode, parentOptions, pathTo } from "../wbsUtils";
+
+const columnsClass = "grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]";
 
 export default function WbsNodePage() {
   const params = useParams<{ id: string }>();
   const id = Number(params.id);
   const router = useRouter();
   const valid = Number.isInteger(id) && id > 0;
-  const { data: node, isLoading, error } = useGetWbsNodeQuery(id, { skip: !valid });
+  const { data: node, isFetching, error, refetch } = useGetWbsNodeQuery(id, { skip: !valid });
   const { data: tree } = useGetWbsTreeQuery();
   const { data: users } = useGetUsersQuery();
   const [update] = useUpdateWbsNodeMutation();
@@ -51,100 +56,103 @@ export default function WbsNodePage() {
   const [link] = useLinkTicketMutation();
   const [unlink] = useUnlinkTicketMutation();
 
-  const [estimate, setEstimate] = useState("");
+  const [confirmDialog, confirm] = useConfirm();
   const [editingDesc, setEditingDesc] = useState(false);
   const [desc, setDesc] = useState("");
-  const [err, setErr] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
 
   useEffect(() => {
-    if (!node) return;
-    setEstimate(node.estimate === null ? "" : String(node.estimate));
-    setDesc(node.description ?? "");
+    if (node) setDesc(node.description ?? "");
   }, [node]);
-  useEffect(() => {
-    setEditingDesc(false);
-    setErr(null);
-  }, [id]);
+  useEffect(() => setEditingDesc(false), [id]);
 
   const treeNode = useMemo(() => (tree ? findNode(tree, id) : undefined), [tree, id]);
   const crumbs = useMemo(() => (tree ? pathTo(tree, id).slice(0, -1) : []), [tree, id]);
-  // Node cha hợp lệ: mọi node trừ chính nó và con cháu của nó.
-  const parentOptions = useMemo(
-    () => (tree && treeNode ? flatten(tree).filter(({ node: n }) => !contains(treeNode, n.id)) : []),
-    [tree, treeNode],
-  );
 
-  if (!valid || error) {
+  const missing = !valid || (error && "status" in error && error.status === 404);
+  if (missing || (error && !node)) {
     return (
       <div className={pageClass}>
         <BackLink />
-        <Empty>Không tìm thấy node WBS này. Có thể nó đã bị xóa.</Empty>
+        {missing ? (
+          <Empty>Không tìm thấy node WBS này. Có thể nó đã bị xóa.</Empty>
+        ) : (
+          <LoadError onRetry={refetch} retrying={isFetching}>Chưa tải được node WBS.</LoadError>
+        )}
       </div>
     );
   }
-  if (isLoading || !node) {
+  if (!node) {
     return (
-      <div className={pageClass}>
-        <Loading />
+      <div className={pageClass} role="status" aria-label="Đang tải node WBS">
+        <Skeleton className="h-5 w-64" />
+        <Skeleton className="h-9 w-2/3" />
+        <div className={columnsClass}>
+          <Skeleton className="h-64" />
+          <Skeleton className="h-64" />
+        </div>
       </div>
     );
   }
 
-  const run = async (p: Promise<unknown>) => {
-    setErr(null);
+  const run = async (p: Promise<unknown>, failed: string) => {
     try {
       await p;
       return true;
     } catch (e) {
-      setErr(errorMessage(e));
+      toast.error(failed, { description: errorMessage(e) });
       return false;
     }
   };
-  const save = (patch: WbsNodeInput) => run(update({ id, patch }).unwrap());
+  const save = (patch: WbsNodeInput) => run(update({ id, patch }).unwrap(), `Chưa lưu được ${node.code}`);
 
-  const changeParent = (value: string) => {
-    const parentId = value ? Number(value) : null;
-    if (parentId === node.parentId) return;
+  const changeParent = (parentId: number | null) => {
     const siblings = parentId === null ? tree ?? [] : findNode(tree ?? [], parentId)?.children ?? [];
-    run(move({ id, parentId, position: siblings.length }).unwrap());
+    run(move({ id, parentId, position: siblings.length }).unwrap(), `Chưa chuyển được ${node.code}`);
   };
 
   const onDelete = async () => {
     const n = treeNode ? countDescendants(treeNode) : 0;
-    const extra = n > 0 ? ` và ${n} node con` : "";
-    if (!window.confirm(`Xóa node ${node.code} "${node.name}"${extra}? Không thể hoàn tác.`)) return;
-    if (await run(remove(id).unwrap())) router.push(node.parentId ? `/wbs/${node.parentId}` : "/wbs");
+    const ok = await confirm({
+      title: `Xóa node ${node.code}?`,
+      description: `“${node.name}”${n > 0 ? ` và ${n} node con` : ""} sẽ bị xóa. Không thể hoàn tác.`,
+      action: "Xóa node",
+    });
+    if (!ok) return;
+    if (await run(remove(id).unwrap(), `Chưa xóa được ${node.code}`)) router.push(node.parentId ? `/wbs/${node.parentId}` : "/wbs");
   };
 
-  const owners = users?.filter((u) => u.isActive || u.id === node.owner?.id) ?? [];
   const percent = node.progress.total ? Math.round((node.progress.done / node.progress.total) * 100) : 0;
 
   return (
     <div className={pageClass}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav aria-label="Đường dẫn" className="flex min-w-0 flex-wrap items-center gap-1 text-sm text-muted-foreground">
-          <Link href="/wbs" className="hover:text-primary hover:underline">
-            WBS
-          </Link>
-          {crumbs.map((c) => (
-            <span key={c.id} className="flex items-center gap-1">
-              <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-              <Link href={`/wbs/${c.id}`} className="hover:text-primary hover:underline">
-                {c.code} {c.name}
-              </Link>
-            </span>
-          ))}
-          <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-          <span className="text-muted-foreground" aria-current="page">
-            {node.code}
-          </span>
-        </nav>
+        <Breadcrumb aria-label="Đường dẫn" className="min-w-0">
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink render={<Link href="/wbs" />}>WBS</BreadcrumbLink>
+            </BreadcrumbItem>
+            {crumbs.map((c) => (
+              <Fragment key={c.id}>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbLink render={<Link href={`/wbs/${c.id}`} />}>
+                    {c.code} {c.name}
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+              </Fragment>
+            ))}
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>{node.code}</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
         <BackLink />
       </div>
 
-      <div className="flex items-start gap-3">
-        <span className="mt-1 shrink-0 rounded-md bg-muted px-2.5 py-1 font-mono text-sm text-muted-foreground tabular-nums">{node.code}</span>
+      <div className="flex items-baseline gap-1">
+        <span className="shrink-0 text-2xl font-semibold text-muted-foreground tabular-nums">{node.code}</span>
         <InlineEdit
           label="Tên node"
           className="text-2xl font-semibold"
@@ -153,21 +161,16 @@ export default function WbsNodePage() {
           onSave={(name) => save({ name })}
         />
       </div>
-      {err && (
-        <p role="alert" className={errorText}>
-          {err}
-        </p>
-      )}
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="space-y-6">
+      <div className={columnsClass}>
+        <div className="min-w-0 space-y-6">
           <section className={`${cardClass} space-y-3`}>
             <div className="flex items-center justify-between">
               <h2 className={sectionTitle}>Mô tả</h2>
               {!editingDesc && (
-                <button type="button" className={btnLink} onClick={() => setEditingDesc(true)}>
+                <Button variant="ghost" size="sm" onClick={() => setEditingDesc(true)}>
                   Sửa
-                </button>
+                </Button>
               )}
             </div>
             {editingDesc ? (
@@ -177,25 +180,22 @@ export default function WbsNodePage() {
                   Gõ “/” để chèn tiêu đề, danh sách, bảng, khối code… Kéo tay nắm bên trái để sắp xếp block.
                 </p>
                 <div className="flex gap-2">
-                  <button
-                    type="button"
-                    className={btnPrimary}
+                  <Button
                     onClick={async () => {
                       if (await save({ description: desc.trim() || null })) setEditingDesc(false);
                     }}
                   >
                     Lưu
-                  </button>
-                  <button
-                    type="button"
-                    className={btnSecondary}
+                  </Button>
+                  <Button
+                    variant="ghost"
                     onClick={() => {
                       setDesc(node.description ?? "");
                       setEditingDesc(false);
                     }}
                   >
                     Hủy
-                  </button>
+                  </Button>
                 </div>
               </div>
             ) : node.description ? (
@@ -204,7 +204,7 @@ export default function WbsNodePage() {
               <button
                 type="button"
                 onClick={() => setEditingDesc(true)}
-                className="w-full rounded-md border border-dashed border-input px-3 py-6 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                className="w-full rounded-md border border-dashed border-input px-3 py-6 text-sm text-muted-foreground transition-colors hover:bg-accent"
               >
                 Chưa có mô tả. Bấm để viết.
               </button>
@@ -223,84 +223,76 @@ export default function WbsNodePage() {
               {node.tickets.map((t) => (
                 <li key={t.id}>
                   <WorkItemRow ticket={t}>
-                    <button
-                      type="button"
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
                       title="Gỡ liên kết"
                       aria-label={`Gỡ liên kết ${t.key}`}
-                      className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-danger hover:text-destructive"
-                      onClick={() => run(unlink({ id, ticketKey: t.key }).unwrap())}
+                      onClick={() => run(unlink({ id, ticketKey: t.key }).unwrap(), `Chưa gỡ được ${t.key}`)}
                     >
-                      <X className="h-4 w-4" />
-                    </button>
+                      <X aria-hidden />
+                    </Button>
                   </WorkItemRow>
                 </li>
               ))}
             </ul>
-            <TicketPicker excludeKeys={node.tickets.map((t) => t.key)} onPick={(t) => run(link({ id, ticketKey: t.key }).unwrap())} />
+            <TicketPicker excludeKeys={node.tickets.map((t) => t.key)} onPick={(t) => run(link({ id, ticketKey: t.key }).unwrap(), `Chưa liên kết được ${t.key}`)} />
           </section>
         </div>
 
         <aside className="space-y-6">
           <section className={`${cardClass} space-y-4`}>
-            <h2 className={sectionTitle}>Thông tin</h2>
-            <label className={`${labelClass} space-y-1`}>
-              <span>Node cha</span>
-              <select className={inputClass} value={node.parentId ?? ""} onChange={(e) => changeParent(e.target.value)}>
-                <option value="">— Node gốc (cấp cao nhất) —</option>
-                {parentOptions.map(({ node: n, depth }) => (
-                  <option key={n.id} value={n.id}>
-                    {indentLabel(n, depth)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className={`${labelClass} space-y-1`}>
-              <span>Người phụ trách</span>
-              <select
-                className={inputClass}
-                value={node.owner?.id ?? ""}
-                onChange={(e) => save({ ownerId: e.target.value ? Number(e.target.value) : null })}
-              >
-                <option value="">— Chưa có —</option>
-                {owners.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.displayName}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className={`${labelClass} space-y-1`}>
-              <span>Ước lượng (giờ)</span>
-              <input
-                type="number"
-                min={0}
-                step="0.5"
-                className={inputClass}
-                value={estimate}
-                onChange={(e) => setEstimate(e.target.value)}
-                onBlur={() => {
-                  const v = estimate.trim() === "" ? null : Number(estimate);
-                  if (v !== node.estimate) save({ estimate: v });
-                }}
-              />
-            </label>
+            <h2 className={sectionTitle}>Chi tiết</h2>
+            <dl className="space-y-1">
+              <FieldRow label="Node cha">
+                <FieldSelect
+                  label="Node cha"
+                  value={node.parentId}
+                  valueLabel={tree ? null : "Đang tải…"}
+                  options={tree ? parentOptions(tree, id) : []}
+                  onChange={changeParent}
+                />
+              </FieldRow>
+              <FieldRow label="Người phụ trách">
+                <FieldSelect
+                  label="Người phụ trách"
+                  value={node.owner?.id ?? null}
+                  valueLabel={node.owner?.displayName}
+                  options={personOptions(users, "Chưa có", node.owner?.id)}
+                  onChange={(ownerId) => save({ ownerId })}
+                />
+              </FieldRow>
+              <FieldRow label="Ước lượng (giờ)">
+                <InlineEdit
+                  label="Ước lượng (giờ)"
+                  className="h-8 text-sm"
+                  type="number"
+                  min={0}
+                  step="any"
+                  allowEmpty
+                  placeholder="Không có"
+                  value={node.estimate === null ? "" : String(node.estimate)}
+                  onSave={(v) => save({ estimate: v === "" ? null : Number(v) })}
+                />
+              </FieldRow>
+            </dl>
             <ProgressBar percent={percent} label={`Tiến độ ticket (${node.progress.done}/${node.progress.total})`} />
           </section>
 
           <section className={`${cardClass} space-y-3`}>
             <div className="flex items-center justify-between">
               <h2 className={sectionTitle}>Node con</h2>
-              <button type="button" className={btnLink} onClick={() => setAdding(true)}>
-                <Plus className="h-4 w-4" aria-hidden /> Thêm
-              </button>
+              <Button variant="ghost" size="sm" onClick={() => setAdding(true)}>
+                <Plus aria-hidden /> Thêm
+              </Button>
             </div>
             {treeNode && treeNode.children.length > 0 ? (
               <ul className="space-y-1">
                 {treeNode.children.map((c) => (
                   <li key={c.id}>
                     <Link href={`/wbs/${c.id}`} className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-accent">
-                      <span className="font-mono text-xs text-muted-foreground tabular-nums">{c.code}</span>
-                      <span className="min-w-0 flex-1 truncate text-foreground">{c.name}</span>
+                      <span className="text-xs font-medium text-muted-foreground tabular-nums">{c.code}</span>
+                      <span className="min-w-0 flex-1 truncate">{c.name}</span>
                       {c.progress.total > 0 && (
                         <span className="text-xs tabular-nums text-muted-foreground">
                           {c.progress.done}/{c.progress.total}
@@ -315,9 +307,9 @@ export default function WbsNodePage() {
             )}
           </section>
 
-          <button type="button" className={`${btnDanger} w-full`} disabled={deleting} onClick={onDelete}>
-            <Trash2 className="h-4 w-4" aria-hidden /> Xóa node
-          </button>
+          <Button variant="destructive" className="w-full" disabled={deleting} onClick={onDelete}>
+            <Trash2 aria-hidden /> Xóa node
+          </Button>
         </aside>
       </div>
 
@@ -331,6 +323,7 @@ export default function WbsNodePage() {
           if (openIt) router.push(`/wbs/${n.id}`);
         }}
       />
+      {confirmDialog}
     </div>
   );
 }
@@ -338,7 +331,7 @@ export default function WbsNodePage() {
 function BackLink() {
   return (
     <Link href="/wbs" className={btnSecondary}>
-      <ArrowLeft className="h-4 w-4" aria-hidden /> Về cây WBS
+      <ArrowLeft aria-hidden /> Về cây WBS
     </Link>
   );
 }
