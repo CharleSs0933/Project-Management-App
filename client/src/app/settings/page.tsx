@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { cardClass, errorMessage, errorText, pageClass, sectionTitle } from "@/lib/ui";
+import { cn } from "@/lib/utils";
 import { useChangePasswordMutation, useGetProjectQuery, useUpdateProjectMutation } from "@/state/api";
 
 const ErrorLine = ({ text }: { text: string | null }) =>
@@ -46,7 +47,7 @@ function PasswordCard() {
   };
 
   return (
-    <form className={`${cardClass} space-y-4`} onSubmit={submit}>
+    <form className={cn(cardClass, "space-y-4")} onSubmit={submit}>
       <h2 className={sectionTitle}>Đổi mật khẩu</h2>
       <FormField label="Mật khẩu hiện tại">
         {(f) => <Input {...f} type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />}
@@ -111,7 +112,7 @@ function ProjectCard() {
   }
 
   return (
-    <form className={`${cardClass} space-y-4`} onSubmit={submit}>
+    <form className={cn(cardClass, "space-y-4")} onSubmit={submit}>
       <h2 className={sectionTitle}>Dự án</h2>
       <FormField label="Tên dự án">
         {(f) => <Input {...f} value={name} onChange={(e) => setName(e.target.value)} />}

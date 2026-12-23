@@ -17,7 +17,7 @@ body .bn-root[data-color-scheme] {
   --bn-colors-selected-background: var(--selected);
   --bn-colors-selected-text: var(--foreground);
   --bn-colors-border: var(--border);
-  --bn-colors-shadow: rgb(15 23 42 / 0.12);
+  --bn-shadow-medium: var(--elevation-overlay);
   --bn-colors-side-menu: var(--muted-foreground);
   /* Menu nổi phải nằm trên hộp thoại (Modal dùng z-50). */
   --bn-ui-base-z-index: 60;

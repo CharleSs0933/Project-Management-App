@@ -5,6 +5,7 @@ import WorkItemTypeIcon from "@/components/WorkItemTypeIcon";
 import { Input } from "@/components/ui/input";
 import { popoverClass } from "@/lib/ui";
 import { useTicketSearch } from "@/hooks/use-ticket-search";
+import { cn } from "@/lib/utils";
 import type { Ticket } from "@/state/ticketsApi";
 
 type Props = { onPick: (t: Ticket) => void; excludeKeys?: string[]; placeholder?: string };
@@ -30,7 +31,7 @@ const TicketPicker = ({ onPick, excludeKeys = [], placeholder = "Tìm ticket the
         onBlur={() => setTimeout(() => setOpen(false), 150)}
       />
       {open && q !== "" && (
-        <ul className={`${popoverClass} absolute z-20 mt-1 max-h-72 w-full overflow-auto py-1`}>
+        <ul className={cn(popoverClass, "absolute z-20 mt-1 max-h-72 w-full overflow-auto py-1")}>
           {results.length === 0 && (
             <li className="px-3 py-2 text-sm text-muted-foreground">{isFetching ? "Đang tìm…" : "Không có ticket phù hợp"}</li>
           )}

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Paperclip } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
   ACCEPTED_EXTENSIONS,
   fileExtension,
@@ -90,7 +91,7 @@ export default function FilePicker({ onFiles, pasteTarget = "self", disabled, ch
             }
           : undefined
       }
-      className={`rounded-md ${dragging ? "bg-selected outline-dashed outline-2 outline-offset-2 outline-primary" : ""}`}
+      className={cn("rounded-md", dragging && "bg-selected outline-dashed outline-2 outline-offset-2 outline-primary")}
     >
       {children}
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">

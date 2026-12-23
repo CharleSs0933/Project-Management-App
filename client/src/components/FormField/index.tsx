@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { cn } from "@/lib/utils";
 
 type ControlProps = { id: string; "aria-invalid"?: true; "aria-describedby"?: string };
 
@@ -27,7 +28,7 @@ const FormField = ({ label, required, hint, error, children }: Props) => {
       </label>
       {children({ id, "aria-invalid": error ? true : undefined, "aria-describedby": note ? `${id}-note` : undefined })}
       {note && (
-        <p id={`${id}-note`} className={`text-xs ${error ? "text-destructive" : "text-muted-foreground"}`}>
+        <p id={`${id}-note`} className={cn("text-xs", error ? "text-destructive" : "text-muted-foreground")}>
           {note}
         </p>
       )}

@@ -7,6 +7,7 @@ import { vi } from "@blocknote/core/locales";
 import { useCreateBlockNote } from "@blocknote/react";
 import { BlockNoteView } from "@blocknote/mantine";
 import { useAppSelector } from "@/app/redux";
+import { cn } from "@/lib/utils";
 
 export type BlockEditorProps = {
   /** Nội dung Markdown ban đầu (hoặc nội dung đang hiển thị khi chỉ đọc). */
@@ -47,7 +48,7 @@ export default function BlockEditorImpl({ markdown, editable = false, onChange, 
       editor={editor}
       editable={editable}
       theme={isDarkMode ? "dark" : "light"}
-      className={`block-editor ${editable ? "block-editor--editing" : "block-editor--readonly"}`}
+      className={cn("block-editor", editable ? "block-editor--editing" : "block-editor--readonly")}
       onChange={() => {
         if (!editable || !onChange || loading.current) return;
         const md = editor.blocksToMarkdownLossy(editor.document).trim();

@@ -11,7 +11,7 @@ Thiết kế chi tiết: [docs/superpowers/specs/2026-12-18-mini-jira-design.md]
 ## Công nghệ
 
 - `server/`: Express + TypeScript, Prisma, PostgreSQL 16; test bằng Vitest + Supertest trên database thật.
-- `client/`: Next.js 14 (App Router), Redux Toolkit Query, Tailwind CSS, react-dnd.
+- `client/`: Next.js 14 (App Router), Redux Toolkit Query, Tailwind CSS, shadcn/ui, dnd-kit.
 
 ## Chạy trên máy
 

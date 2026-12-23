@@ -12,6 +12,7 @@ import WorkItemTypeIcon from "@/components/WorkItemTypeIcon";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cardClass, pageClass } from "@/lib/ui";
+import { cn } from "@/lib/utils";
 import { useGetEpicsQuery } from "@/state/ticketsApi";
 
 const gridClass = "grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3";
@@ -55,7 +56,7 @@ export default function EpicsPage() {
             <li key={e.id}>
               <Link
                 href={`/tickets/${e.key}`}
-                className={`${cardClass} flex h-full flex-col gap-4 transition-colors hover:bg-accent`}
+                className={cn(cardClass, "flex h-full flex-col gap-4 transition-colors hover:bg-accent")}
               >
                 <div className="flex items-center gap-2">
                   <WorkItemTypeIcon type="EPIC" />

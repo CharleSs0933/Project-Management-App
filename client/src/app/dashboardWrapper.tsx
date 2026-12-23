@@ -2,7 +2,6 @@
 
 import Navbar from "@/components/Navbar";
 import Sidebar from "@/components/Sidebar";
-import MuiThemeBridge from "@/components/MuiThemeBridge";
 import ProjectHeader from "@/components/ProjectHeader";
 import { BasePathTracker } from "@/components/TicketDialog";
 import { SidebarProvider } from "@/components/ui/sidebar";
@@ -52,9 +51,7 @@ const DashboardWrapper = ({ children, modal }: { children: React.ReactNode; moda
   return (
     <StoreProvider>
       <ThemeSync />
-      <MuiThemeBridge>
-        {pathname === "/login" ? children : <DashboardLayout modal={modal}>{children}</DashboardLayout>}
-      </MuiThemeBridge>
+      {pathname === "/login" ? children : <DashboardLayout modal={modal}>{children}</DashboardLayout>}
       <Toaster />
     </StoreProvider>
   );

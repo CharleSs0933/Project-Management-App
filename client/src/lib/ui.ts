@@ -6,23 +6,13 @@ import { cn } from "@/lib/utils";
  * nên không cần viết thêm biến thể dark: ở từng chỗ dùng.
  */
 
-export const btnPrimary = cn(buttonVariants());
 export const btnSecondary = cn(buttonVariants({ variant: "outline" }));
-export const btnDanger = cn(buttonVariants({ variant: "destructive" }));
-
-/** Nút chữ nhỏ (Sửa, Xóa, + Thêm…). */
-export const btnLink =
-  "inline-flex items-center gap-1 rounded-sm text-sm font-medium text-primary hover:underline disabled:opacity-50";
-export const btnLinkDanger =
-  "inline-flex items-center gap-1 rounded-sm text-sm font-medium text-destructive hover:underline disabled:opacity-50";
 
 /** Nút chỉ có icon: luôn kèm aria-label ở chỗ dùng. */
 export const iconBtn = cn(buttonVariants({ variant: "ghost", size: "icon", className: "text-muted-foreground" }));
 
 export const inputClass =
   "block w-full rounded-md border border-input bg-transparent px-2.5 py-1.5 text-base text-foreground transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-hidden disabled:opacity-50 md:text-sm";
-
-export const labelClass = "block text-sm font-medium text-muted-foreground";
 
 export const cardClass = "rounded-lg border border-border bg-card p-5";
 

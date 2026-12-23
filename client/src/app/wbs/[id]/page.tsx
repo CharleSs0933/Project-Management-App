@@ -26,6 +26,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useConfirm } from "@/hooks/use-confirm";
 import { personOptions } from "@/lib/ticket-options";
 import { btnSecondary, cardClass, errorMessage, pageClass, sectionTitle } from "@/lib/ui";
+import { cn } from "@/lib/utils";
 import { useGetUsersQuery } from "@/state/api";
 import {
   WbsNodeInput,
@@ -164,7 +165,7 @@ export default function WbsNodePage() {
 
       <div className={columnsClass}>
         <div className="min-w-0 space-y-6">
-          <section className={`${cardClass} space-y-3`}>
+          <section className={cn(cardClass, "space-y-3")}>
             <div className="flex items-center justify-between">
               <h2 className={sectionTitle}>Mô tả</h2>
               {!editingDesc && (
@@ -211,7 +212,7 @@ export default function WbsNodePage() {
             )}
           </section>
 
-          <section className={`${cardClass} space-y-3`}>
+          <section className={cn(cardClass, "space-y-3")}>
             <h2 className={sectionTitle}>
               Ticket liên kết{" "}
               <span className="text-sm font-normal text-muted-foreground">
@@ -241,7 +242,7 @@ export default function WbsNodePage() {
         </div>
 
         <aside className="space-y-6">
-          <section className={`${cardClass} space-y-4`}>
+          <section className={cn(cardClass, "space-y-4")}>
             <h2 className={sectionTitle}>Chi tiết</h2>
             <dl className="space-y-1">
               <FieldRow label="Node cha">
@@ -279,7 +280,7 @@ export default function WbsNodePage() {
             <ProgressBar percent={percent} label={`Tiến độ ticket (${node.progress.done}/${node.progress.total})`} />
           </section>
 
-          <section className={`${cardClass} space-y-3`}>
+          <section className={cn(cardClass, "space-y-3")}>
             <div className="flex items-center justify-between">
               <h2 className={sectionTitle}>Node con</h2>
               <Button variant="ghost" size="sm" onClick={() => setAdding(true)}>

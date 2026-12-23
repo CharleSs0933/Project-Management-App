@@ -7,6 +7,7 @@ import TimeAgo from "@/components/TimeAgo";
 import UserAvatar from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
 import {
   type Notification,
   useGetNotificationsQuery,
@@ -73,9 +74,7 @@ const NotificationBell = () => {
                 if (!n.readAt) markRead(n.id);
                 router.push(`/tickets/${n.ticket.key}`);
               }}
-              className={`relative flex w-full gap-3 px-4 py-3 text-left text-sm transition-colors hover:bg-accent ${
-                n.readAt ? "" : "bg-selected/60"
-              }`}
+              className={cn("relative flex w-full gap-3 px-4 py-3 text-left text-sm transition-colors hover:bg-accent", !n.readAt && "bg-selected/60")}
             >
               {!n.readAt && <span className="absolute left-1.5 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-primary" aria-label="Chưa đọc" />}
               <UserAvatar user={n.actor} size={28} />

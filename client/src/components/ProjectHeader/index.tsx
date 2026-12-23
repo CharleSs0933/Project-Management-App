@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useBasePath } from "@/hooks/use-base-path";
+import { cn } from "@/lib/utils";
 import { useGetProjectQuery } from "@/state/api";
 
 const TABS = [
@@ -33,11 +34,7 @@ const ProjectHeader = () => {
               key={t.href}
               href={t.href}
               aria-current={active ? "page" : undefined}
-              className={`inline-flex h-10 shrink-0 items-center border-b-2 px-0.5 font-medium transition-colors focus-visible:ring-inset ${
-                active
-                  ? "border-primary text-selected-foreground"
-                  : "border-transparent text-muted-foreground hover:border-input hover:text-foreground"
-              }`}
+              className={cn("inline-flex h-10 shrink-0 items-center border-b-2 px-0.5 font-medium transition-colors focus-visible:ring-inset", active ? "border-primary text-selected-foreground" : "border-transparent text-muted-foreground hover:border-input hover:text-foreground")}
             >
               {t.label}
             </Link>

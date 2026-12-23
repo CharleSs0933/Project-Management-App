@@ -12,6 +12,7 @@ import {
   TYPE_ICON,
   TYPE_LABEL,
 } from "@/lib/work-item-meta";
+import { cn } from "@/lib/utils";
 import type { User } from "@/state/api";
 import type { Epic, Priority, Severity, TicketStatus, TicketType } from "@/state/ticketsApi";
 
@@ -26,7 +27,7 @@ export const typeOptions = (types: TicketType[]): FieldOption<TicketType>[] =>
 export const statusOptions: FieldOption<TicketStatus>[] = STATUS_ORDER.map((s) => ({
   value: s,
   label: STATUS_LABEL[s],
-  icon: <span className={`size-2 rounded-full ${STATUS_DOT[s]}`} aria-hidden />,
+  icon: <span className={cn("size-2 rounded-full", STATUS_DOT[s])} aria-hidden />,
 }));
 
 export const priorityOptions: FieldOption<Priority>[] = PRIORITY_ORDER.map((p) => {

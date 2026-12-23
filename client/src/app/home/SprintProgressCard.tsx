@@ -8,13 +8,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cardClass, sectionTitle } from "@/lib/ui";
 import { STATUS_DOT, STATUS_LABEL, STATUS_ORDER } from "@/lib/work-item-meta";
+import { cn } from "@/lib/utils";
 import { useGetSprintProgressQuery } from "@/state/sprintsApi";
 
 const SprintProgressCard = () => {
   const { data, isLoading, isError, isFetching, refetch } = useGetSprintProgressQuery();
   if (isLoading) {
     return (
-      <div className={`${cardClass} space-y-5`} role="status" aria-label="Đang tải tiến độ sprint">
+      <div className={cn(cardClass, "space-y-5")} role="status" aria-label="Đang tải tiến độ sprint">
         <Skeleton className="h-5 w-48" />
         <Skeleton className="h-8" />
         <Skeleton className="h-3" />
@@ -28,7 +29,7 @@ const SprintProgressCard = () => {
   if (!data) {
     return (
       <div className={cardClass}>
-        <h2 className={`${sectionTitle} mb-1`}>Tiến độ sprint</h2>
+        <h2 className={cn(sectionTitle, "mb-1")}>Tiến độ sprint</h2>
         <p className="text-sm text-muted-foreground">
           Chưa có sprint đang chạy.{" "}
           <Link href="/backlog" className="text-primary hover:underline">
@@ -40,7 +41,7 @@ const SprintProgressCard = () => {
   }
   const total = STATUS_ORDER.reduce((s, k) => s + data.byStatus[k], 0);
   return (
-    <section className={`${cardClass} space-y-5`}>
+    <section className={cn(cardClass, "space-y-5")}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className={sectionTitle}>Tiến độ {data.sprint.name}</h2>
         <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">Còn {data.daysLeft} ngày</span>
@@ -72,7 +73,7 @@ const SprintProgressCard = () => {
         <div className="mt-2 flex flex-wrap gap-4 text-xs text-muted-foreground">
           {STATUS_ORDER.map((s) => (
             <span key={s} className="flex items-center gap-1.5">
-              <span className={`size-2 rounded-full ${STATUS_DOT[s]}`} aria-hidden />
+              <span className={cn("size-2 rounded-full", STATUS_DOT[s])} aria-hidden />
               {STATUS_LABEL[s]}: {data.byStatus[s]}
             </span>
           ))}

@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { Download, Trash2 } from "lucide-react";
 import Modal from "@/components/Modal";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/hooks/use-confirm";
-import { iconBtn } from "@/lib/ui";
+import { btnSecondary, iconBtn } from "@/lib/ui";
+import { cn } from "@/lib/utils";
 import { Attachment, attachmentUrl, formatBytes, isImage } from "@/state/attachmentsApi";
 import FileIcon from "./FileIcon";
 
@@ -89,7 +90,7 @@ export default function AttachmentList({ items, canDelete, onDelete }: Props) {
                     type="button"
                     aria-label={`Xóa ${a.fileName}`}
                     onClick={() => remove(a)}
-                    className={`${iconBtn} hover:text-destructive`}
+                    className={cn(iconBtn, "hover:text-destructive")}
                   >
                     <Trash2 size={16} />
                   </button>
@@ -103,7 +104,7 @@ export default function AttachmentList({ items, canDelete, onDelete }: Props) {
       <Modal isOpen={open !== null} onClose={() => setOpen(null)} name={open?.fileName ?? ""}>
         {open && (
           <div className="space-y-3">
-            <a href={attachmentUrl(open.id)} target="_blank" rel="noreferrer">
+            <a href={attachmentUrl(open.id)} target="_blank" rel="noreferrer" className="block">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={attachmentUrl(open.id)} alt={open.fileName} className="mx-auto max-h-[70vh] max-w-full" />
             </a>
@@ -111,7 +112,7 @@ export default function AttachmentList({ items, canDelete, onDelete }: Props) {
               <a
                 href={attachmentUrl(open.id)}
                 download={open.fileName}
-                className={buttonVariants({ variant: "outline" })}
+                className={btnSecondary}
               >
                 <Download size={14} /> Tải về
               </a>

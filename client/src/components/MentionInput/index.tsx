@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import UserAvatar from "@/components/UserAvatar";
 import { inputClass, popoverClass } from "@/lib/ui";
 import { fold } from "@/lib/mentions";
+import { cn } from "@/lib/utils";
 import type { User } from "@/state/api";
 
 type Props = {
@@ -81,7 +82,7 @@ const MentionInput = ({ value, onChange, users, placeholder, rows = 3 }: Props) 
         onBlur={() => setTimeout(() => setQuery(null), 150)}
       />
       {matches.length > 0 && (
-        <ul className={`${popoverClass} absolute z-20 mt-1 w-64 overflow-hidden py-1`} role="listbox">
+        <ul className={cn(popoverClass, "absolute z-20 mt-1 w-64 overflow-hidden py-1")} role="listbox">
           {matches.map((u, i) => (
             <li
               key={u.id}
@@ -91,9 +92,7 @@ const MentionInput = ({ value, onChange, users, placeholder, rows = 3 }: Props) 
               }}
               role="option"
               aria-selected={i === active}
-              className={`flex cursor-pointer items-center gap-2 px-3 py-2 text-sm ${
-                i === active ? "bg-muted" : ""
-              }`}
+              className={cn("flex cursor-pointer items-center gap-2 px-3 py-2 text-sm", i === active && "bg-muted")}
             >
               <UserAvatar user={u} size={22} />
               {u.displayName}
