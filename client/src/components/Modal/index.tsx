@@ -31,11 +31,18 @@ export const closeUnlessInner =
     onClose();
   };
 
+/** Phần tử đang có focus. Mở từ một mục menu thì lấy nút của menu, vì mục đó biến mất khi menu đóng. */
+const findOpener = () => {
+  const active = document.activeElement;
+  const triggerId = active?.closest("[role=menu]")?.getAttribute("aria-labelledby");
+  return (triggerId && document.getElementById(triggerId)) || active;
+};
+
 const Modal = ({ children, isOpen, name, footer, onClose }: Props) => {
   // Ghi lại nơi đã mở ngay lúc render: ô autoFocus bên trong lấy focus trước khi Base UI kịp nhớ.
   const opener = useRef<Element | null>(null);
   const wasOpen = useRef(false);
-  if (isOpen && !wasOpen.current) opener.current = document.activeElement;
+  if (isOpen && !wasOpen.current) opener.current = findOpener();
   wasOpen.current = isOpen;
 
   return (

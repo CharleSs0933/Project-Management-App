@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import {
   type ColumnDef,
-  flexRender,
+  type ColumnDefTemplate,
   getCoreRowModel,
   getPaginationRowModel,
   getSortedRowModel,
@@ -35,6 +35,13 @@ const compare: SortingFn<RowData> = (a, b, id) => {
   const [x, y] = [a.getValue(id), b.getValue(id)];
   return typeof x === "number" && typeof y === "number" ? x - y : collator.compare(String(x), String(y));
 };
+
+/**
+ * Gọi thẳng hàm vẽ thay vì flexRender: flexRender coi hàm là component, nên cột khai báo trong trang sẽ bị dựng lại
+ * (mất focus, đóng menu) mỗi lần trang render.
+ */
+const draw = <C extends object>(template: ColumnDefTemplate<C> | undefined, context: C) =>
+  typeof template === "function" ? template(context) : template;
 
 type Props<T> = {
   label: string;
@@ -86,7 +93,7 @@ function DataTable<T>({ label, columns, data, getRowId, pageSize = 25, resetPage
                 {group.headers.map(({ id, column, getContext }) => {
                   const sorted = column.getIsSorted();
                   const Icon = sorted === "asc" ? ArrowUp : sorted === "desc" ? ArrowDown : ArrowUpDown;
-                  const text = flexRender(column.columnDef.header, getContext());
+                  const text = draw(column.columnDef.header, getContext());
                   return (
                     <TableHead
                       key={id}
@@ -120,7 +127,7 @@ function DataTable<T>({ label, columns, data, getRowId, pageSize = 25, resetPage
                   <TableRow key={row.id} className="h-10 hover:bg-accent">
                     {row.getVisibleCells().map((cell) => (
                       <TableCell key={cell.id} className={cn("px-3 py-1", cell.column.columnDef.meta?.className)}>
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        {draw(cell.column.columnDef.cell, cell.getContext())}
                       </TableCell>
                     ))}
                   </TableRow>

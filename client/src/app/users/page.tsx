@@ -1,96 +1,83 @@
 "use client";
 
 import { useState } from "react";
-import { DataGrid, GridColDef } from "@mui/x-data-grid";
+import type { ColumnDef } from "@tanstack/react-table";
+import { MoreHorizontal, Plus } from "lucide-react";
+import { toast } from "sonner";
+import DataTable from "@/components/DataTable";
 import Header from "@/components/Header";
+import { LoadError } from "@/components/PageState";
 import UserAvatar from "@/components/UserAvatar";
-import { Plus } from "lucide-react";
-import { dataGridClassNames, dataGridSx } from "@/lib/dataGrid";
-import { btnLink, btnLinkDanger, btnPrimary, errorMessage, pageClass } from "@/lib/ui";
-import {
-  ROLE_LABEL,
-  User,
-  useGetUsersQuery,
-  useMeQuery,
-  useResetPasswordMutation,
-  useUpdateUserMutation,
-} from "@/state/api";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { errorMessage, pageClass } from "@/lib/ui";
+import { ROLE_LABEL, User, useGetUsersQuery, useMeQuery, useUpdateUserMutation } from "@/state/api";
+import ResetPasswordModal from "./ResetPasswordModal";
 import UserFormModal from "./UserFormModal";
 
 export default function UsersPage() {
-  const { data: users, isLoading } = useGetUsersQuery();
+  const { data: users, isError, isFetching, refetch } = useGetUsersQuery();
   const { data: me } = useMeQuery();
   const [updateUser] = useUpdateUserMutation();
-  const [resetPassword] = useResetPasswordMutation();
   const [editing, setEditing] = useState<User | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [resetting, setResetting] = useState<User | null>(null);
+
+  const openForm = (user: User | null) => {
+    setEditing(user);
+    setIsFormOpen(true);
+  };
 
   const toggleActive = async (u: User) => {
     try {
       await updateUser({ id: u.id, isActive: !u.isActive }).unwrap();
-      setNotice(null);
+      toast.success(u.isActive ? `Đã vô hiệu hóa ${u.displayName}` : `Đã kích hoạt ${u.displayName}`);
     } catch (err) {
-      setNotice(errorMessage(err));
+      toast.error(`Chưa cập nhật được ${u.displayName}`, { description: errorMessage(err) });
     }
   };
 
-  const doReset = async (u: User) => {
-    const password = window.prompt(`Mật khẩu mới cho ${u.displayName} (tối thiểu 8 ký tự):`);
-    if (!password) return;
-    try {
-      await resetPassword({ id: u.id, password }).unwrap();
-      setNotice(`Đã đặt lại mật khẩu cho ${u.displayName}`);
-    } catch (err) {
-      setNotice(errorMessage(err));
-    }
-  };
-
-  const columns: GridColDef<User>[] = [
+  const columns: ColumnDef<User>[] = [
     {
-      field: "profilePictureUrl",
-      headerName: "Ảnh",
-      width: 70,
-      sortable: false,
-      renderCell: (p) => (
-        <div className="flex h-full items-center">
-          <UserAvatar user={p.row} size={32} />
-        </div>
+      accessorKey: "displayName",
+      header: "Tên hiển thị",
+      meta: { className: "w-full" },
+      cell: ({ row: { original: u } }) => (
+        <span className="flex items-center gap-2 font-medium">
+          <UserAvatar user={u} size={28} />
+          {u.displayName}
+        </span>
       ),
     },
-    { field: "displayName", headerName: "Tên hiển thị", flex: 1, minWidth: 160 },
-    { field: "username", headerName: "Tên đăng nhập", width: 150 },
-    { field: "role", headerName: "Vai trò", width: 90, valueGetter: (_v, row) => ROLE_LABEL[row.role] },
+    { accessorKey: "username", header: "Tên đăng nhập" },
+    { id: "role", accessorFn: (u) => ROLE_LABEL[u.role], header: "Vai trò" },
     {
-      field: "isActive",
-      headerName: "Trạng thái",
-      width: 120,
-      renderCell: (p) =>
-        p.row.isActive ? (
-          <span className="rounded-md bg-success px-1.5 py-0.5 text-xs font-medium text-success-foreground ring-1 ring-inset ring-success-bold/25">Hoạt động</span>
-        ) : (
-          <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground ring-1 ring-inset ring-input">Đã vô hiệu</span>
-        ),
+      id: "isActive",
+      accessorFn: (u) => (u.isActive ? "Hoạt động" : "Đã vô hiệu"),
+      header: "Trạng thái",
+      cell: ({ row, getValue }) => <Badge variant={row.original.isActive ? "success" : "neutral"}>{getValue<string>()}</Badge>,
     },
     {
-      field: "actions",
-      headerName: "Thao tác",
-      width: 330,
-      sortable: false,
-      renderCell: (p) => (
-        <div className="flex h-full items-center gap-4">
-          <button className={btnLink} onClick={() => { setEditing(p.row); setIsFormOpen(true); }}>
-            Sửa
-          </button>
-          <button className={btnLink} onClick={() => doReset(p.row)}>
-            Đặt lại mật khẩu
-          </button>
-          {p.row.id !== me?.user.id && (
-            <button className={p.row.isActive ? btnLinkDanger : btnLink} onClick={() => toggleActive(p.row)}>
-              {p.row.isActive ? "Vô hiệu hóa" : "Kích hoạt"}
-            </button>
-          )}
-        </div>
+      id: "actions",
+      header: () => <span className="sr-only">Thao tác</span>,
+      cell: ({ row: { original: u } }) => (
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={<Button variant="ghost" size="icon-sm" aria-label={`Thao tác với ${u.displayName}`} title="Thao tác" />}
+          >
+            <MoreHorizontal aria-hidden />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuItem onClick={() => openForm(u)}>Sửa</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setResetting(u)}>Đặt lại mật khẩu</DropdownMenuItem>
+            {u.id !== me?.user.id && (
+              <DropdownMenuItem variant={u.isActive ? "destructive" : "default"} onClick={() => toggleActive(u)}>
+                {u.isActive ? "Vô hiệu hóa" : "Kích hoạt"}
+              </DropdownMenuItem>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
       ),
     },
   ];
@@ -101,24 +88,25 @@ export default function UsersPage() {
         name="Người dùng"
         description="Tài khoản của thành viên nhóm. Vai trò chỉ là nhãn, mọi người đều có toàn quyền."
         buttonComponent={
-          <button className={btnPrimary} onClick={() => { setEditing(null); setIsFormOpen(true); }}>
-            <Plus className="h-4 w-4" aria-hidden /> Thêm người dùng
-          </button>
+          <Button onClick={() => openForm(null)}>
+            <Plus aria-hidden /> Thêm người dùng
+          </Button>
         }
       />
-      {notice && <p role="status" className="rounded-lg border border-border bg-card px-4 py-2.5 text-sm text-muted-foreground">{notice}</p>}
-      <div style={{ height: 650, width: "100%" }}>
-        <DataGrid
-          rows={users ?? []}
+      {isError && !users ? (
+        <LoadError onRetry={refetch} retrying={isFetching}>Chưa tải được danh sách người dùng.</LoadError>
+      ) : (
+        <DataTable
+          label="Danh sách người dùng"
           columns={columns}
-          loading={isLoading}
-          getRowId={(row) => row.id}
-          pagination
-          className={dataGridClassNames}
-          sx={dataGridSx}
+          data={users}
+          getRowId={(u) => String(u.id)}
+          pageSize={100}
+          className="min-w-[500px]"
         />
-      </div>
+      )}
       <UserFormModal isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} user={editing} />
+      <ResetPasswordModal user={resetting} onClose={() => setResetting(null)} />
     </div>
   );
 }

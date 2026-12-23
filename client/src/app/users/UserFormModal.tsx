@@ -1,9 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import FieldSelect from "@/components/FieldSelect";
+import FormField from "@/components/FormField";
 import Modal from "@/components/Modal";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Role, ROLE_LABEL, User, useCreateUserMutation, useUpdateUserMutation } from "@/state/api";
-import { btnPrimary, errorMessage, inputClass, labelClass } from "@/lib/ui";
+import { errorMessage, errorText } from "@/lib/ui";
+
+const roleOptions = (Object.keys(ROLE_LABEL) as Role[]).map((r) => ({ value: r, label: ROLE_LABEL[r] }));
 
 type Props = { isOpen: boolean; onClose: () => void; user?: User | null };
 
@@ -40,43 +46,52 @@ const UserFormModal = ({ isOpen, onClose, user }: Props) => {
   const busy = createState.isLoading || updateState.isLoading;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} name={user ? "Sửa người dùng" : "Thêm người dùng"}>
-      <form className="space-y-3" onSubmit={submit}>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      name={user ? "Sửa người dùng" : "Thêm người dùng"}
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            Hủy
+          </Button>
+          <Button type="submit" form="user-form" disabled={busy}>
+            {busy ? "Đang lưu…" : user ? "Lưu" : "Tạo tài khoản"}
+          </Button>
+        </>
+      }
+    >
+      <form id="user-form" className="space-y-4" onSubmit={submit}>
         {!user && (
-          <label className={labelClass}>
-            Tên đăng nhập
-            <input className={`${inputClass} mt-1`} value={username} onChange={(e) => setUsername(e.target.value)} />
-          </label>
+          <FormField label="Tên đăng nhập" required>
+            {(f) => <Input {...f} autoFocus autoComplete="off" aria-required value={username} onChange={(e) => setUsername(e.target.value)} />}
+          </FormField>
         )}
-        <label className={labelClass}>
-          Tên hiển thị
-          <input className={`${inputClass} mt-1`} value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
-        </label>
-        <label className={labelClass}>
-          Vai trò
-          <select className={`${inputClass} mt-1`} value={role} onChange={(e) => setRole(e.target.value as Role)}>
-            {(Object.keys(ROLE_LABEL) as Role[]).map((r) => (
-              <option key={r} value={r}>
-                {ROLE_LABEL[r]}
-              </option>
-            ))}
-          </select>
-        </label>
+        <FormField label="Tên hiển thị" required>
+          {(f) => <Input {...f} autoFocus={!!user} aria-required value={displayName} onChange={(e) => setDisplayName(e.target.value)} />}
+        </FormField>
+        <FormField label="Vai trò">
+          {(f) => <FieldSelect {...f} bordered label="Vai trò" value={role} options={roleOptions} onChange={setRole} />}
+        </FormField>
         {!user && (
-          <label className={labelClass}>
-            Mật khẩu ban đầu (tối thiểu 8 ký tự)
-            <input
-              className={`${inputClass} mt-1`}
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </label>
+          <FormField label="Mật khẩu ban đầu" required hint="Tối thiểu 8 ký tự.">
+            {(f) => (
+              <Input
+                {...f}
+                type="password"
+                autoComplete="new-password"
+                aria-required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            )}
+          </FormField>
         )}
-        {error && <p className="text-sm text-destructive">{error}</p>}
-        <button type="submit" className={`${btnPrimary} w-full`} disabled={busy}>
-          {user ? "Lưu" : "Tạo tài khoản"}
-        </button>
+        {error && (
+          <p role="alert" className={errorText}>
+            {error}
+          </p>
+        )}
       </form>
     </Modal>
   );
