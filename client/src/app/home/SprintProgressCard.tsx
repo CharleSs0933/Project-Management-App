@@ -3,14 +3,28 @@
 import Link from "next/link";
 import ProgressBar from "@/components/ProgressBar";
 import UserAvatar from "@/components/UserAvatar";
-import { Loading } from "@/components/PageState";
+import { LoadError } from "@/components/PageState";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cardClass, sectionTitle } from "@/lib/ui";
 import { STATUS_DOT, STATUS_LABEL, STATUS_ORDER } from "@/lib/work-item-meta";
 import { useGetSprintProgressQuery } from "@/state/sprintsApi";
 
 const SprintProgressCard = () => {
-  const { data, isLoading } = useGetSprintProgressQuery();
-  if (isLoading) return <div className={cardClass}><Loading /></div>;
+  const { data, isLoading, isError, isFetching, refetch } = useGetSprintProgressQuery();
+  if (isLoading) {
+    return (
+      <div className={`${cardClass} space-y-5`} role="status" aria-label="Đang tải tiến độ sprint">
+        <Skeleton className="h-5 w-48" />
+        <Skeleton className="h-8" />
+        <Skeleton className="h-3" />
+        <Skeleton className="h-32" />
+      </div>
+    );
+  }
+  if (isError && !data) {
+    return <LoadError onRetry={refetch} retrying={isFetching}>Chưa tải được tiến độ sprint.</LoadError>;
+  }
   if (!data) {
     return (
       <div className={cardClass}>
@@ -64,27 +78,29 @@ const SprintProgressCard = () => {
           ))}
         </div>
       </div>
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="text-left text-xs text-muted-foreground">
-            <th className="py-2 font-semibold">Người</th>
-            <th className="py-2 text-right font-semibold">Xong / Được giao</th>
-          </tr>
-        </thead>
-        <tbody>
+      <Table>
+        <TableHeader>
+          <TableRow className="hover:bg-transparent">
+            <TableHead className="h-8 text-xs text-muted-foreground">Người</TableHead>
+            <TableHead className="h-8 text-right text-xs text-muted-foreground">Xong / Được giao</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {data.byAssignee.map((r) => (
-            <tr key={r.user?.id ?? "none"} className="border-t border-border">
-              <td className="flex items-center gap-2 py-2">
-                <UserAvatar user={r.user} size={22} />
-                {r.user?.displayName ?? "Chưa giao"}
-              </td>
-              <td className="py-2 text-right tabular-nums">
+            <TableRow key={r.user?.id ?? "none"} className="h-10 hover:bg-transparent">
+              <TableCell className="py-1">
+                <span className="flex items-center gap-2">
+                  <UserAvatar user={r.user} size={24} />
+                  {r.user?.displayName ?? "Chưa giao"}
+                </span>
+              </TableCell>
+              <TableCell className="py-1 text-right tabular-nums">
                 {r.done}/{r.total}
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </section>
   );
 };

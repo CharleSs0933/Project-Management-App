@@ -23,7 +23,7 @@ export const inputClass =
 
 export const labelClass = "block text-sm font-medium text-muted-foreground";
 
-export const cardClass = "rounded-xl border border-border bg-card p-5 shadow-raised";
+export const cardClass = "rounded-lg border border-border bg-card p-5";
 
 export const pageClass = "w-full max-w-[1400px] space-y-6 p-4 md:p-6";
 
