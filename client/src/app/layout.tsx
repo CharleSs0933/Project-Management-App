@@ -12,13 +12,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
+  modal,
 }: Readonly<{
   children: React.ReactNode;
+  modal: React.ReactNode;
 }>) {
   return (
     <html lang="vi" className={inter.variable}>
       <body>
-        <DashboardWrapper>{children}</DashboardWrapper>
+        <DashboardWrapper modal={modal}>{children}</DashboardWrapper>
       </body>
     </html>
   );

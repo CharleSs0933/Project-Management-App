@@ -1,16 +1,13 @@
+import { buttonVariants } from "@/components/ui/button";
+
 /*
- * Class dùng chung cho mọi màn hình. Màu lấy từ token (tailwind.config.ts + globals.css),
+ * Class dùng chung cho mọi màn hình. Màu lấy từ token (globals.css),
  * nên không cần viết thêm biến thể dark: ở từng chỗ dùng.
  */
 
-const btnBase =
-  "inline-flex min-h-[36px] items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3.5 py-2 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50";
-
-export const btnPrimary = `${btnBase} bg-primary text-primary-foreground shadow-xs hover:bg-primary-hover`;
-
-export const btnSecondary = `${btnBase} border border-input bg-card text-muted-foreground shadow-xs hover:bg-accent`;
-
-export const btnDanger = `${btnBase} bg-destructive text-primary-foreground shadow-xs hover:opacity-90`;
+export const btnPrimary = buttonVariants();
+export const btnSecondary = buttonVariants({ variant: "outline" });
+export const btnDanger = buttonVariants({ variant: "destructive" });
 
 /** Nút chữ nhỏ (Sửa, Xóa, + Thêm…). */
 export const btnLink =
@@ -19,11 +16,10 @@ export const btnLinkDanger =
   "inline-flex items-center gap-1 rounded-sm text-sm font-medium text-destructive hover:underline disabled:opacity-50";
 
 /** Nút chỉ có icon: luôn kèm aria-label ở chỗ dùng. */
-export const iconBtn =
-  "inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground disabled:opacity-50";
+export const iconBtn = buttonVariants({ variant: "ghost", size: "icon", className: "text-muted-foreground" });
 
 export const inputClass =
-  "block w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-foreground shadow-xs transition-colors placeholder:text-muted-foreground focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-primary/30 disabled:opacity-60";
+  "block w-full rounded-md border border-input bg-transparent px-2.5 py-1.5 text-base text-foreground transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-hidden disabled:opacity-50 md:text-sm";
 
 export const labelClass = "block text-sm font-medium text-muted-foreground";
 

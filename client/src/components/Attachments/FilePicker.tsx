@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Paperclip } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   ACCEPTED_EXTENSIONS,
   fileExtension,
@@ -26,6 +27,7 @@ function isTyping(el: EventTarget | null): boolean {
 
 /** Nút "Đính kèm file" + kéo thả + dán. `children` (nếu có) nằm trong vùng nhận kéo thả / dán. */
 export default function FilePicker({ onFiles, pasteTarget = "self", disabled, children }: Props) {
+  const root = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -50,9 +52,10 @@ export default function FilePicker({ onFiles, pasteTarget = "self", disabled, ch
   useEffect(() => {
     if (pasteTarget !== "window") return;
     const onPaste = (e: ClipboardEvent) => {
-      // Đã có picker khác (vd. ô comment) xử lý, hoặc đang ở trong modal: bỏ qua.
+      // Đã có picker khác (vd. ô comment) xử lý, hoặc focus đang ở hộp thoại không chứa picker này: bỏ qua.
       if (e.defaultPrevented || isTyping(e.target)) return;
-      if ((e.target as HTMLElement | null)?.closest?.("[role=dialog]")) return;
+      const dialog = (e.target as HTMLElement | null)?.closest?.("[role=dialog], [role=alertdialog]");
+      if (dialog && !dialog.contains(root.current)) return;
       const files = filesFromClipboard(e);
       if (files.length === 0) return;
       e.preventDefault();
@@ -64,6 +67,7 @@ export default function FilePicker({ onFiles, pasteTarget = "self", disabled, ch
 
   return (
     <div
+      ref={root}
       onDragOver={(e) => {
         if (!e.dataTransfer.types.includes("Files")) return;
         e.preventDefault();
@@ -89,18 +93,13 @@ export default function FilePicker({ onFiles, pasteTarget = "self", disabled, ch
       className={`rounded-md ${dragging ? "bg-selected outline-dashed outline-2 outline-offset-2 outline-primary" : ""}`}
     >
       {children}
-      <div className="mt-1 flex items-center gap-3">
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={() => input.current?.click()}
-          className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline disabled:opacity-50"
-        >
-          <Paperclip size={16} /> Đính kèm file
-        </button>
+      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <Button variant="outline" size="sm" disabled={disabled} onClick={() => input.current?.click()}>
+          <Paperclip aria-hidden /> Đính kèm file
+        </Button>
         <span className="text-xs text-muted-foreground">hoặc kéo thả / dán (Ctrl+V) · tối đa {MAX_UPLOAD_MB}MB mỗi file</span>
       </div>
-      {error && <p className="mt-1 text-sm text-destructive">{error}</p>}
+      {error && <p role="alert" className="mt-1 text-sm text-destructive">{error}</p>}
       <input
         ref={input}
         type="file"

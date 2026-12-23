@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bell } from "lucide-react";
-import { formatDistanceToNow } from "date-fns";
-import { vi } from "date-fns/locale";
+import TimeAgo from "@/components/TimeAgo";
 import UserAvatar from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
@@ -86,7 +85,7 @@ const NotificationBell = () => {
                   {NOTIF_TEXT[n.kind][1]}
                 </p>
                 <p className="truncate text-muted-foreground">{n.ticket.title}</p>
-                <p className="mt-0.5 text-xs text-muted-foreground">{formatDistanceToNow(new Date(n.createdAt), { addSuffix: true, locale: vi })}</p>
+                <TimeAgo date={n.createdAt} className="mt-0.5 block text-xs text-muted-foreground" />
               </div>
               </button>
             </li>

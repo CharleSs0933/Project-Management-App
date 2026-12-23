@@ -1,7 +1,7 @@
-import { useEffect } from "react";
-import ReactDOM from "react-dom";
-import { X } from "lucide-react";
-import { iconBtn } from "@/lib/ui";
+"use client";
+
+import type { ComponentProps } from "react";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 type Props = {
   children: React.ReactNode;
@@ -10,47 +10,30 @@ type Props = {
   name: string;
 };
 
-const Modal = ({ children, isOpen, name, onClose }: Props) => {
-  // Esc để đóng, khóa cuộn trang nền khi mở.
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.defaultPrevented) return;
-      // Esc trong trình soạn thảo (vd. đóng slash menu của BlockNote) không được đóng luôn hộp thoại.
-      if ((e.target as HTMLElement | null)?.closest?.("[contenteditable=true], .bn-root")) return;
-      onClose();
-    };
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-    };
-  }, [isOpen, onClose]);
+/**
+ * Đóng hộp thoại, trừ khi cú bấm hoặc phím Esc thuộc về lớp nằm trong / trên nó: toast, trình soạn thảo
+ * BlockNote (menu của nó nằm ngoài hộp thoại, Esc dùng để đóng menu đó), và ô nhiều dòng (Esc đóng gợi ý @, không
+ * được làm mất chữ đang viết).
+ */
+export const closeUnlessInner =
+  (onClose: () => void): NonNullable<ComponentProps<typeof Dialog>["onOpenChange"]> =>
+  (open, details) => {
+    if (open) return;
+    const target = details.event.target;
+    if (target instanceof Element && target.closest("[data-sonner-toaster], .bn-root, [contenteditable=true], textarea")) {
+      details.cancel();
+      return;
+    }
+    onClose();
+  };
 
-  if (!isOpen) return null;
-
-  return ReactDOM.createPortal(
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={name}
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-[2px] sm:items-center"
-      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <div className="my-8 w-full max-w-2xl rounded-xl border border-border bg-card text-foreground shadow-overlay">
-        <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-3">
-          <h2 className="truncate text-base font-semibold">{name}</h2>
-          <button className={iconBtn} onClick={onClose} aria-label="Đóng">
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-        <div className="p-5">{children}</div>
-      </div>
-    </div>,
-    document.body,
-  );
-};
+const Modal = ({ children, isOpen, name, onClose }: Props) => (
+  <Dialog open={isOpen} onOpenChange={closeUnlessInner(onClose)}>
+    <DialogContent className="flex max-h-[calc(100svh-2rem)] flex-col gap-0 p-0 sm:max-w-[640px]">
+      <DialogTitle className="truncate border-b border-border py-3 pr-12 pl-5 leading-6 font-semibold">{name}</DialogTitle>
+      <div className="min-h-0 overflow-y-auto p-5">{children}</div>
+    </DialogContent>
+  </Dialog>
+);
 
 export default Modal;

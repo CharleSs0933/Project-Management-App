@@ -1,155 +1,189 @@
 "use client";
 
-import { useState } from "react";
-import { format } from "date-fns";
+import FieldSelect, { FieldOption } from "@/components/FieldSelect";
+import InlineEdit from "@/components/InlineEdit";
+import TimeAgo from "@/components/TimeAgo";
 import UserAvatar from "@/components/UserAvatar";
-import { errorMessage, inputClass } from "@/lib/ui";
-import { PRIORITY_LABEL, PRIORITY_ORDER, STATUS_LABEL, STATUS_ORDER, TYPE_LABEL } from "@/lib/work-item-meta";
-import { useGetUsersQuery } from "@/state/api";
-import { TicketDetail, TicketInput, TicketType, useGetEpicsQuery, useUpdateTicketMutation } from "@/state/ticketsApi";
+import { badgeVariants } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+import {
+  PRIORITY_ICON,
+  PRIORITY_LABEL,
+  PRIORITY_ORDER,
+  SEVERITIES,
+  SEVERITY_LABEL,
+  STATUS_DOT,
+  STATUS_LABEL,
+  STATUS_ORDER,
+  STATUS_TONE,
+  TYPE_ICON,
+  TYPE_LABEL,
+} from "@/lib/work-item-meta";
+import { useGetUsersQuery, UserRef } from "@/state/api";
+import { useGetSprintsQuery } from "@/state/sprintsApi";
+import { Severity, TicketDetail, TicketInput, TicketType, useGetEpicsQuery } from "@/state/ticketsApi";
 
-export type ExtraField = { label: string; render: (t: TicketDetail, save: (p: TicketInput) => void) => React.ReactNode };
+type Props = { ticket: TicketDetail; save: (patch: TicketInput) => Promise<boolean> };
 
-/** Dùng <label> bao ngoài để trình đọc màn hình gắn nhãn cho ô chọn bên trong. */
 const Row = ({ label, children }: { label: string; children: React.ReactNode }) => (
-  <label className="grid grid-cols-[112px_minmax(0,1fr)] items-center gap-2 text-sm">
-    <span className="text-muted-foreground">{label}</span>
-    <div>{children}</div>
-  </label>
+  <div className="grid min-h-8 grid-cols-[8rem_minmax(0,1fr)] items-center gap-2">
+    <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
+    <dd className="min-w-0">{children}</dd>
+  </div>
 );
 
-const TicketFields = ({ ticket, extra }: { ticket: TicketDetail; extra?: ExtraField[] }) => {
-  const [update] = useUpdateTicketMutation();
+/** Đổi trạng thái: nút là chính lozenge trạng thái. */
+export const StatusSelect = ({ ticket, save }: Props) => (
+  <FieldSelect
+    label="Trạng thái"
+    value={ticket.status}
+    options={STATUS_ORDER.map((s) => ({
+      value: s,
+      label: STATUS_LABEL[s],
+      icon: <span className={cn("size-2 rounded-full", STATUS_DOT[s])} aria-hidden />,
+    }))}
+    onChange={(status) => save({ status })}
+    trigger={
+      <button
+        type="button"
+        className={cn(badgeVariants({ variant: STATUS_TONE[ticket.status] }), "h-8 gap-2 rounded-md px-2.5 text-sm hover:opacity-90")}
+      />
+    }
+  />
+);
+
+const TicketFields = ({ ticket, save }: Props) => {
   const { data: users } = useGetUsersQuery();
   const { data: epics } = useGetEpicsQuery();
-  const [error, setError] = useState<string | null>(null);
-  const [points, setPoints] = useState<string>(ticket.storyPoints?.toString() ?? "");
+  const { data: sprints } = useGetSprintsQuery(["PLANNED", "ACTIVE"]);
 
-  const save = async (patch: TicketInput) => {
-    setError(null);
-    try {
-      await update({ key: ticket.key, patch }).unwrap();
-    } catch (err) {
-      setError(errorMessage(err));
-    }
-  };
-
-  const typeOptions: TicketType[] =
+  const people = (selected: UserRef | null, none: string): FieldOption<number | null>[] => [
+    { value: null, label: none, icon: <UserAvatar user={null} size={20} /> },
+    ...(users ?? [])
+      .filter((u) => u.isActive || u.id === selected?.id)
+      .map((u) => ({ value: u.id, label: u.displayName, icon: <UserAvatar user={u} size={20} /> })),
+  ];
+  const types: TicketType[] =
     ticket.type === "SUBTASK" ? ["SUBTASK"] : ticket.type === "EPIC" ? ["EPIC", "STORY", "TASK", "BUG"] : ["STORY", "TASK", "BUG", "EPIC"];
-  const sel = `${inputClass} py-1.5`;
 
   return (
-    <div className="space-y-3">
-      <Row label="Loại">
-        <select className={sel} value={ticket.type} onChange={(e) => save({ type: e.target.value as TicketType })}>
-          {typeOptions.map((t) => (
-            <option key={t} value={t}>
-              {TYPE_LABEL[t]}
-            </option>
-          ))}
-        </select>
-      </Row>
-      <Row label="Trạng thái">
-        <select className={sel} value={ticket.status} onChange={(e) => save({ status: e.target.value as TicketDetail["status"] })}>
-          {STATUS_ORDER.map((s) => (
-            <option key={s} value={s}>
-              {STATUS_LABEL[s]}
-            </option>
-          ))}
-        </select>
-      </Row>
-      <Row label="Độ ưu tiên">
-        <select className={sel} value={ticket.priority} onChange={(e) => save({ priority: e.target.value as TicketDetail["priority"] })}>
-          {PRIORITY_ORDER.map((p) => (
-            <option key={p} value={p}>
-              {PRIORITY_LABEL[p]}
-            </option>
-          ))}
-        </select>
-      </Row>
+    <dl className="space-y-1">
       <Row label="Người được giao">
-        <select
-          className={sel}
-          value={ticket.assignee?.id ?? ""}
-          onChange={(e) => save({ assigneeId: e.target.value ? Number(e.target.value) : null })}
-        >
-          <option value="">— Chưa giao —</option>
-          {users
-            ?.filter((u) => u.isActive || u.id === ticket.assignee?.id)
-            .map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.displayName}
-              </option>
-            ))}
-        </select>
+        <FieldSelect
+          label="Người được giao"
+          value={ticket.assignee?.id ?? null}
+          valueLabel={ticket.assignee?.displayName}
+          options={people(ticket.assignee, "Chưa giao")}
+          onChange={(assigneeId) => save({ assigneeId })}
+        />
       </Row>
       <Row label="Người review">
-        <select
-          className={sel}
-          value={ticket.reviewer?.id ?? ""}
-          onChange={(e) => save({ reviewerId: e.target.value ? Number(e.target.value) : null })}
-        >
-          <option value="">— Chưa chọn —</option>
-          {users
-            ?.filter((u) => u.isActive || u.id === ticket.reviewer?.id)
-            .map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.displayName}
-              </option>
-            ))}
-        </select>
+        <FieldSelect
+          label="Người review"
+          value={ticket.reviewer?.id ?? null}
+          valueLabel={ticket.reviewer?.displayName}
+          options={people(ticket.reviewer, "Không có")}
+          onChange={(reviewerId) => save({ reviewerId })}
+        />
       </Row>
-      {["STORY", "TASK", "BUG"].includes(ticket.type) && (
-        <Row label="Epic">
-          <select
-            className={sel}
-            value={ticket.epicId ?? ""}
-            onChange={(e) => save({ epicId: e.target.value ? Number(e.target.value) : null })}
-          >
-            <option value="">— Không —</option>
-            {epics?.map((ep) => (
-              <option key={ep.id} value={ep.id}>
-                {ep.key} · {ep.title}
-              </option>
-            ))}
-          </select>
+      <Row label="Loại">
+        <FieldSelect
+          label="Loại"
+          value={ticket.type}
+          options={types.map((t) => {
+            const { Icon, color } = TYPE_ICON[t];
+            return { value: t, label: TYPE_LABEL[t], icon: <Icon className={color} aria-hidden /> };
+          })}
+          onChange={(type) => save({ type })}
+        />
+      </Row>
+      <Row label="Độ ưu tiên">
+        <FieldSelect
+          label="Độ ưu tiên"
+          value={ticket.priority}
+          options={PRIORITY_ORDER.map((p) => {
+            const { Icon, color } = PRIORITY_ICON[p];
+            return { value: p, label: PRIORITY_LABEL[p], icon: <Icon className={color} aria-hidden /> };
+          })}
+          onChange={(priority) => save({ priority })}
+        />
+      </Row>
+      {ticket.type === "BUG" && (
+        <Row label="Mức nghiêm trọng">
+          <FieldSelect<Severity | null>
+            label="Mức độ nghiêm trọng"
+            value={ticket.severity}
+            options={[{ value: null, label: "Không có" }, ...SEVERITIES.map((s) => ({ value: s, label: SEVERITY_LABEL[s] }))]}
+            onChange={(severity) => save({ severity })}
+          />
         </Row>
       )}
-      {extra?.map((f) => (
-        <Row key={f.label} label={f.label}>
-          {f.render(ticket, save)}
+      {["STORY", "TASK", "BUG"].includes(ticket.type) && (
+        <Row label="Epic">
+          <FieldSelect<number | null>
+            label="Epic"
+            value={ticket.epicId}
+            valueLabel={ticket.epicKey}
+            options={[
+              { value: null, label: "Không có" },
+              ...(epics ?? []).map((e) => ({ value: e.id, label: `${e.key} · ${e.title}` })),
+            ]}
+            onChange={(epicId) => save({ epicId })}
+          />
         </Row>
-      ))}
+      )}
+      <Row label="Sprint">
+        {ticket.type === "EPIC" ? (
+          <span className="px-2 text-sm text-muted-foreground">Không có</span>
+        ) : ticket.type === "SUBTASK" ? (
+          <span className="px-2 text-sm">{ticket.sprintName ?? "Backlog"} (theo ticket cha)</span>
+        ) : (
+          <FieldSelect<number | null>
+            label="Sprint"
+            value={ticket.sprintId}
+            valueLabel={ticket.sprintName}
+            options={[
+              { value: null, label: "Backlog" },
+              ...(sprints ?? []).map((s) => ({ value: s.id, label: s.state === "ACTIVE" ? `${s.name} (đang chạy)` : s.name })),
+            ]}
+            onChange={(sprintId) => save({ sprintId })}
+          />
+        )}
+      </Row>
       <Row label="Story point">
-        <input
-          className={sel}
+        <InlineEdit
+          label="Story point"
+          className="h-8 text-sm"
           type="number"
           min={0}
-          value={points}
-          onChange={(e) => setPoints(e.target.value)}
-          onBlur={() => {
-            const v = points === "" ? null : Number(points);
-            if (v !== ticket.storyPoints) save({ storyPoints: v });
-          }}
+          allowEmpty
+          placeholder="Không có"
+          value={ticket.storyPoints?.toString() ?? ""}
+          onSave={(v) => save({ storyPoints: v === "" ? null : Number(v) })}
         />
       </Row>
       <Row label="Hạn">
-        <input
-          className={sel}
+        <InlineEdit
+          label="Hạn"
+          className={cn("h-8 text-sm", !ticket.dueDate && "text-muted-foreground")}
           type="date"
-          value={ticket.dueDate ? ticket.dueDate.slice(0, 10) : ""}
-          onChange={(e) => save({ dueDate: e.target.value || null })}
+          allowEmpty
+          value={ticket.dueDate?.slice(0, 10) ?? ""}
+          onSave={(v) => save({ dueDate: v || null })}
         />
       </Row>
       <Row label="Người tạo">
-        <span className="flex items-center gap-2">
-          <UserAvatar user={ticket.reporter} size={22} /> {ticket.reporter.displayName}
+        <span className="flex items-center gap-2 px-2 text-sm">
+          <UserAvatar user={ticket.reporter} size={20} /> <span className="truncate">{ticket.reporter.displayName}</span>
         </span>
       </Row>
-      <Row label="Ngày tạo">{format(new Date(ticket.createdAt), "HH:mm dd/MM/yyyy")}</Row>
-      <Row label="Cập nhật">{format(new Date(ticket.updatedAt), "HH:mm dd/MM/yyyy")}</Row>
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-    </div>
+      <Row label="Ngày tạo">
+        <TimeAgo date={ticket.createdAt} className="px-2 text-sm" />
+      </Row>
+      <Row label="Cập nhật">
+        <TimeAgo date={ticket.updatedAt} className="px-2 text-sm" />
+      </Row>
+    </dl>
   );
 };
 

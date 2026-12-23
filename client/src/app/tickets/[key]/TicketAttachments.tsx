@@ -3,7 +3,7 @@
 import { useState } from "react";
 import AttachmentList from "@/components/Attachments/AttachmentList";
 import FilePicker from "@/components/Attachments/FilePicker";
-import { errorMessage } from "@/lib/ui";
+import { errorMessage, sectionTitle } from "@/lib/ui";
 import {
   Attachment,
   useDeleteAttachmentMutation,
@@ -34,12 +34,12 @@ export default function TicketAttachments({ ticketKey, items }: { ticketKey: str
   };
 
   return (
-    <div>
-      <h3 className="mb-2 text-sm font-semibold">File đính kèm ({items.length})</h3>
+    <section>
+      <h3 className={`mb-2 ${sectionTitle}`}>File đính kèm ({items.length})</h3>
       <AttachmentList items={items} canDelete={() => true} onDelete={remove} />
       <FilePicker onFiles={add} pasteTarget="window" disabled={isLoading} />
       {isLoading && <p className="mt-1 text-sm text-muted-foreground">Đang tải file lên…</p>}
-      {error && <p className="mt-1 text-sm text-destructive">{error}</p>}
-    </div>
+      {error && <p role="alert" className="mt-1 text-sm text-destructive">{error}</p>}
+    </section>
   );
 }

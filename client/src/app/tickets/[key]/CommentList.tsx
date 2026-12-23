@@ -11,11 +11,15 @@ import {
   useDeleteAttachmentMutation,
   useUploadCommentAttachmentsMutation,
 } from "@/state/attachmentsApi";
-import { format } from "date-fns";
+import { toast } from "sonner";
 import MentionInput from "@/components/MentionInput";
 import UserAvatar from "@/components/UserAvatar";
-import { Loading } from "@/components/PageState";
-import { btnLink, btnLinkDanger, btnPrimary, btnSecondary, errorMessage } from "@/lib/ui";
+import TimeAgo from "@/components/TimeAgo";
+import { LoadError } from "@/components/PageState";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useConfirm } from "@/hooks/use-confirm";
+import { errorMessage } from "@/lib/ui";
 import { renderMentions } from "@/lib/mentions";
 import { useGetUsersQuery, useMeQuery } from "@/state/api";
 import {
@@ -31,6 +35,7 @@ function CommentItem({ c, ticketKey, mine }: { c: Comment; ticketKey: string; mi
   const [edit, { isLoading }] = useEditCommentMutation();
   const [del] = useDeleteCommentMutation();
   const [delFile] = useDeleteAttachmentMutation();
+  const [confirmDialog, confirm] = useConfirm();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(c.body);
   const [error, setError] = useState<string | null>(null);
@@ -45,39 +50,46 @@ function CommentItem({ c, ticketKey, mine }: { c: Comment; ticketKey: string; mi
     }
   };
 
+  const remove = async () => {
+    const ok = await confirm({ title: "Xóa comment?", description: "Comment và file đính kèm của nó sẽ bị xóa.", action: "Xóa comment" });
+    if (!ok) return;
+    try {
+      await del({ id: c.id, key: ticketKey }).unwrap();
+    } catch (err) {
+      toast.error("Chưa xóa được comment", { description: errorMessage(err) });
+    }
+  };
+
   return (
     <li className="flex gap-3">
-      <UserAvatar user={c.author} size={30} />
+      <UserAvatar user={c.author} size={28} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline gap-2 text-sm">
           <strong>{c.author.displayName}</strong>
-          <span className="text-xs text-muted-foreground">{format(new Date(c.createdAt), "HH:mm dd/MM/yyyy")}</span>
+          <TimeAgo date={c.createdAt} className="text-xs text-muted-foreground" />
           {c.editedAt && <span className="text-xs text-muted-foreground">(đã sửa)</span>}
           {mine && !editing && (
-            <span className="ml-auto flex gap-3">
-              <button className={`${btnLink} text-xs`} onClick={() => { setDraft(c.body); setEditing(true); }}>
+            <span className="ml-auto flex">
+              <Button variant="ghost" size="xs" onClick={() => { setDraft(c.body); setEditing(true); }}>
                 Sửa
-              </button>
-              <button
-                className={`${btnLinkDanger} text-xs`}
-                onClick={() => window.confirm("Xóa comment này?") && del({ id: c.id, key: ticketKey })}
-              >
+              </Button>
+              <Button variant="ghost" size="xs" onClick={remove}>
                 Xóa
-              </button>
+              </Button>
             </span>
           )}
         </div>
         {editing ? (
           <div className="mt-1 space-y-2">
             <MentionInput value={draft} onChange={setDraft} users={users ?? []} />
-            {error && <p className="text-sm text-destructive">{error}</p>}
+            {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
             <div className="flex gap-2">
-              <button className={btnPrimary} onClick={save} disabled={isLoading || !draft.trim()}>
+              <Button onClick={save} disabled={isLoading || !draft.trim()}>
                 Lưu
-              </button>
-              <button className={btnSecondary} onClick={() => setEditing(false)}>
+              </Button>
+              <Button variant="ghost" onClick={() => setEditing(false)}>
                 Hủy
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
@@ -96,7 +108,8 @@ function CommentItem({ c, ticketKey, mine }: { c: Comment; ticketKey: string; mi
             />
           </div>
         )}
-        {!editing && error && <p className="mt-1 text-sm text-destructive">{error}</p>}
+        {!editing && error && <p role="alert" className="mt-1 text-sm text-destructive">{error}</p>}
+        {confirmDialog}
       </div>
     </li>
   );
@@ -149,7 +162,7 @@ function PendingFiles({ files, onRemove }: { files: File[]; onRemove: (i: number
 }
 
 const CommentList = ({ ticketKey }: { ticketKey: string }) => {
-  const { data: comments, isLoading } = useGetCommentsQuery(ticketKey);
+  const { data: comments, isLoading, isError, isFetching, refetch } = useGetCommentsQuery(ticketKey);
   const { data: me } = useMeQuery();
   const { data: users } = useGetUsersQuery();
   const [add, { isLoading: adding }] = useAddCommentMutation();
@@ -187,7 +200,13 @@ const CommentList = ({ ticketKey }: { ticketKey: string }) => {
 
   return (
     <div className="space-y-4">
-      {isLoading && <Loading />}
+      {isLoading && (
+        <div role="status" aria-label="Đang tải comment" className="flex gap-3">
+          <Skeleton className="size-7 rounded-full" />
+          <Skeleton className="h-14 flex-1" />
+        </div>
+      )}
+      {!comments && isError && <LoadError onRetry={refetch} retrying={isFetching}>Chưa tải được comment.</LoadError>}
       {comments && comments.length === 0 && <p className="text-sm text-muted-foreground">Chưa có comment</p>}
       <ul className="space-y-5">
         {comments?.map((c) => (
@@ -201,18 +220,18 @@ const CommentList = ({ ticketKey }: { ticketKey: string }) => {
           )}
         </FilePicker>
         <PendingFiles files={pending} onRemove={(i) => setPending((p) => p.filter((_, j) => j !== i))} />
-        {error && <p className="text-sm text-destructive">{error}</p>}
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         {retryCommentId === null ? (
-          <button className={btnPrimary} onClick={send} disabled={sending || !body.trim()}>
-            {sending ? "Đang gửi…" : "Gửi"}
-          </button>
+          <Button onClick={send} disabled={sending || !body.trim()}>
+            {sending ? "Đang gửi…" : "Gửi comment"}
+          </Button>
         ) : (
           <div className="flex gap-2">
-            <button className={btnPrimary} onClick={send} disabled={sending || pending.length === 0}>
+            <Button onClick={send} disabled={sending || pending.length === 0}>
               Tải lại file
-            </button>
-            <button
-              className={btnSecondary}
+            </Button>
+            <Button
+              variant="ghost"
               onClick={() => {
                 setRetryCommentId(null);
                 setPending([]);
@@ -220,7 +239,7 @@ const CommentList = ({ ticketKey }: { ticketKey: string }) => {
               }}
             >
               Bỏ qua
-            </button>
+            </Button>
           </div>
         )}
       </div>

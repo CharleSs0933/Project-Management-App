@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { DataGrid, GridColDef } from "@mui/x-data-grid";
 import { format } from "date-fns";
 import Header from "@/components/Header";
@@ -102,7 +102,6 @@ export const ticketColumns: GridColDef<Ticket>[] = [
 
 function TicketsInner({ extraColumns, sprintOptions }: { extraColumns?: GridColDef<Ticket>[]; sprintOptions?: { value: string; label: string }[] }) {
   const router = useRouter();
-  const pathname = usePathname();
   const sp = useSearchParams();
   const [filter, setFilter] = useState<TicketFilter>(() => parseFilter(new URLSearchParams(sp.toString())));
   const [debounced, setDebounced] = useState(filter);
@@ -115,8 +114,8 @@ function TicketsInner({ extraColumns, sprintOptions }: { extraColumns?: GridColD
 
   useEffect(() => {
     const qs = filterToQuery(debounced);
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-  }, [debounced, pathname, router]);
+    router.replace(qs ? `/tickets?${qs}` : "/tickets", { scroll: false });
+  }, [debounced, router]);
 
   const { data, isFetching } = useGetTicketsQuery(debounced);
   const columns = useMemo(() => [...ticketColumns, ...(extraColumns ?? [])], [extraColumns]);

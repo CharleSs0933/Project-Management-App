@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useBasePath } from "@/hooks/use-base-path";
 import { useGetProjectQuery } from "@/state/api";
 
 const TABS = [
@@ -18,7 +18,7 @@ export const isProjectPath = (pathname: string) => TABS.some((t) => under(pathna
 
 /** Tên dự án + tab đi trong dự án. Chỉ hiện ở các trang thuộc dự án. */
 const ProjectHeader = () => {
-  const pathname = usePathname();
+  const pathname = useBasePath();
   const { data: project } = useGetProjectQuery();
   if (!isProjectPath(pathname)) return null;
   return (
