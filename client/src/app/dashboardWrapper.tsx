@@ -5,6 +5,7 @@ import Sidebar from "@/components/Sidebar";
 import MuiThemeBridge from "@/components/MuiThemeBridge";
 import ProjectHeader from "@/components/ProjectHeader";
 import { SidebarProvider } from "@/components/ui/sidebar";
+import { Toaster } from "@/components/ui/sonner";
 import { setIsSidebarCollapsed } from "@/state";
 import StoreProvider, { useAppDispatch, useAppSelector } from "./redux";
 import { useEffect } from "react";
@@ -49,6 +50,7 @@ const DashboardWrapper = ({ children }: { children: React.ReactNode }) => {
       <MuiThemeBridge>
         {pathname === "/login" ? children : <DashboardLayout>{children}</DashboardLayout>}
       </MuiThemeBridge>
+      <Toaster />
     </StoreProvider>
   );
 };

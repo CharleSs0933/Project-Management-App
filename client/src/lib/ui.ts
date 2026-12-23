@@ -29,7 +29,7 @@ export const labelClass = "block text-sm font-medium text-muted-foreground";
 
 export const cardClass = "rounded-xl border border-border bg-card p-5 shadow-raised";
 
-export const pageClass = "mx-auto w-full max-w-[1400px] space-y-6 p-4 sm:p-6 lg:p-8";
+export const pageClass = "w-full max-w-[1400px] space-y-6 p-4 md:p-6";
 
 export const sectionTitle = "text-base font-semibold text-foreground";
 
@@ -40,9 +40,9 @@ export const errorText = "text-sm text-destructive";
 
 /** Nút lọc dạng chip. */
 export const chipClass = (on: boolean) =>
-  `inline-flex min-h-[28px] items-center rounded-full border px-3 py-0.5 text-sm transition-colors duration-150 ${
+  `inline-flex h-8 items-center rounded-md border px-3 text-sm transition-colors duration-150 ${
     on
-      ? "border-primary bg-primary text-primary-foreground"
+      ? "border-primary bg-selected font-medium text-selected-foreground"
       : "border-input bg-card text-muted-foreground hover:bg-accent"
   }`;
 
