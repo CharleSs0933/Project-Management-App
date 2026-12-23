@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentProps } from "react";
+import { type ComponentProps, useRef } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 type Props = {
@@ -8,6 +8,8 @@ type Props = {
   isOpen: boolean;
   onClose: () => void;
   name: string;
+  /** Hàng nút dính ở chân hộp thoại. */
+  footer?: React.ReactNode;
 };
 
 /**
@@ -27,13 +29,25 @@ export const closeUnlessInner =
     onClose();
   };
 
-const Modal = ({ children, isOpen, name, onClose }: Props) => (
-  <Dialog open={isOpen} onOpenChange={closeUnlessInner(onClose)}>
-    <DialogContent className="flex max-h-[calc(100svh-2rem)] flex-col gap-0 p-0 sm:max-w-[640px]">
-      <DialogTitle className="truncate border-b border-border py-3 pr-12 pl-5 leading-6 font-semibold">{name}</DialogTitle>
-      <div className="min-h-0 overflow-y-auto p-5">{children}</div>
-    </DialogContent>
-  </Dialog>
-);
+const Modal = ({ children, isOpen, name, footer, onClose }: Props) => {
+  // Ghi lại nơi đã mở ngay lúc render: ô autoFocus bên trong lấy focus trước khi Base UI kịp nhớ.
+  const opener = useRef<Element | null>(null);
+  const wasOpen = useRef(false);
+  if (isOpen && !wasOpen.current) opener.current = document.activeElement;
+  wasOpen.current = isOpen;
+
+  return (
+    <Dialog open={isOpen} onOpenChange={closeUnlessInner(onClose)}>
+      <DialogContent
+        finalFocus={() => (opener.current?.isConnected ? (opener.current as HTMLElement) : true)}
+        className="flex max-h-[calc(100svh-2rem)] flex-col gap-0 p-0 sm:max-w-[640px]"
+      >
+        <DialogTitle className="truncate border-b border-border py-3 pr-12 pl-5 leading-6 font-semibold">{name}</DialogTitle>
+        <div className="min-h-0 overflow-y-auto p-5">{children}</div>
+        {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-border px-5 py-3">{footer}</div>}
+      </DialogContent>
+    </Dialog>
+  );
+};
 
 export default Modal;

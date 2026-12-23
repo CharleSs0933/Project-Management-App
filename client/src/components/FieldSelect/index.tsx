@@ -20,22 +20,31 @@ type Props<V extends Value> = {
   valueLabel?: string | null;
   /** Thay nút mặc định, vd. lozenge trạng thái. */
   trigger?: React.ReactElement;
-  className?: string;
+  /** Có viền như ô nhập, dùng trong form. */
+  bordered?: boolean;
+  id?: string;
+  "aria-describedby"?: string;
+  "aria-invalid"?: true;
 };
 
 /** Danh sách ngắn không cần thấy ô tìm, nhưng ô vẫn nhận focus để dùng mũi tên và gõ để lọc. */
 const SHOW_SEARCH_FROM = 7;
 
 /** Bấm vào giá trị để chọn giá trị khác, có tìm không dấu. */
-function FieldSelect<V extends Value>({ label, value, options, onChange, valueLabel, trigger, className }: Props<V>) {
+function FieldSelect<V extends Value>({ label, value, options, onChange, valueLabel, trigger, bordered, ...aria }: Props<V>) {
   const [open, setOpen] = useState(false);
   const current = options.find((o) => o.value === value);
   const text = current?.label ?? valueLabel ?? "Không có";
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
+        {...aria}
         aria-label={`${label}: ${text}`}
-        render={trigger ?? <Button variant="ghost" className={cn("w-full justify-start px-2 font-normal", className)} />}
+        render={
+          trigger ?? (
+            <Button variant="ghost" className={cn("w-full justify-start px-2 font-normal", bordered && "border-input px-2.5")} />
+          )
+        }
       >
         {current?.icon}
         <span className={cn("truncate", value === null && !trigger && "text-muted-foreground")}>{text}</span>

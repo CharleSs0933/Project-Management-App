@@ -12,7 +12,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-type Question = { title: string; description: string; action: string };
+type Question = { title: string; description: string; action: string; cancel?: string };
 
 /** Thay window.confirm: đặt `dialog` vào JSX, rồi `if (!(await confirm({...}))) return;`. */
 export function useConfirm() {
@@ -37,7 +37,7 @@ export function useConfirm() {
           <AlertDialogDescription>{question?.description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel variant="ghost">Hủy</AlertDialogCancel>
+          <AlertDialogCancel variant="ghost">{question?.cancel ?? "Hủy"}</AlertDialogCancel>
           <AlertDialogAction variant="destructive" onClick={() => answer(true)}>
             {question?.action}
           </AlertDialogAction>
