@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   type Announcements,
   type CollisionDetection,
@@ -8,14 +8,9 @@ import {
   DragOverlay,
   KeyboardCode,
   type KeyboardCoordinateGetter,
-  KeyboardSensor,
-  MouseSensor,
   pointerWithin,
   rectIntersection,
-  TouchSensor,
   useDroppable,
-  useSensor,
-  useSensors,
 } from "@dnd-kit/core";
 import { toast } from "sonner";
 import Link from "next/link";
@@ -25,6 +20,7 @@ import UserAvatar from "@/components/UserAvatar";
 import WorkItemCard from "@/components/WorkItemCard";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useDndSensors, useFocusMoved } from "@/hooks/use-dnd-sensors";
 import { STATUS_DOT, STATUS_LABEL, STATUS_ORDER } from "@/lib/work-item-meta";
 import { chipClass, errorMessage, pageClass } from "@/lib/ui";
 import { cn } from "@/lib/utils";
@@ -32,7 +28,7 @@ import { useAppDispatch } from "@/app/redux";
 import { sprintsApi, useGetActiveSprintQuery } from "@/state/sprintsApi";
 import { Ticket, TicketStatus, useUpdateTicketMutation } from "@/state/ticketsApi";
 import { UserRef } from "@/state/api";
-import BoardCard, { cardDomId } from "./BoardCard";
+import BoardCard from "./BoardCard";
 
 /* Khung cuộn cả hai chiều để tiêu đề cột dính lại khi cuộn; relative để chữ sr-only trong thẻ không làm tràn trang. */
 const boardClass = "relative flex max-h-[calc(100svh-4rem)] gap-2 overflow-auto";
@@ -65,12 +61,6 @@ const announcements: Announcements = {
 };
 const screenReaderInstructions = {
   draggable: "Bấm phím cách để nhấc thẻ, mũi tên trái hoặc phải để đổi cột, phím cách để thả, Esc để hủy.",
-};
-const keyboardCodes = {
-  // Không dùng Enter để nhấc: Enter dành cho mở link và menu.
-  start: [KeyboardCode.Space],
-  cancel: [KeyboardCode.Esc],
-  end: [KeyboardCode.Space, KeyboardCode.Enter],
 };
 
 type ColumnProps = {
@@ -125,25 +115,13 @@ export default function BoardPage() {
   const [updateTicket] = useUpdateTicketMutation();
   const [assignee, setAssignee] = useState<number | "all" | "none">("all");
   const [dragging, setDragging] = useState<Ticket | null>(null);
-  const focusAfterMove = useRef<number | null>(null);
-  const sensors = useSensors(
-    // Khoảng cách / độ trễ để bấm link và cuộn bằng tay không bị hiểu là kéo.
-    useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: nextColumn, keyboardCodes }),
-  );
+  const sensors = useDndSensors(nextColumn);
+  const focusMoved = useFocusMoved(sprint);
 
   const people = useMemo(() => {
     const map = new Map<number, UserRef>();
     sprint?.tickets.forEach((t) => t.assignee && map.set(t.assignee.id, t.assignee));
     return Array.from(map.values());
-  }, [sprint]);
-
-  // Đổi cột bằng menu làm thẻ được dựng lại ở cột mới: đưa focus theo thẻ.
-  useEffect(() => {
-    if (focusAfterMove.current === null) return;
-    document.getElementById(cardDomId(focusAfterMove.current))?.focus();
-    focusAfterMove.current = null;
   }, [sprint]);
 
   const move = (ticket: Ticket, status: TicketStatus) => {
@@ -250,7 +228,7 @@ export default function BoardPage() {
                 status={s}
                 tickets={visible.filter((t) => t.status === s)}
                 onMove={(t, status) => {
-                  focusAfterMove.current = t.id;
+                  focusMoved(t.id);
                   move(t, status);
                 }}
               />

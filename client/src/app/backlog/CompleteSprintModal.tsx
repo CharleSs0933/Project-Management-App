@@ -1,8 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
+import FieldSelect from "@/components/FieldSelect";
+import FormField from "@/components/FormField";
 import Modal from "@/components/Modal";
-import { btnPrimary, errorMessage, inputClass } from "@/lib/ui";
+import { Button } from "@/components/ui/button";
+import { errorMessage, errorText } from "@/lib/ui";
 import { Sprint, SprintWithTickets, useCompleteSprintMutation } from "@/state/sprintsApi";
 
 type Props = {
@@ -16,7 +20,7 @@ type Props = {
 
 const CompleteSprintModal = ({ isOpen, onClose, sprint, allTickets, planned }: Props) => {
   const [complete, { isLoading }] = useCompleteSprintMutation();
-  const [moveTo, setMoveTo] = useState<string>("backlog");
+  const [moveTo, setMoveTo] = useState<number | "backlog" | "new">("backlog");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -39,15 +43,30 @@ const CompleteSprintModal = ({ isOpen, onClose, sprint, allTickets, planned }: P
 
   const submit = async () => {
     try {
-      await complete({ id: sprint.id, moveTo: moveTo === "backlog" || moveTo === "new" ? moveTo : Number(moveTo) }).unwrap();
+      await complete({ id: sprint.id, moveTo }).unwrap();
       onClose();
+      toast.success(`Đã hoàn thành ${sprint.name}`);
     } catch (err) {
       setError(errorMessage(err));
     }
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} name={`Hoàn thành ${sprint.name}`}>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      name={`Hoàn thành ${sprint.name}`}
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            Hủy
+          </Button>
+          <Button onClick={submit} disabled={isLoading}>
+            {isLoading ? "Đang hoàn thành…" : "Hoàn thành sprint"}
+          </Button>
+        </>
+      }
+    >
       <div className="space-y-4 text-sm">
         {moving.length === 0 ? (
           <p>Mọi ticket trong sprint đã Done.</p>
@@ -56,37 +75,38 @@ const CompleteSprintModal = ({ isOpen, onClose, sprint, allTickets, planned }: P
             <p>
               <strong>{moving.length}</strong> ticket chưa Done sẽ được chuyển (kèm sub-task):
             </p>
-            <ul className="max-h-40 list-disc overflow-y-auto rounded-lg border border-border bg-background py-2 pl-8 pr-3">
+            <ul className="max-h-40 list-disc overflow-y-auto rounded-md border border-border py-2 pr-3 pl-8">
               {moving.map((t) => (
                 <li key={t.id}>
                   {t.key} · {t.title}
                 </li>
               ))}
             </ul>
-            <label className="block font-medium text-muted-foreground">
-              Chuyển tới
-              <select className={`${inputClass} mt-1`} value={moveTo} onChange={(e) => setMoveTo(e.target.value)}>
-                <option value="backlog">Backlog</option>
-                {planned.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-                <option value="new">Tạo sprint mới</option>
-              </select>
-            </label>
+            <FormField label="Chuyển tới">
+              {(c) => (
+                <FieldSelect<number | "backlog" | "new">
+                  {...c}
+                  bordered
+                  label="Chuyển tới"
+                  value={moveTo}
+                  options={[
+                    { value: "backlog", label: "Backlog" },
+                    ...planned.map((p) => ({ value: p.id, label: p.name })),
+                    { value: "new", label: "Tạo sprint mới" },
+                  ]}
+                  onChange={setMoveTo}
+                />
+              )}
+            </FormField>
           </>
         )}
         {warnings.length > 0 && (
-          <div className="rounded-lg border border-warning-bold/30 bg-warning px-3 py-2 text-warning-foreground">
+          <div className="rounded-md bg-warning px-3 py-2 text-warning-foreground">
             Các ticket đã Done nhưng còn sub-task chưa xong sẽ ở lại sprint này:{" "}
             {warnings.map((t) => t.key).join(", ")}
           </div>
         )}
-        {error && <p role="alert" className="text-destructive">{error}</p>}
-        <button className={`${btnPrimary} w-full`} onClick={submit} disabled={isLoading}>
-          Hoàn thành sprint
-        </button>
+        {error && <p role="alert" className={errorText}>{error}</p>}
       </div>
     </Modal>
   );
