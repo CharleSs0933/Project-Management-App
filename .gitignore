@@ -12,3 +12,4 @@ server/uploads-test/
 .neon
 node_modules/
 .env.local
+.env.production.local

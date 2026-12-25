@@ -6,7 +6,8 @@
  *
  * Quy ước:
  * - Story point = ngày công lý tưởng của người được giao. Năng lực mỗi người ~8 điểm / sprint 2 tuần.
- * - Ticket có tiền tố [KH] là việc của khách hàng: không tính điểm, giao cho PO theo dõi, tag "khach-hang".
+ * - Ticket có tiền tố [KH] là việc của khách hàng: không tính điểm, PO theo dõi, tag "khach-hang".
+ * - Chỉ ticket của Dev có người được giao (assignee); việc của PO để trống assignee.
  * - Ticket có tag "cong" là cổng kiểm soát (gate) G1…G6.
  * - Đội: 2 PO (Loan Trương – trưởng dự án, Nhật Minh – phụ trách nghiệp vụ) và 2 Dev (Đức Minh, Anh Quân).
  *   Trong dữ liệu kế hoạch, người được giao ghi theo vị trí: po = Loan Trương, ba = Nhật Minh
@@ -450,6 +451,7 @@ async function main() {
   let reviewedCount = 0;
   for (const t of T) {
     const owner: Who = t.a ?? "po";
+    const assigneeId = users.get(owner)!.role === "DEV" ? users.get(owner)!.id : null;
     const sp = t.s === null ? null : sprintIds.get(t.s)!;
     const tags = [t.e, t.kh ? "khach-hang" : null, t.gate ? "cong" : null, t.gate, t.tags].filter(Boolean).join(",");
     const lines: string[] = [];
@@ -464,7 +466,7 @@ async function main() {
         priority: t.pr ?? "MEDIUM",
         storyPoints: t.kh ? undefined : t.p,
         epicId: epicIds.get(t.e),
-        assigneeId: users.get(owner)!.id,
+        assigneeId,
         dueDate: t.due ? day(t.due) : sp?.end,
         tags,
       },
@@ -476,7 +478,7 @@ async function main() {
       await prisma.ticket.update({ where: { id: created.id }, data: { startDate: new Date(sp.start) } });
     }
     for (const title of t.sub ?? []) {
-      await createTicket({ type: "SUBTASK", title, parentId: created.id, assigneeId: users.get(owner)!.id, dueDate: t.due ? day(t.due) : sp?.end }, po);
+      await createTicket({ type: "SUBTASK", title, parentId: created.id, assigneeId, dueDate: t.due ? day(t.due) : sp?.end }, po);
       subCount++;
     }
     // Kế hoạch nhập một lần: gán thẳng người review, không tạo hàng trăm thông báo "nhờ review" cho việc còn ở tương lai.
