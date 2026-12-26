@@ -9,19 +9,26 @@ import { cn } from "@/lib/utils";
 export const btnSecondary = cn(buttonVariants({ variant: "outline" }));
 
 /** Nút chỉ có icon: luôn kèm aria-label ở chỗ dùng. */
-export const iconBtn = cn(buttonVariants({ variant: "ghost", size: "icon", className: "text-muted-foreground" }));
+export const iconBtn = cn(
+  buttonVariants({
+    variant: "ghost",
+    size: "icon",
+    className: "text-muted-foreground",
+  }),
+);
 
 export const inputClass =
   "block w-full rounded-md border border-input bg-transparent px-2.5 py-1.5 text-base text-foreground transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-hidden disabled:opacity-50 md:text-sm";
 
 export const cardClass = "rounded-lg border border-border bg-card p-5";
 
-export const pageClass = "w-full max-w-[1400px] space-y-6 p-4 md:p-6";
+export const pageClass = "w-full  space-y-6 p-4 md:p-6";
 
 export const sectionTitle = "text-base font-semibold text-foreground";
 
 /** Lớp phủ cho dropdown / popover. */
-export const popoverClass = "rounded-lg border border-border bg-card shadow-overlay";
+export const popoverClass =
+  "rounded-lg border border-border bg-card shadow-overlay";
 
 export const errorText = "text-sm text-destructive";
 
